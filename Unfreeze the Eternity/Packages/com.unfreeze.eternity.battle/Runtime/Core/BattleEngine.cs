@@ -1,0 +1,830 @@
+using System;
+using System.Collections.Generic;
+using Unfreeze.Eternity.Map;
+using Unfreeze.Eternity.Map.Queries;
+using Unfreeze.Eternity.Map.Regions;
+
+namespace Unfreeze.Eternity.Battle
+{
+    /// <summary>
+    /// Facade for one battle. It composes independent services:
+    /// board/occupancy, piles, time ruler, damage resolver, triggers, action resolver and the
+    /// turn scheduler. Character-specific mechanics (for example counters) register as modules
+    /// through the hook interfaces instead of being referenced by this class.
+    /// </summary>
+    public sealed class BattleEngine
+    {
+        private readonly List<BattleUnit> _units = new List<BattleUnit>();
+        private readonly Dictionary<int, BattleUnit> _unitsById = new Dictionary<int, BattleUnit>();
+        private readonly List<object> _modules = new List<object>();
+        private readonly List<IActionPlayHandler> _playHandlers = new List<IActionPlayHandler>();
+        private readonly List<IDamageInterceptionModule> _interceptionModules = new List<IDamageInterceptionModule>();
+        private readonly List<IRoundEndListener> _roundEndListeners = new List<IRoundEndListener>();
+        private readonly ActionResolver _actionResolver;
+        private readonly TurnScheduler _turnScheduler;
+        private readonly EnemyPhaseExecutor _enemyPhaseExecutor;
+        private int _nextUnitId = 1;
+        private long _nextSegmentId = 1;
+        private long _nextAttackId = 1;
+        private int _turnNumber;
+        private BattlePhase _phase = BattlePhase.NotStarted;
+        private BattleOutcome _outcome = BattleOutcome.None;
+        private bool _started;
+
+        public BattleEngine(HexMap map, BattleRules rules = null, IRandomSource random = null)
+        {
+            Map = map ?? throw new ArgumentNullException(nameof(map));
+            Rules = rules ?? new BattleRules();
+            Random = random ?? new SeededRandom(0);
+            Board = new BattleBoard(Map);
+            Events = new BattleEventLog(this);
+            TurnState = new TurnState(this);
+            TimeRuler = new TimeRulerService(this);
+            Triggers = new TriggerRegistry(this);
+            Cards = new CardPileService(this);
+            Damage = new DamageResolver(this);
+            _actionResolver = new ActionResolver(this);
+            _turnScheduler = new TurnScheduler(this);
+            _enemyPhaseExecutor = new EnemyPhaseExecutor(this);
+        }
+
+        public HexMap Map { get; }
+
+        public BattleRules Rules { get; }
+
+        public IRandomSource Random { get; }
+
+        public BattleBoard Board { get; }
+
+        public BattleEventLog Events { get; }
+
+        public TurnState TurnState { get; }
+
+        public TimeRulerService TimeRuler { get; }
+
+        public TriggerRegistry Triggers { get; }
+
+        public CardPileService Cards { get; }
+
+        public DamageResolver Damage { get; }
+
+        public BattleUnit Player { get; private set; }
+
+        public IReadOnlyList<BattleUnit> Units
+        {
+            get { return _units; }
+        }
+
+        public int TurnNumber
+        {
+            get { return _turnNumber; }
+        }
+
+        public BattlePhase Phase
+        {
+            get { return _phase; }
+        }
+
+        public BattleOutcome Outcome
+        {
+            get { return _outcome; }
+        }
+
+        public bool IsBattleEnded
+        {
+            get { return _phase == BattlePhase.Ended; }
+        }
+
+        public IEnemyIntentPlanner IntentPlanner { get; private set; }
+
+        internal IReadOnlyList<IActionPlayHandler> PlayHandlers
+        {
+            get { return _playHandlers; }
+        }
+
+        internal IReadOnlyList<IDamageInterceptionModule> InterceptionModules
+        {
+            get { return _interceptionModules; }
+        }
+
+        // ---------------------------------------------------------------------
+        // Setup
+        // ---------------------------------------------------------------------
+
+        public BattleUnit AddPlayer(string name, int maxHp, int shield, int cellId)
+        {
+            return AddUnit(name, Team.Player, UnitKind.Player, maxHp, shield, 0, cellId, MovementTraits.None);
+        }
+
+        public BattleUnit AddEnemy(string name, int maxHp, int shield, int speed, int cellId)
+        {
+            return AddUnit(name, Team.Enemy, UnitKind.Enemy, maxHp, shield, speed, cellId, MovementTraits.None);
+        }
+
+        /// <summary>Creates and places a unit. Also usable after StartBattle for summons / decoys.</summary>
+        public BattleUnit AddUnit(
+            string name,
+            Team team,
+            UnitKind kind,
+            int maxHp,
+            int shield,
+            int speed,
+            int cellId,
+            MovementTraits traits = MovementTraits.None)
+        {
+            if (maxHp <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(maxHp), maxHp, "Max HP must be positive.");
+            }
+            if (shield < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(shield), shield, "Shield must be non-negative.");
+            }
+            if (kind == UnitKind.Player)
+            {
+                if (team != Team.Player)
+                {
+                    throw new ArgumentException("A player-kind unit must be on the Player team.", nameof(team));
+                }
+                if (Player != null)
+                {
+                    throw new BattleRuleException("A battle can only have one player character.");
+                }
+            }
+            if (kind == UnitKind.Enemy && team != Team.Enemy)
+            {
+                throw new ArgumentException("An enemy-kind unit must be on the Enemy team.", nameof(team));
+            }
+
+            var unit = new BattleUnit(_nextUnitId++, name, team, kind, maxHp, shield, speed, cellId, traits);
+            Board.Place(unit, cellId);
+            _units.Add(unit);
+            _unitsById.Add(unit.Id, unit);
+            if (kind == UnitKind.Player)
+            {
+                Player = unit;
+            }
+            Events.Record(BattleEventType.UnitSpawned, "Spawned " + unit.Name, unitId: unit.Id, cellId: cellId);
+            return unit;
+        }
+
+        public bool TryGetUnit(int unitId, out BattleUnit unit)
+        {
+            return _unitsById.TryGetValue(unitId, out unit);
+        }
+
+        public List<BattleUnit> GetAliveEnemies()
+        {
+            var result = new List<BattleUnit>();
+            for (int i = 0; i < _units.Count; i++)
+            {
+                if (_units[i].Team == Team.Enemy && _units[i].IsAlive)
+                {
+                    result.Add(_units[i]);
+                }
+            }
+            result.Sort(delegate(BattleUnit a, BattleUnit b) { return a.Id.CompareTo(b.Id); });
+            return result;
+        }
+
+        public List<BattleUnit> GetAliveUnits()
+        {
+            var result = new List<BattleUnit>();
+            for (int i = 0; i < _units.Count; i++)
+            {
+                if (_units[i].IsAlive)
+                {
+                    result.Add(_units[i]);
+                }
+            }
+            return result;
+        }
+
+        /// <summary>Registers a character/feature module. Interfaces it implements are discovered automatically.</summary>
+        public void RegisterModule(object module)
+        {
+            if (module == null)
+            {
+                throw new ArgumentNullException(nameof(module));
+            }
+            if (_modules.Contains(module))
+            {
+                return;
+            }
+            _modules.Add(module);
+            var playHandler = module as IActionPlayHandler;
+            if (playHandler != null)
+            {
+                _playHandlers.Add(playHandler);
+            }
+            var interceptor = module as IDamageInterceptionModule;
+            if (interceptor != null)
+            {
+                _interceptionModules.Add(interceptor);
+            }
+            var roundEnd = module as IRoundEndListener;
+            if (roundEnd != null)
+            {
+                _roundEndListeners.Add(roundEnd);
+            }
+        }
+
+        public T GetModule<T>() where T : class
+        {
+            for (int i = 0; i < _modules.Count; i++)
+            {
+                var typed = _modules[i] as T;
+                if (typed != null)
+                {
+                    return typed;
+                }
+            }
+            return null;
+        }
+
+        public void SetIntentPlanner(IEnemyIntentPlanner planner)
+        {
+            IntentPlanner = planner;
+        }
+
+        // ---------------------------------------------------------------------
+        // Battle flow
+        // ---------------------------------------------------------------------
+
+        public void StartBattle()
+        {
+            if (_started)
+            {
+                throw new BattleRuleException("The battle has already started.");
+            }
+            if (Player == null)
+            {
+                throw new BattleRuleException("A player unit is required before starting a battle.");
+            }
+            if (!Player.IsAlive)
+            {
+                throw new BattleRuleException("The player unit is not alive.");
+            }
+            _started = true;
+            Events.Record(BattleEventType.BattleStarted, "Battle started");
+            BeginPlayerTurnCore();
+            EvaluateBattleEnd();
+        }
+
+        public void PlayCard(int cardInstanceId, ActionPlayRequest request = null)
+        {
+            _actionResolver.PlayCard(cardInstanceId, request);
+        }
+
+        public void EndPlayerTurn()
+        {
+            if (!_started)
+            {
+                throw new BattleRuleException("The battle has not started.");
+            }
+            _turnScheduler.EndPlayerTurn();
+        }
+
+        /// <summary>External hook for events other than HP loss / enemy elimination ending a battle.</summary>
+        public void EndBattle(BattleOutcome outcome, string reason = null)
+        {
+            if (_phase == BattlePhase.Ended)
+            {
+                return;
+            }
+            if (outcome == BattleOutcome.None)
+            {
+                throw new ArgumentException("A battle outcome is required.", nameof(outcome));
+            }
+            _phase = BattlePhase.Ended;
+            _outcome = outcome;
+            Events.Record(BattleEventType.BattleEnded, reason ?? ("Battle ended: " + outcome), value: (int)outcome);
+        }
+
+        /// <summary>Resolves a card prepared by a character module at trigger time.</summary>
+        public void ResolvePreparedAction(ActionInstance card, EffectTriggerInfo triggerInfo)
+        {
+            _actionResolver.ResolvePreparedAction(card, triggerInfo);
+        }
+
+        internal void BeginPlayerTurnCore()
+        {
+            if (IsBattleEnded)
+            {
+                return;
+            }
+            _turnNumber++;
+            SetPhase(BattlePhase.PlayerTurn);
+            TurnState.BeginPlayerTurn();
+            TimeRuler.ResetForTurn();
+            Events.Record(BattleEventType.TurnStarted, "Turn " + _turnNumber + " started");
+            Triggers.Fire(TriggerType.TurnStarted, new BattleTriggerContext(this, TriggerType.TurnStarted));
+            if (IsBattleEnded)
+            {
+                return;
+            }
+            Cards.Draw(Rules.OpeningDraw);
+            if (IsBattleEnded)
+            {
+                return;
+            }
+            PlanEnemyIntents();
+        }
+
+        internal void SetPhase(BattlePhase phase)
+        {
+            _phase = phase;
+        }
+
+        internal void PlanEnemyIntents()
+        {
+            if (IntentPlanner == null)
+            {
+                return;
+            }
+            List<BattleUnit> enemies = GetAliveEnemies();
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                BattleUnit enemy = enemies[i];
+                EnemyIntent intent = IntentPlanner.PlanIntent(this, enemy);
+                enemy.CurrentIntent = intent;
+                Events.Record(BattleEventType.EnemyIntentLocked,
+                    "Enemy " + enemy.Name + " locked intent " + (intent != null ? intent.Name : "(none)"),
+                    unitId: enemy.Id);
+            }
+        }
+
+        /// <summary>Locks an intent manually (debug/UI/manual test driver). Planners overwrite it next turn.</summary>
+        public void SetEnemyIntent(int enemyId, EnemyIntent intent)
+        {
+            BattleUnit enemy;
+            if (!_unitsById.TryGetValue(enemyId, out enemy))
+            {
+                throw new BattleRuleException("Unit #" + enemyId + " does not exist.");
+            }
+            if (enemy.Team != Team.Enemy)
+            {
+                throw new BattleRuleException("Unit #" + enemyId + " is not an enemy.");
+            }
+            enemy.CurrentIntent = intent;
+            Events.Record(BattleEventType.EnemyIntentLocked,
+                "Enemy " + enemy.Name + " locked intent " + (intent != null ? intent.Name : "(none)"),
+                unitId: enemy.Id);
+        }
+
+        internal void ExecuteEnemyPhase()
+        {
+            _enemyPhaseExecutor.Execute();
+        }
+
+        internal void ClearEnemyIntents()
+        {
+            for (int i = 0; i < _units.Count; i++)
+            {
+                _units[i].CurrentIntent = null;
+            }
+        }
+
+        internal void NotifyRoundEndModules()
+        {
+            var listeners = new List<IRoundEndListener>(_roundEndListeners);
+            for (int i = 0; i < listeners.Count; i++)
+            {
+                listeners[i].OnRoundEnded(this);
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // Time ruler and turn-scoped helpers
+        // ---------------------------------------------------------------------
+
+        public int CalculateCost(ActionInstance card)
+        {
+            if (card == null)
+            {
+                throw new ArgumentNullException(nameof(card));
+            }
+            ActionDefinition definition = card.Definition;
+            if (definition.CostKind == CardCostKind.X)
+            {
+                return TimeRuler.Current;
+            }
+
+            int setZero = 0;
+            int percent = 0;
+            int flat = 0;
+            IReadOnlyList<CostModifier> modifiers = TurnState.CostModifiers;
+            for (int i = 0; i < modifiers.Count; i++)
+            {
+                CostModifier modifier = modifiers[i];
+                switch (modifier.Kind)
+                {
+                    case CostModifierKind.Percent:
+                        percent += modifier.Value;
+                        break;
+                    case CostModifierKind.Flat:
+                        flat += modifier.Value;
+                        break;
+                    case CostModifierKind.SetToZero:
+                        setZero = 1;
+                        break;
+                }
+            }
+            if (setZero != 0)
+            {
+                return 0;
+            }
+            long scaled = (long)definition.BaseCost * (100 + percent);
+            int value = scaled <= 0 ? 0 : (int)(scaled / 100);
+            value += flat;
+            return value < 0 ? 0 : value;
+        }
+
+        public void AddTurnCostModifier(CostModifierKind kind, int value, string source = null)
+        {
+            TurnState.AddCostModifier(kind, value, source);
+        }
+
+        public void BlockDrawThisTurn()
+        {
+            TurnState.BlockDraw();
+        }
+
+        // ---------------------------------------------------------------------
+        // Status
+        // ---------------------------------------------------------------------
+
+        public void AddStatus(BattleUnit target, string statusId, int durationRounds, int stacks = 1, BattleUnit source = null)
+        {
+            if (target == null)
+            {
+                throw new ArgumentNullException(nameof(target));
+            }
+            if (!target.IsAlive)
+            {
+                return;
+            }
+            if (durationRounds == 0 || durationRounds < -1)
+            {
+                throw new ArgumentOutOfRangeException(nameof(durationRounds), durationRounds, "Use -1 for permanent or a positive number of rounds.");
+            }
+            if (stacks <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(stacks), stacks, "Stacks must be positive.");
+            }
+            StatusInstance status = target.AddStatus(statusId, durationRounds, stacks, source);
+            Events.Record(BattleEventType.StatusAdded, statusId + " added to " + target.Name,
+                unitId: target.Id, targetUnitId: source != null ? source.Id : 0, amount: stacks, value: durationRounds);
+        }
+
+        internal void TickStatusDurations()
+        {
+            for (int i = 0; i < _units.Count; i++)
+            {
+                BattleUnit unit = _units[i];
+                if (!unit.IsAlive)
+                {
+                    continue;
+                }
+                var snapshot = new List<StatusInstance>(unit.Statuses);
+                for (int statusIndex = 0; statusIndex < snapshot.Count; statusIndex++)
+                {
+                    StatusInstance status = snapshot[statusIndex];
+                    if (status.IsPermanent)
+                    {
+                        continue;
+                    }
+                    status.RemainingRounds--;
+                    if (status.RemainingRounds <= 0)
+                    {
+                        unit.RemoveStatus(status);
+                        Events.Record(BattleEventType.StatusRemoved, status.StatusId + " expired on " + unit.Name, unitId: unit.Id);
+                    }
+                }
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // Death and battle end
+        // ---------------------------------------------------------------------
+
+        public void EvaluateBattleEnd()
+        {
+            if (_phase == BattlePhase.Ended || _phase == BattlePhase.NotStarted)
+            {
+                return;
+            }
+            if (Player != null && !Player.IsAlive)
+            {
+                EndBattle(BattleOutcome.PlayerDefeat, "Player defeated");
+                return;
+            }
+            bool anyEnemyAlive = false;
+            for (int i = 0; i < _units.Count; i++)
+            {
+                if (_units[i].Team == Team.Enemy && _units[i].IsAlive)
+                {
+                    anyEnemyAlive = true;
+                    break;
+                }
+            }
+            if (!anyEnemyAlive)
+            {
+                EndBattle(BattleOutcome.PlayerVictory, "All enemies defeated");
+            }
+        }
+
+        internal void HandleUnitDied(BattleUnit unit)
+        {
+            if (unit == null)
+            {
+                return;
+            }
+            Board.Remove(unit);
+            Events.Record(BattleEventType.UnitDied, unit.Name + " died", unitId: unit.Id, cellId: unit.CellId);
+            Triggers.Fire(TriggerType.UnitDied, new BattleTriggerContext(this, TriggerType.UnitDied)
+            {
+                DeadUnit = unit
+            });
+            EvaluateBattleEnd();
+        }
+
+        // ---------------------------------------------------------------------
+        // Movement
+        // ---------------------------------------------------------------------
+
+        /// <summary>
+        /// Walks along the supplied path cells (up to maxSteps) using the mover's and extra
+        /// movement traits. Each intermediate cell must be enterable; the final cell must be
+        /// stoppable. For Ghost movement an occupied intermediate cell is allowed, but the move
+        /// still ends on the last stoppable cell of the valid prefix. The actor moves atomically
+        /// to that final cell. <paramref name="consumed"/> is the number of path cells used.
+        /// </summary>
+        public int MoveUnitAlongPath(
+            BattleUnit unit,
+            IReadOnlyList<int> pathCells,
+            int startIndex,
+            int maxSteps,
+            MovementTraits extraTraits,
+            out int consumed)
+        {
+            consumed = 0;
+            if (unit == null || !unit.IsAlive || pathCells == null || maxSteps <= 0 || IsBattleEnded)
+            {
+                return 0;
+            }
+            if (startIndex < 0)
+            {
+                startIndex = 0;
+            }
+            if (startIndex >= pathCells.Count)
+            {
+                return 0;
+            }
+
+            var rules = new BattleTraversalRules(Board, unit, extraTraits);
+            int available = Math.Min(maxSteps, pathCells.Count - startIndex);
+            int currentCellId = unit.CellId;
+            int lastStoppable = 0;
+            for (int i = 0; i < available; i++)
+            {
+                int nextCellId = pathCells[startIndex + i];
+                HexCell nextCell;
+                if (!Map.TryGetCell(nextCellId, out nextCell))
+                {
+                    break;
+                }
+                if (!IsStepEdgeAllowed(currentCellId, nextCellId, rules))
+                {
+                    break;
+                }
+                if (!rules.CanEnterCell(Map, nextCell))
+                {
+                    break;
+                }
+                if (rules.CanStopOnCell(Map, nextCell))
+                {
+                    lastStoppable = i + 1;
+                }
+                currentCellId = nextCellId;
+            }
+
+            if (lastStoppable == 0)
+            {
+                Events.Record(BattleEventType.MovementRejected,
+                    "No legal movement along the supplied path for " + unit.Name,
+                    unitId: unit.Id, cellId: unit.CellId);
+                return 0;
+            }
+
+            int destinationCellId = pathCells[startIndex + lastStoppable - 1];
+            Board.Move(unit, destinationCellId);
+            consumed = lastStoppable;
+            Events.Record(BattleEventType.UnitMoved,
+                unit.Name + " moved " + lastStoppable + " cell(s) to #" + destinationCellId,
+                unitId: unit.Id, cellId: destinationCellId, amount: lastStoppable);
+            return lastStoppable;
+        }
+
+        public int MoveUnitAlongPath(
+            BattleUnit unit,
+            IReadOnlyList<int> pathCells,
+            int maxSteps,
+            MovementTraits extraTraits,
+            out int consumed)
+        {
+            return MoveUnitAlongPath(unit, pathCells, 0, maxSteps, extraTraits, out consumed);
+        }
+
+        /// <summary>Instant relocation ("闪现/传送"). Ignores path obstacles; landing must be legal and empty.</summary>
+        public bool TryTeleportUnit(BattleUnit unit, int destinationCellId, out string error)
+        {
+            error = null;
+            if (unit == null || !unit.IsAlive)
+            {
+                error = "Unit is not alive.";
+                return false;
+            }
+            HexCell cell;
+            if (!Map.TryGetCell(destinationCellId, out cell))
+            {
+                error = "Cell #" + destinationCellId + " does not exist (out of bounds).";
+                return false;
+            }
+            if (!cell.IsPlayable)
+            {
+                error = "Cell #" + destinationCellId + " is not a playable battle cell.";
+                return false;
+            }
+            if (!cell.IsPassable)
+            {
+                error = "Cell #" + destinationCellId + " is not passable.";
+                return false;
+            }
+            if (Board.IsOccupiedByOther(destinationCellId, unit))
+            {
+                error = "Cell #" + destinationCellId + " is occupied by unit #" + Board.GetUnitAt(destinationCellId).Id + ".";
+                return false;
+            }
+            Board.Move(unit, destinationCellId);
+            Events.Record(BattleEventType.UnitMoved, unit.Name + " teleported to #" + destinationCellId,
+                unitId: unit.Id, cellId: destinationCellId);
+            return true;
+        }
+
+        private bool IsStepEdgeAllowed(int fromCellId, int toCellId, BattleTraversalRules rules)
+        {
+            HexCell fromCell = Map.GetCell(fromCellId);
+            HexCell toCell;
+            if (!Map.TryGetCell(toCellId, out toCell))
+            {
+                return false;
+            }
+            if (fromCell.Plane == toCell.Plane && fromCell.Coord.DistanceTo(toCell.Coord) == 1)
+            {
+                return true;
+            }
+            IReadOnlyList<MapLink> links = Map.GetOutgoingLinks(fromCellId);
+            for (int i = 0; i < links.Count; i++)
+            {
+                MapLink link = links[i];
+                int other;
+                if (link.TryGetOtherCellId(fromCellId, out other) && other == toCellId &&
+                    rules.CanUseLink(Map, link, fromCellId))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // ---------------------------------------------------------------------
+        // Enemy execution
+        // ---------------------------------------------------------------------
+
+        /// <summary>Enemy movement step: pathfinds from the enemy's current cell and moves along it.</summary>
+        public void ExecuteEnemyMove(BattleUnit enemy, int destinationCellId)
+        {
+            if (enemy == null || !enemy.IsAlive || IsBattleEnded)
+            {
+                return;
+            }
+            if (enemy.CellId == destinationCellId)
+            {
+                return;
+            }
+            HexCell destination;
+            if (!Map.TryGetCell(destinationCellId, out destination))
+            {
+                Events.Record(BattleEventType.MovementRejected, "Enemy destination cell #" + destinationCellId + " does not exist.", unitId: enemy.Id);
+                return;
+            }
+            var rules = new BattleTraversalRules(Board, enemy, MovementTraits.None);
+            PathResult path = PathfindingQuery.FindPath(Map, enemy.CellId, destinationCellId, rules);
+            if (!path.Found || path.CellIds.Count <= 1)
+            {
+                Events.Record(BattleEventType.MovementRejected,
+                    "Enemy " + enemy.Name + " cannot reach cell #" + destinationCellId + ".",
+                    unitId: enemy.Id, cellId: destinationCellId);
+                return;
+            }
+            int consumed;
+            MoveUnitAlongPath(enemy, path.CellIds, 1, path.CellIds.Count - 1, MovementTraits.None, out consumed);
+        }
+
+        /// <summary>
+        /// Enemy attack step: place the region at the enemy's current cell, then for each cell
+        /// and each chronological value in that cell deal one segment to the unit standing there.
+        /// Same-team units are skipped when <see cref="BattleRules.EnemyAttacksHitOpponentsOnly"/> is set.
+        /// </summary>
+        public void ExecuteEnemyAttackStep(BattleUnit enemy, RegionDefinition region, DamageType damageType)
+        {
+            if (enemy == null)
+            {
+                throw new ArgumentNullException(nameof(enemy));
+            }
+            if (region == null)
+            {
+                throw new ArgumentNullException(nameof(region));
+            }
+            if (IsBattleEnded)
+            {
+                return;
+            }
+            int anchorCellId = enemy.CellId;
+            HexCell anchorCell;
+            if (!Map.TryGetCell(anchorCellId, out anchorCell))
+            {
+                return;
+            }
+
+            RegionPlacementResult placement = RegionPlacementQuery.Resolve(
+                Map,
+                region,
+                anchorCellId,
+                filterOverride: null,
+                filterOriginCellId: null,
+                includeNonPlayable: false);
+            long attackId = _nextAttackId++;
+            Events.Record(BattleEventType.EnemyAttack,
+                "Enemy " + enemy.Name + " attacks with region " + region.Id,
+                unitId: enemy.Id, cellId: anchorCellId, tag: region.Id);
+
+            int segmentIndex = 0;
+            IReadOnlyList<RegionPlacement> cells = placement.EffectiveCells;
+            for (int cellIndex = 0; cellIndex < cells.Count; cellIndex++)
+            {
+                if (IsBattleEnded)
+                {
+                    return;
+                }
+                RegionPlacement placementCell = cells[cellIndex];
+                RegionCellData data = placementCell.Data;
+                if (data == null || data.ValueCount == 0)
+                {
+                    continue;
+                }
+                for (int valueIndex = 0; valueIndex < data.ValueCount; valueIndex++)
+                {
+                    if (IsBattleEnded)
+                    {
+                        return;
+                    }
+                    double rawValue = data.Values[valueIndex];
+                    int amount = rawValue <= 0 ? 0 : (int)Math.Floor(rawValue);
+                    if (amount <= 0)
+                    {
+                        continue;
+                    }
+                    BattleUnit victim = Board.GetUnitAt(placementCell.MapCellId);
+                    if (victim == null || !victim.IsAlive)
+                    {
+                        continue;
+                    }
+                    if (Rules.EnemyAttacksHitOpponentsOnly && victim.Team == enemy.Team)
+                    {
+                        continue;
+                    }
+                    var segment = new DamageSegment
+                    {
+                        Target = victim,
+                        Source = enemy,
+                        Amount = amount,
+                        Type = damageType,
+                        Origin = DamageOrigin.EnemyAttack,
+                        AttackId = attackId,
+                        SegmentIndex = segmentIndex++,
+                        CellId = placementCell.MapCellId,
+                        Description = region.Id
+                    };
+                    Damage.Deal(segment);
+                }
+            }
+        }
+
+        internal long NextSegmentId()
+        {
+            return _nextSegmentId++;
+        }
+    }
+}

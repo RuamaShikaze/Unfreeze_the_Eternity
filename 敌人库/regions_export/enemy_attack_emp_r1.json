@@ -1,0 +1,70 @@
+{
+  "formatVersion": 1,
+  "region": {
+    "id": "enemy_attack_emp_r1",
+    "displayName": "钟鸣脉冲（半径1，EMP）",
+    "version": 1,
+    "kind": "enemy_attack",
+    "anchor": "target",
+    "obstacleFilter": 1,
+    "metadata": [],
+    "cells": [
+      {
+        "q": -1,
+        "r": 0,
+        "values": [
+          8
+        ],
+        "properties": []
+      },
+      {
+        "q": -1,
+        "r": 1,
+        "values": [
+          8
+        ],
+        "properties": []
+      },
+      {
+        "q": 0,
+        "r": -1,
+        "values": [
+          8
+        ],
+        "properties": []
+      },
+      {
+        "q": 0,
+        "r": 0,
+        "values": [
+          8
+        ],
+        "properties": []
+      },
+      {
+        "q": 0,
+        "r": 1,
+        "values": [
+          8
+        ],
+        "properties": []
+      },
+      {
+        "q": 1,
+        "r": -1,
+        "values": [
+          8
+        ],
+        "properties": []
+      },
+      {
+        "q": 1,
+        "r": 0,
+        "values": [
+          8
+        ],
+        "properties": []
+      }
+    ]
+  }
+}

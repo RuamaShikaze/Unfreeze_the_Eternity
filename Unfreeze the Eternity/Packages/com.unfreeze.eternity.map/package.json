@@ -1,0 +1,17 @@
+{
+  "name": "com.unfreeze.eternity.map",
+  "version": "0.4.0",
+  "displayName": "Unfreeze the Eternity — Hex Map Core",
+  "description": "Hexagonal map data model, extensible per-cell properties, shared region data, and separately packaged map queries for Unfreeze the Eternity.",
+  "unity": "2022.3",
+  "keywords": [
+    "hex",
+    "map",
+    "tactics",
+    "roguelike"
+  ],
+  "author": {
+    "name": "Unfreeze the Eternity"
+  },
+  "dependencies": {}
+}

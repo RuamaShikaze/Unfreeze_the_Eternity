@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d027290354fde0e4286c5bb03c9afdad, type: 3}
+  m_Name: EnemyAttack_Demo
+  m_EditorClassIdentifier: 
+  document:
+    formatVersion: 1
+    region:
+      id: enemy_attack_demo
+      displayName: Enemy Attack Demo
+      version: 1
+      kind: enemy_attack
+      anchor: actor
+      obstacleFilter: 1
+      metadata:
+      - key: note
+        kind: 3
+        booleanValue: 0
+        integerValue: 0
+        numberValue: 0
+        textValue: demo enemy attack
+      - key: scale
+        kind: 2
+        booleanValue: 0
+        integerValue: 0
+        numberValue: 1.25
+        textValue: 
+      cells:
+      - q: -1
+        r: 0
+        values:
+        - 1
+        properties: []
+      - q: 0
+        r: -1
+        values:
+        - 1
+        properties: []
+      - q: 0
+        r: 0
+        values:
+        - 2
+        - 3
+        properties:
+        - key: phase
+          kind: 3
+          booleanValue: 0
+          integerValue: 0
+          numberValue: 0
+          textValue: impact
+        - key: tier
+          kind: 1
+          booleanValue: 0
+          integerValue: 2
+          numberValue: 0
+          textValue: 
+      - q: 0
+        r: 1
+        values:
+        - 2
+        - 2
+        properties: []
+      - q: 1
+        r: -1
+        values:
+        - 1
+        properties: []
+      - q: 1
+        r: 0
+        values:
+        - 2
+        properties: []
+      - q: 2
+        r: 0
+        values:
+        - 3
+        properties: []

@@ -1,0 +1,25 @@
+{
+  "name": "Unfreeze.Eternity.BattleFlow.Editor",
+  "rootNamespace": "Unfreeze.Eternity.BattleFlow.Editor",
+  "references": [
+    "Unfreeze.Eternity.BattleFlow",
+    "Unfreeze.Eternity.Battle.Core",
+    "Unfreeze.Eternity.Battle.Characters",
+    "Unfreeze.Eternity.Battle.Unity",
+    "Unfreeze.Eternity.Cards",
+    "Unfreeze.Eternity.Map.Core",
+    "Unfreeze.Eternity.Map.Queries",
+    "Unfreeze.Eternity.Map.Unity"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

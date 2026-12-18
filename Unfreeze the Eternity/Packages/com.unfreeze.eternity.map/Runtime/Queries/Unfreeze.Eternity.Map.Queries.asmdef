@@ -1,0 +1,16 @@
+{
+  "name": "Unfreeze.Eternity.Map.Queries",
+  "rootNamespace": "Unfreeze.Eternity.Map.Queries",
+  "references": [
+    "Unfreeze.Eternity.Map.Core"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

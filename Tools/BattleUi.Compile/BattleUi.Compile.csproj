@@ -1,0 +1,64 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>Unfreeze.Eternity.BattleUI.CompileCheck</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>D:\Unity\2022.3.0f1c1\Editor\Data\Managed\UnityEngine\UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UI">
+      <HintPath>..\..\Unfreeze the Eternity\Library\ScriptAssemblies\UnityEngine.UI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UIModule">
+      <HintPath>D:\Unity\2022.3.0f1c1\Editor\Data\Managed\UnityEngine\UnityEngine.UIModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.TextRenderingModule">
+      <HintPath>D:\Unity\2022.3.0f1c1\Editor\Data\Managed\UnityEngine\UnityEngine.TextRenderingModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.InputLegacyModule">
+      <HintPath>D:\Unity\2022.3.0f1c1\Editor\Data\Managed\UnityEngine\UnityEngine.InputLegacyModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.PhysicsModule">
+      <HintPath>D:\Unity\2022.3.0f1c1\Editor\Data\Managed\UnityEngine\UnityEngine.PhysicsModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.AudioModule">
+      <HintPath>D:\Unity\2022.3.0f1c1\Editor\Data\Managed\UnityEngine\UnityEngine.AudioModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.IMGUIModule">
+      <HintPath>D:\Unity\2022.3.0f1c1\Editor\Data\Managed\UnityEngine\UnityEngine.IMGUIModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.JSONSerializeModule">
+      <HintPath>D:\Unity\2022.3.0f1c1\Editor\Data\Managed\UnityEngine\UnityEngine.JSONSerializeModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Compile Include="..\..\Unfreeze the Eternity\Packages\com.unfreeze.eternity.map\Runtime\Core\**\*.cs"
+             Link="Map\Core\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\..\Unfreeze the Eternity\Packages\com.unfreeze.eternity.map\Runtime\Queries\**\*.cs"
+             Link="Map\Queries\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\..\Unfreeze the Eternity\Packages\com.unfreeze.eternity.map\Runtime\Unity\**\*.cs"
+             Link="Map\Unity\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\..\Unfreeze the Eternity\Packages\com.unfreeze.eternity.battle\Runtime\Core\**\*.cs"
+             Link="Battle\Core\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\..\Unfreeze the Eternity\Packages\com.unfreeze.eternity.battle\Runtime\Characters\**\*.cs"
+             Link="Battle\Characters\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\..\Unfreeze the Eternity\Packages\com.unfreeze.eternity.battle\Runtime\Unity\**\*.cs"
+             Link="Battle\Unity\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\..\Unfreeze the Eternity\Packages\com.unfreeze.eternity.cards\Runtime\**\*.cs"
+             Link="Cards\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\..\Unfreeze the Eternity\Packages\com.unfreeze.eternity.battleui\Runtime\**\*.cs"
+             Link="BattleUI\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

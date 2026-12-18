@@ -1,0 +1,70 @@
+{
+  "formatVersion": 1,
+  "region": {
+    "id": "enemy_attack_slash_r1",
+    "displayName": "裂时横斩（半径1）",
+    "version": 1,
+    "kind": "enemy_attack",
+    "anchor": "target",
+    "obstacleFilter": 1,
+    "metadata": [],
+    "cells": [
+      {
+        "q": -1,
+        "r": 0,
+        "values": [
+          5
+        ],
+        "properties": []
+      },
+      {
+        "q": -1,
+        "r": 1,
+        "values": [
+          5
+        ],
+        "properties": []
+      },
+      {
+        "q": 0,
+        "r": -1,
+        "values": [
+          5
+        ],
+        "properties": []
+      },
+      {
+        "q": 0,
+        "r": 0,
+        "values": [
+          5
+        ],
+        "properties": []
+      },
+      {
+        "q": 0,
+        "r": 1,
+        "values": [
+          5
+        ],
+        "properties": []
+      },
+      {
+        "q": 1,
+        "r": -1,
+        "values": [
+          5
+        ],
+        "properties": []
+      },
+      {
+        "q": 1,
+        "r": 0,
+        "values": [
+          5
+        ],
+        "properties": []
+      }
+    ]
+  }
+}

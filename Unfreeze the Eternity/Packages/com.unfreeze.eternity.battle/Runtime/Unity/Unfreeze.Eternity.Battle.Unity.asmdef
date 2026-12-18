@@ -1,0 +1,20 @@
+{
+  "name": "Unfreeze.Eternity.Battle.Unity",
+  "rootNamespace": "Unfreeze.Eternity.Battle.Unity",
+  "references": [
+    "Unfreeze.Eternity.Battle.Core",
+    "Unfreeze.Eternity.Battle.Characters",
+    "Unfreeze.Eternity.Map.Core",
+    "Unfreeze.Eternity.Map.Queries",
+    "Unfreeze.Eternity.Map.Unity"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

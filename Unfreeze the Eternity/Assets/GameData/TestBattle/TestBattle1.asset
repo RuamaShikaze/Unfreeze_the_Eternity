@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae2b738d391077f4fabb7e68aabe99c2, type: 3}
+  m_Name: TestBattle1
+  m_EditorClassIdentifier: 
+  mapAsset: {fileID: 11400000, guid: 23b7d0ff6e51bb64f98420221b4636e0, type: 2}
+  rulesConfig: {fileID: 11400000, guid: de23e13b93ca2d74f8fb502a5d8e1672, type: 2}
+  randomSeed: 20261218
+  heroName: test_hero
+  heroMaxHp: 50
+  heroStartCellId: 136
+  heroPrefab: {fileID: 9146395244158128873, guid: 78acafa25e8d43b478f58b22ec3d5b83, type: 3}
+  enemySpawns:
+  - enemyId: shi_xu_xun_wei
+    cellId: 175
+  - enemyId: jie_sui_nu_shou
+    cellId: 153
+  enemyPrefabs:
+  - enemyId: chong_shi_jian_gong
+    prefab: {fileID: 6712438539149880054, guid: bac1bf5522c67b34eae459a6c2db2000, type: 3}
+  - enemyId: jie_sui_nu_shou
+    prefab: {fileID: 3636201527208382061, guid: 0ff42e779448c5648b8edc9da42cc692, type: 3}
+  - enemyId: kong_guan_shou_wang
+    prefab: {fileID: 4606062747430681990, guid: 9c2248d72bfdb6d48886a217e52d3939, type: 3}
+  - enemyId: shi_xu_xun_wei
+    prefab: {fileID: 7235228736498631006, guid: 4aa9810518c84f14ab9d118c7ba3bdae, type: 3}
+  - enemyId: xu_shi_si_ji
+    prefab: {fileID: 5037248485912159112, guid: 0b5fec5d3031eb44bb82a2260d7b69a6, type: 3}
+  deck:
+  - actionId: 01028
+    count: 1
+  - actionId: 01014
+    count: 1
+  - actionId: 01002
+    count: 1
+  - actionId: 01009
+    count: 1
+  - actionId: 01001
+    count: 1
+  - actionId: 01002
+    count: 2
+  - actionId: 01009
+    count: 3
+  cellMoveablePrefab: {fileID: 724790014929443185, guid: 5a564626beac870479945882e5c58976, type: 3}
+  cellInmoveablePrefab: {fileID: 8731987127893575312, guid: b7e94e79231932949a14464731a59bad, type: 3}
+  cellPreventPrefab: {fileID: 3341799079740617845, guid: 1cdae93f818013b4486dc6ae6ac07d33, type: 3}
+  cellShowPrefab: {fileID: 1672210832839879932, guid: f3d7a45b0bc47e842a286105daaccaeb, type: 3}

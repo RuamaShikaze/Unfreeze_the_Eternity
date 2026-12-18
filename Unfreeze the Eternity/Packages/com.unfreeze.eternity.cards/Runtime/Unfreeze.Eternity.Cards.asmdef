@@ -1,0 +1,17 @@
+{
+  "name": "Unfreeze.Eternity.Cards",
+  "rootNamespace": "Unfreeze.Eternity.Cards",
+  "references": [
+    "Unfreeze.Eternity.Battle.Core",
+    "Unfreeze.Eternity.Battle.Characters"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Unfreeze.Eternity.Battle.Core",
+  "rootNamespace": "Unfreeze.Eternity.Battle",
+  "references": [
+    "Unfreeze.Eternity.Map.Core",
+    "Unfreeze.Eternity.Map.Queries"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

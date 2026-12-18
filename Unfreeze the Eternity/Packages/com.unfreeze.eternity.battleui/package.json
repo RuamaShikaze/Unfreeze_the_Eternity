@@ -1,0 +1,17 @@
+{
+  "name": "com.unfreeze.eternity.battleui",
+  "version": "0.1.0",
+  "displayName": "Unfreeze the Eternity - Battle UI Prototype",
+  "description": "Battle UI prototype: HUD, aim-line card play, runtime card text/reference previews, enemy intent overlays and result screen. The 3D battlefield and camera are supplied by battleflow.",
+  "unity": "2022.3",
+  "keywords": [
+    "battle",
+    "ui",
+    "prototype",
+    "hex"
+  ],
+  "author": {
+    "name": "Unfreeze the Eternity"
+  },
+  "dependencies": {}
+}

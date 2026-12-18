@@ -1,0 +1,51 @@
+# Unity generated / local state
+/Unfreeze the Eternity/[Ll]ibrary/
+/Unfreeze the Eternity/[Tt]emp/
+/Unfreeze the Eternity/[Oo]bj/
+/Unfreeze the Eternity/[Ll]ogs/
+/Unfreeze the Eternity/[Uu]ser[Ss]ettings/
+/Unfreeze the Eternity/[Mm]emoryCaptures/
+/Unfreeze the Eternity/[Rr]ecordings/
+/Unfreeze the Eternity/[Bb]uild/
+/Unfreeze the Eternity/[Bb]uilds/
+/Unfreeze the Eternity/.vs/
+
+# Unity-generated IDE files
+/Unfreeze the Eternity/*.csproj
+/Unfreeze the Eternity/*.sln
+/Unfreeze the Eternity/*.unityproj
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# .NET / offline harness output
+**/bin/
+**/obj/
+**/.tmp/
+
+# Local workspace helper artifacts (not project content)
+/AI交流区/
+/acl-recovery/
+/agent-team-drill/
+
+# Python / editor / OS caches
+__pycache__/
+*.py[cod]
+.vs/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# SQLite transient files
+*.db-wal
+*.db-shm
+*.db-journal
+*.log

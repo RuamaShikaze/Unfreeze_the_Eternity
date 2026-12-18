@@ -1,0 +1,166 @@
+{
+  "formatVersion": 1,
+  "region": {
+    "id": "enemy_attack_slam_r2",
+    "displayName": "棺骸震击（半径2，内高外低）",
+    "version": 1,
+    "kind": "enemy_attack",
+    "anchor": "target",
+    "obstacleFilter": 1,
+    "metadata": [],
+    "cells": [
+      {
+        "q": -2,
+        "r": 0,
+        "values": [
+          3
+        ],
+        "properties": []
+      },
+      {
+        "q": -2,
+        "r": 1,
+        "values": [
+          3
+        ],
+        "properties": []
+      },
+      {
+        "q": -2,
+        "r": 2,
+        "values": [
+          3
+        ],
+        "properties": []
+      },
+      {
+        "q": -1,
+        "r": -1,
+        "values": [
+          3
+        ],
+        "properties": []
+      },
+      {
+        "q": -1,
+        "r": 0,
+        "values": [
+          6
+        ],
+        "properties": []
+      },
+      {
+        "q": -1,
+        "r": 1,
+        "values": [
+          6
+        ],
+        "properties": []
+      },
+      {
+        "q": -1,
+        "r": 2,
+        "values": [
+          3
+        ],
+        "properties": []
+      },
+      {
+        "q": 0,
+        "r": -2,
+        "values": [
+          3
+        ],
+        "properties": []
+      },
+      {
+        "q": 0,
+        "r": -1,
+        "values": [
+          6
+        ],
+        "properties": []
+      },
+      {
+        "q": 0,
+        "r": 0,
+        "values": [
+          6
+        ],
+        "properties": []
+      },
+      {
+        "q": 0,
+        "r": 1,
+        "values": [
+          6
+        ],
+        "properties": []
+      },
+      {
+        "q": 0,
+        "r": 2,
+        "values": [
+          3
+        ],
+        "properties": []
+      },
+      {
+        "q": 1,
+        "r": -2,
+        "values": [
+          3
+        ],
+        "properties": []
+      },
+      {
+        "q": 1,
+        "r": -1,
+        "values": [
+          6
+        ],
+        "properties": []
+      },
+      {
+        "q": 1,
+        "r": 0,
+        "values": [
+          6
+        ],
+        "properties": []
+      },
+      {
+        "q": 1,
+        "r": 1,
+        "values": [
+          3
+        ],
+        "properties": []
+      },
+      {
+        "q": 2,
+        "r": -2,
+        "values": [
+          3
+        ],
+        "properties": []
+      },
+      {
+        "q": 2,
+        "r": -1,
+        "values": [
+          3
+        ],
+        "properties": []
+      },
+      {
+        "q": 2,
+        "r": 0,
+        "values": [
+          3
+        ],
+        "properties": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "Unfreeze.Eternity.BattleFlow",
+  "rootNamespace": "Unfreeze.Eternity.BattleFlow",
+  "references": [
+    "Unfreeze.Eternity.Battle.Core",
+    "Unfreeze.Eternity.Battle.Characters",
+    "Unfreeze.Eternity.Battle.Unity",
+    "Unfreeze.Eternity.Cards",
+    "Unfreeze.Eternity.EnemyAI",
+    "Unfreeze.Eternity.Map.Core",
+    "Unfreeze.Eternity.Map.Queries",
+    "Unfreeze.Eternity.Map.Unity",
+    "UnityEngine.UI"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

@@ -1,0 +1,185 @@
+{
+  "formatVersion": 1,
+  "region": {
+    "id": "enemy_attack_barrage_r2",
+    "displayName": "岁潮连击（半径2，两段）",
+    "version": 1,
+    "kind": "enemy_attack",
+    "anchor": "target",
+    "obstacleFilter": 1,
+    "metadata": [],
+    "cells": [
+      {
+        "q": -2,
+        "r": 0,
+        "values": [
+          3,
+          3
+        ],
+        "properties": []
+      },
+      {
+        "q": -2,
+        "r": 1,
+        "values": [
+          3,
+          3
+        ],
+        "properties": []
+      },
+      {
+        "q": -2,
+        "r": 2,
+        "values": [
+          3,
+          3
+        ],
+        "properties": []
+      },
+      {
+        "q": -1,
+        "r": -1,
+        "values": [
+          3,
+          3
+        ],
+        "properties": []
+      },
+      {
+        "q": -1,
+        "r": 0,
+        "values": [
+          3,
+          3
+        ],
+        "properties": []
+      },
+      {
+        "q": -1,
+        "r": 1,
+        "values": [
+          3,
+          3
+        ],
+        "properties": []
+      },
+      {
+        "q": -1,
+        "r": 2,
+        "values": [
+          3,
+          3
+        ],
+        "properties": []
+      },
+      {
+        "q": 0,
+        "r": -2,
+        "values": [
+          3,
+          3
+        ],
+        "properties": []
+      },
+      {
+        "q": 0,
+        "r": -1,
+        "values": [
+          3,
+          3
+        ],
+        "properties": []
+      },
+      {
+        "q": 0,
+        "r": 0,
+        "values": [
+          3,
+          3
+        ],
+        "properties": []
+      },
+      {
+        "q": 0,
+        "r": 1,
+        "values": [
+          3,
+          3
+        ],
+        "properties": []
+      },
+      {
+        "q": 0,
+        "r": 2,
+        "values": [
+          3,
+          3
+        ],
+        "properties": []
+      },
+      {
+        "q": 1,
+        "r": -2,
+        "values": [
+          3,
+          3
+        ],
+        "properties": []
+      },
+      {
+        "q": 1,
+        "r": -1,
+        "values": [
+          3,
+          3
+        ],
+        "properties": []
+      },
+      {
+        "q": 1,
+        "r": 0,
+        "values": [
+          3,
+          3
+        ],
+        "properties": []
+      },
+      {
+        "q": 1,
+        "r": 1,
+        "values": [
+          3,
+          3
+        ],
+        "properties": []
+      },
+      {
+        "q": 2,
+        "r": -2,
+        "values": [
+          3,
+          3
+        ],
+        "properties": []
+      },
+      {
+        "q": 2,
+        "r": -1,
+        "values": [
+          3,
+          3
+        ],
+        "properties": []
+      },
+      {
+        "q": 2,
+        "r": 0,
+        "values": [
+          3,
+          3
+        ],
+        "properties": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "formatVersion": 1,
+  "region": {
+    "id": "enemy_attack_bolt_r2",
+    "displayName": "朔时点射（半径2）",
+    "version": 1,
+    "kind": "enemy_attack",
+    "anchor": "target",
+    "obstacleFilter": 1,
+    "metadata": [],
+    "cells": [
+      {
+        "q": -2,
+        "r": 0,
+        "values": [
+          4
+        ],
+        "properties": []
+      },
+      {
+        "q": -2,
+        "r": 1,
+        "values": [
+          4
+        ],
+        "properties": []
+      },
+      {
+        "q": -2,
+        "r": 2,
+        "values": [
+          4
+        ],
+        "properties": []
+      },
+      {
+        "q": -1,
+        "r": -1,
+        "values": [
+          4
+        ],
+        "properties": []
+      },
+      {
+        "q": -1,
+        "r": 0,
+        "values": [
+          4
+        ],
+        "properties": []
+      },
+      {
+        "q": -1,
+        "r": 1,
+        "values": [
+          4
+        ],
+        "properties": []
+      },
+      {
+        "q": -1,
+        "r": 2,
+        "values": [
+          4
+        ],
+        "properties": []
+      },
+      {
+        "q": 0,
+        "r": -2,
+        "values": [
+          4
+        ],
+        "properties": []
+      },
+      {
+        "q": 0,
+        "r": -1,
+        "values": [
+          4
+        ],
+        "properties": []
+      },
+      {
+        "q": 0,
+        "r": 0,
+        "values": [
+          4
+        ],
+        "properties": []
+      },
+      {
+        "q": 0,
+        "r": 1,
+        "values": [
+          4
+        ],
+        "properties": []
+      },
+      {
+        "q": 0,
+        "r": 2,
+        "values": [
+          4
+        ],
+        "properties": []
+      },
+      {
+        "q": 1,
+        "r": -2,
+        "values": [
+          4
+        ],
+        "properties": []
+      },
+      {
+        "q": 1,
+        "r": -1,
+        "values": [
+          4
+        ],
+        "properties": []
+      },
+      {
+        "q": 1,
+        "r": 0,
+        "values": [
+          4
+        ],
+        "properties": []
+      },
+      {
+        "q": 1,
+        "r": 1,
+        "values": [
+          4
+        ],
+        "properties": []
+      },
+      {
+        "q": 2,
+        "r": -2,
+        "values": [
+          4
+        ],
+        "properties": []
+      },
+      {
+        "q": 2,
+        "r": -1,
+        "values": [
+          4
+        ],
+        "properties": []
+      },
+      {
+        "q": 2,
+        "r": 0,
+        "values": [
+          4
+        ],
+        "properties": []
+      }
+    ]
+  }
+}

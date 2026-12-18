@@ -1,0 +1,18 @@
+{
+  "name": "com.unfreeze.eternity.enemyai",
+  "version": "0.2.0",
+  "displayName": "Unfreeze the Eternity - Enemy AI",
+  "description": "Data-driven enemy intent planner and custom enemy intent steps for Unfreeze the Eternity.",
+  "unity": "2022.3",
+  "keywords": [
+    "enemy",
+    "ai",
+    "intent",
+    "hex",
+    "tactics"
+  ],
+  "author": {
+    "name": "Unfreeze the Eternity"
+  },
+  "dependencies": {}
+}

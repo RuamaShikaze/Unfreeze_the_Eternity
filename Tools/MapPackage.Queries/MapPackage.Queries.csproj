@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>Unfreeze.Eternity.Map.Queries</AssemblyName>
+    <RootNamespace>Unfreeze.Eternity.Map.Queries</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MapPackage.Core\MapPackage.Core.csproj" />
+    <Compile Include="..\..\Unfreeze the Eternity\Packages\com.unfreeze.eternity.map\Runtime\Queries\**\*.cs"
+             Link="Queries\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net7.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>MapCore.Tests</AssemblyName>
+    <RootNamespace>MapCore.Tests</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="**\*.cs" Exclude="obj\**;bin\**" />
+    <Compile Include="..\..\Unfreeze the Eternity\Packages\com.unfreeze.eternity.map\Runtime\Core\**\*.cs"
+             Link="Package\Core\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\..\Unfreeze the Eternity\Packages\com.unfreeze.eternity.map\Runtime\Queries\**\*.cs"
+             Link="Package\Queries\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

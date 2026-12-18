@@ -1,0 +1,18 @@
+{
+  "name": "com.unfreeze.eternity.battle",
+  "version": "0.1.0",
+  "displayName": "Unfreeze the Eternity - Battle Core",
+  "description": "Pure C# combat rules, timing, damage, deck and counter modules for Unfreeze the Eternity.",
+  "unity": "2022.3",
+  "keywords": [
+    "battle",
+    "cards",
+    "hex",
+    "tactics",
+    "roguelike"
+  ],
+  "author": {
+    "name": "Unfreeze the Eternity"
+  },
+  "dependencies": {}
+}

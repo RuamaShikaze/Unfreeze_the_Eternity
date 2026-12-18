@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net7.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>BattleUi.LogicTests</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="**\*.cs" Exclude="obj\**;bin\**" />
+    <Compile Include="..\..\Unfreeze the Eternity\Packages\com.unfreeze.eternity.map\Runtime\Core\**\*.cs"
+             Link="Map\Core\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\..\Unfreeze the Eternity\Packages\com.unfreeze.eternity.map\Runtime\Queries\**\*.cs"
+             Link="Map\Queries\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\..\Unfreeze the Eternity\Packages\com.unfreeze.eternity.battle\Runtime\Core\**\*.cs"
+             Link="Battle\Core\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\..\Unfreeze the Eternity\Packages\com.unfreeze.eternity.battle\Runtime\Characters\**\*.cs"
+             Link="Battle\Characters\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\..\Unfreeze the Eternity\Packages\com.unfreeze.eternity.cards\Runtime\**\*.cs"
+             Link="Cards\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\..\Unfreeze the Eternity\Packages\com.unfreeze.eternity.battleui\Runtime\IntentPreview.cs"
+             Link="UI\IntentPreview.cs" />
+    <Compile Include="..\..\Unfreeze the Eternity\Packages\com.unfreeze.eternity.battleui\Runtime\CardInfoFormatter.cs"
+             Link="UI\CardInfoFormatter.cs" />
+    <Compile Include="..\..\Unfreeze the Eternity\Packages\com.unfreeze.eternity.enemyai\Runtime\**\*.cs"
+             Link="EnemyAI\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>
