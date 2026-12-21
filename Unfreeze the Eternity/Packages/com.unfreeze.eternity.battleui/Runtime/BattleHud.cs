@@ -264,7 +264,7 @@ namespace Unfreeze.Eternity.BattleUI
         private void BuildTopRightPanel()
         {
             Image panel = UiFactory.CreatePanel("TopRightPanel", transform, UiPalette.Panel, true);
-            UiFactory.TopRight(panel.rectTransform, 20f, 20f, 388f, 72f);
+            UiFactory.TopRight(panel.rectTransform, 180f, 20f, 388f, 72f);
 
             _pileText = UiFactory.CreateText(
                 "PilesTop",
@@ -293,12 +293,30 @@ namespace Unfreeze.Eternity.BattleUI
                 UiPalette.Text);
             UiFactory.TopRight((RectTransform)LogButton.transform, 12f, 18f, 86f, 36f);
             _logButtonText = LogButton.GetComponentInChildren<Text>();
+
+            Button pause = UiFactory.CreateButton(
+                "Pause",
+                transform,
+                "暂停",
+                new Color(0.2f, 0.28f, 0.35f, 1f),
+                UiPalette.Amber);
+            UiFactory.TopRight((RectTransform)pause.transform, 20f, 20f, 72f, 72f);
+            pause.onClick.AddListener(OnPauseClicked);
+
+            Button deck = UiFactory.CreateButton(
+                "Deck",
+                transform,
+                "牌组",
+                new Color(0.17f, 0.24f, 0.31f, 1f),
+                UiPalette.Text);
+            UiFactory.TopRight((RectTransform)deck.transform, 100f, 20f, 72f, 72f);
+            deck.onClick.AddListener(OnDeckClicked);
         }
 
         private void BuildLogPanel()
         {
             Image panel = UiFactory.CreatePanel("LogPanel", transform, UiPalette.Panel, true);
-            UiFactory.TopRight(panel.rectTransform, 20f, 102f, 388f, 292f);
+            UiFactory.TopRight(panel.rectTransform, 180f, 102f, 388f, 292f);
             _logPanel = panel.gameObject;
 
             Text title = UiFactory.CreateText(
@@ -464,6 +482,22 @@ namespace Unfreeze.Eternity.BattleUI
             if (_owner != null)
             {
                 _owner.RestartBattle();
+            }
+        }
+
+        private void OnPauseClicked()
+        {
+            if (_owner != null)
+            {
+                _owner.OpenPauseMenu();
+            }
+        }
+
+        private void OnDeckClicked()
+        {
+            if (_owner != null)
+            {
+                _owner.OpenDeckView();
             }
         }
 

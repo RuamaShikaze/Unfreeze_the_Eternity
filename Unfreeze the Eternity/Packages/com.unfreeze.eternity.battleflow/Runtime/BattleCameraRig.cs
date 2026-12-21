@@ -267,6 +267,14 @@ namespace Unfreeze.Eternity.BattleFlow
 
         private void HandleInput()
         {
+            EventSystem eventSystem = EventSystem.current;
+            if (eventSystem != null && eventSystem.currentSelectedGameObject != null &&
+                eventSystem.currentSelectedGameObject.GetComponent<UnityEngine.UI.InputField>() != null)
+            {
+                _lastMousePosition = Input.mousePosition;
+                return;
+            }
+
             bool altHeld = Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt);
             bool leftDown = Input.GetMouseButtonDown(0);
             bool leftHeld = Input.GetMouseButton(0);
@@ -310,7 +318,7 @@ namespace Unfreeze.Eternity.BattleFlow
                 return;
             }
 
-            bool pointerOverUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+            bool pointerOverUi = eventSystem != null && eventSystem.IsPointerOverGameObject();
             if (!leftHeld && !pointerOverUi)
             {
                 if (Input.GetMouseButton(2))

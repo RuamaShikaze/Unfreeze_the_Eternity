@@ -441,7 +441,7 @@ namespace Unfreeze.Eternity.BattleFlow.Editor
                     "TurnStarted 触发 → 抽 OpeningDraw 张 → 向意图规划器询问每个存活敌人并锁定意图。\n\n" +
                     "<b>③ 玩家行动</b>\n" +
                     "每次出牌都在同一帧同步结算：支付固有时 → 移出手牌 → CardPlayed 触发 → 本牌效果列表 → CardResolved 触发 → 去向（弃牌/消耗/附着/准备区）。" +
-                    "行动定义自己的效果顺序写在 ActionDefinition.Effects 中。\n\n" +
+                    "行动定义自己的效果顺序写在 ActionDefinition.Effects 中，由共享的效果基元 + 本牌参数组成。\n\n" +
                     "<b>④ 结束玩家回合（EndPlayerTurn）</b>\n" +
                     "TurnEnding 触发 → 未使用手牌进弃牌堆 → 清除本回合修正 → 阶段切到 EnemyPhase → 记 EnemyPhaseStarted → " +
                     "敌人按速度降序（同速按 Id 升序）执行锁定意图 → 记 EnemyPhaseEnded。\n\n" +
@@ -477,7 +477,7 @@ namespace Unfreeze.Eternity.BattleFlow.Editor
                 EditorGUILayout.HelpBox(
                     "1. 预制体不是规则单位：当前 BattleHost 的 AddPlayer/AddEnemy 从字段与地图槽位生成 BattleUnit，不读取场景里的 Player_01 / Enemy_00x 预制体。\n" +
                     "2. 教学场景故意把 BattleHost.startOnStart 设为 false。BattleUiBootstrap 也会关闭 runScriptedDemo 并停协程，避免自动演示与玩家输入抢同一条流程。\n" +
-                    "3. 战斗核心目前仍是 v0.1.0：时尺上限 999、X 费/费用修正/中间取整/武备战终等旧默认尚未同步主创最新口径；本次教学不修改战斗包。\n" +
+                    "3. 战斗核心目前是 v0.2.0（效果基元化已落地），但时尺上限 999、X 费/费用修正/中间取整/武备战终等旧默认尚未同步主创最新口径；本次教学不修改战斗包。\n" +
                     "4. 教学战斗使用 DebugArena + DebugBattleContent + 2 个调试敌人，不是 TestMap1 / 行动库 29 张 / EnemyAI 5 个测试敌人的正式接入。\n" +
                     "5. BattleFlowGuide 是教学辅助，不是正式 HUD；正式 UI 属于 com.unfreeze.eternity.battleui。",
                     MessageType.Warning);

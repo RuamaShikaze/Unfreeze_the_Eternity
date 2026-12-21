@@ -10,7 +10,8 @@ namespace Unfreeze.Eternity.BattleFlow
 {
     /// <summary>
     /// Builds the test battle: TestMap1, TestBattleConfigAsset's hero and enemies, EnemyAiPlanner
-    /// and the fixed test deck. No Unity GameObjects are created here.
+    /// and either the configured deck or an explicit ordered deck of action ids. No Unity
+    /// GameObjects are created here.
     /// </summary>
     public static class TestBattleEngineFactory
     {
@@ -20,6 +21,21 @@ namespace Unfreeze.Eternity.BattleFlow
             out CounterModule counter,
             out Dictionary<int, string> enemyIdByUnitId)
         {
+            return Create(config, out planner, out counter, out enemyIdByUnitId, null);
+        }
+
+        /// <summary>
+        /// Builds the test battle. When <paramref name="deckActionIds"/> is non-null it replaces
+        /// <see cref="TestBattleConfigAsset.deck"/> as the ordered draw pile; each id is resolved
+        /// through <see cref="ActionCatalog"/>. Pass null to use the configured deck.
+        /// </summary>
+        public static BattleEngine Create(
+            TestBattleConfigAsset config,
+            out EnemyAiPlanner planner,
+            out CounterModule counter,
+            out Dictionary<int, string> enemyIdByUnitId,
+            IReadOnlyList<string> deckActionIds)
+        {
             if (config == null)
             {
                 throw new ArgumentNullException(nameof(config));
@@ -27,6 +43,7 @@ namespace Unfreeze.Eternity.BattleFlow
             HexMap map = config.CreateMap();
             BattleRules rules = config.CreateRules();
             var engine = new BattleEngine(map, rules, new SeededRandom(config.randomSeed));
+            engine.SetActionDefinitionResolver(ActionCatalogDefinitionResolver.Instance);
             counter = new CounterModule(engine, 1);
             enemyIdByUnitId = new Dictionary<int, string>();
 
@@ -34,7 +51,7 @@ namespace Unfreeze.Eternity.BattleFlow
             engine.AddPlayer(config.heroName, config.heroMaxHp, 0, config.heroStartCellId);
 
             EnemyAiCatalog catalog = EnemyAiTestContent.CreateCatalog();
-            planner = new EnemyAiPlanner(catalog);
+            planner = new EnemyAiPlanner(catalog, new TauntStatusRangeProvider());
             engine.SetIntentPlanner(planner);
             if (config.enemySpawns != null)
             {
@@ -58,7 +75,22 @@ namespace Unfreeze.Eternity.BattleFlow
             }
 
             Dictionary<string, ActionDefinition> actions = ActionCatalog.CreateSupportedDefinitionMap();
-            if (config.deck != null)
+            if (deckActionIds != null)
+            {
+                for (int i = 0; i < deckActionIds.Count; i++)
+                {
+                    string actionId = deckActionIds[i];
+                    ActionDefinition definition;
+                    if (string.IsNullOrEmpty(actionId) || !actions.TryGetValue(actionId, out definition))
+                    {
+                        throw new InvalidOperationException(
+                            "The runtime action catalog has no battle definition for action '" +
+                            (actionId ?? string.Empty) + "'.");
+                    }
+                    engine.Cards.CreateCardInDrawPile(definition);
+                }
+            }
+            else if (config.deck != null)
             {
                 for (int i = 0; i < config.deck.Count; i++)
                 {

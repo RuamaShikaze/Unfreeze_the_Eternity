@@ -141,7 +141,7 @@ namespace BattleCore.Tests
             var world = new TestWorld();
             BattleUnit enemy = world.AddEnemy(2, 0, hp: 20);
             world.Engine.StartBattle();
-            int capturedX = -1;
+            double capturedX = -1;
             var definition = new ActionDefinition
             {
                 Id = "x_strike",
@@ -159,7 +159,7 @@ namespace BattleCore.Tests
                 {
                     Target = context.TargetUnit,
                     Source = context.Actor,
-                    Amount = context.X / 4,
+                    Amount = (int)(context.X / 4),
                     Type = DamageType.Normal,
                     Origin = DamageOrigin.CardEffect
                 });
@@ -168,7 +168,7 @@ namespace BattleCore.Tests
 
             world.Engine.PlayCard(card.InstanceId, new ActionPlayRequest { TargetUnitId = enemy.Id });
 
-            Assert.Equal(50, capturedX);
+            Assert.Equal(50d, capturedX);
             Assert.Equal(0, world.Engine.TimeRuler.Current);
             Assert.Equal(8, enemy.Hp);
         }

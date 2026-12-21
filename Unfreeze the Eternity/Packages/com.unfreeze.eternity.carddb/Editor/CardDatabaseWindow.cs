@@ -51,10 +51,13 @@ namespace Unfreeze.Eternity.CardDatabase.Editor
         private object[] _originalRow;
         private readonly List<FieldBuffer> _fieldBuffers = new List<FieldBuffer>();
         private bool _dirty;
+        private readonly List<ColumnFilter> _columnFilters = new List<ColumnFilter>();
+        private int _recordDetailTab;
 
         private Vector2 _objectScroll;
         private Vector2 _rowScroll;
         private Vector2 _editorScroll;
+        private Vector2 _relatedScroll;
         private string _message = string.Empty;
         private MessageType _messageType = MessageType.Info;
         private bool _hasMessage;
@@ -63,14 +66,14 @@ namespace Unfreeze.Eternity.CardDatabase.Editor
         {
             CardDatabaseWindow window = GetWindow<CardDatabaseWindow>();
             window.titleContent = new GUIContent("Card Database");
-            window.minSize = new Vector2(1180f, 720f);
+            window.minSize = new Vector2(1260f, 720f);
             window.Show();
         }
 
         private void OnEnable()
         {
             titleContent = new GUIContent("Card Database");
-            minSize = new Vector2(1180f, 720f);
+            minSize = new Vector2(1260f, 720f);
 
             string lastPath = EditorPrefs.GetString(LastPathPref, string.Empty);
             if (string.IsNullOrEmpty(lastPath) || !File.Exists(lastPath))
@@ -293,6 +296,10 @@ namespace Unfreeze.Eternity.CardDatabase.Editor
             _readOnlyReason = string.Empty;
             _searchText = string.Empty;
             _appliedSearch = string.Empty;
+            _columnFilters.Clear();
+            _recordDetailTab = 0;
+            InvalidateChoiceCaches();
+            InvalidateRelatedCache();
             _pageIndex = 0;
             _totalRows = 0;
             _rows = new SqliteQueryResult();
@@ -465,7 +472,7 @@ namespace Unfreeze.Eternity.CardDatabase.Editor
             {
                 EditorGUILayout.LabelField(_readOnlyReason, EditorStyles.miniLabel, GUILayout.Width(160));
             }
-            string countText = _appliedSearch.Length > 0
+            string countText = HasActiveFilter
                 ? "筛选后 " + _totalRows + " 条"
                 : "共 " + _totalRows + " 条";
             EditorGUILayout.LabelField(countText + " · 字段 " + _columns.Count, EditorStyles.miniLabel,
@@ -484,7 +491,7 @@ namespace Unfreeze.Eternity.CardDatabase.Editor
             {
                 ApplySearch();
             }
-            if (GUILayout.Button("清空", GUILayout.Width(56)))
+            if (GUILayout.Button("清空搜索", GUILayout.Width(72)))
             {
                 ClearSearch();
             }
@@ -493,6 +500,7 @@ namespace Unfreeze.Eternity.CardDatabase.Editor
                 RefreshRows();
             }
             EditorGUILayout.EndHorizontal();
+            DrawColumnFilterSummary();
         }
 
         private void ApplySearch()
@@ -522,6 +530,8 @@ namespace Unfreeze.Eternity.CardDatabase.Editor
             {
                 return;
             }
+            InvalidateChoiceCaches();
+            InvalidateRelatedCache();
             int selection = _selectedRowIndex >= 0 ? _selectedRowIndex : 0;
             LoadPage(_pageIndex, selection);
         }
@@ -594,7 +604,7 @@ namespace Unfreeze.Eternity.CardDatabase.Editor
                 GUILayout.Width(RowListWidth),
                 GUILayout.ExpandHeight(true));
             EditorGUILayout.LabelField(
-                "记录" + (_appliedSearch.Length > 0 ? "（已搜索）" : string.Empty),
+                "记录" + (HasActiveFilter ? "（已筛选）" : string.Empty),
                 EditorStyles.boldLabel);
 
             _rowScroll = EditorGUILayout.BeginScrollView(_rowScroll, GUILayout.ExpandHeight(true));
@@ -688,6 +698,7 @@ namespace Unfreeze.Eternity.CardDatabase.Editor
 
         private bool LoadPage(int page, int selectRowIndex)
         {
+            ClearInfoMessage();
             if (_selectedObject == null || _columns.Count == 0)
             {
                 _rows = new SqliteQueryResult();
@@ -753,26 +764,38 @@ namespace Unfreeze.Eternity.CardDatabase.Editor
         private string BuildFilter(out List<object> arguments)
         {
             arguments = new List<object>();
-            if (string.IsNullOrEmpty(_appliedSearch) || _columns.Count == 0)
+            var clauses = new List<string>();
+            if (!string.IsNullOrEmpty(_appliedSearch) && _columns.Count > 0)
             {
-                return string.Empty;
+                var builder = new StringBuilder();
+                builder.Append('(');
+                for (int i = 0; i < _columns.Count; i++)
+                {
+                    if (i > 0)
+                    {
+                        builder.Append(" OR ");
+                    }
+                    builder.Append("instr(lower(CAST(");
+                    builder.Append(SqliteDatabase.QuoteIdentifier(_columns[i].Name));
+                    builder.Append(" AS TEXT)), lower(?)) > 0");
+                    arguments.Add(_appliedSearch);
+                }
+                builder.Append(')');
+                clauses.Add(builder.ToString());
             }
 
-            var builder = new StringBuilder();
-            builder.Append('(');
-            for (int i = 0; i < _columns.Count; i++)
+            for (int i = 0; i < _columnFilters.Count; i++)
             {
-                if (i > 0)
+                ColumnFilter filter = _columnFilters[i];
+                if (filter == null || string.IsNullOrEmpty(filter.Column) ||
+                    !_columnIndexByName.ContainsKey(filter.Column))
                 {
-                    builder.Append(" OR ");
+                    continue;
                 }
-                builder.Append("instr(lower(CAST(");
-                builder.Append(SqliteDatabase.QuoteIdentifier(_columns[i].Name));
-                builder.Append(" AS TEXT)), lower(?)) > 0");
-                arguments.Add(_appliedSearch);
+                clauses.Add(SqliteDatabase.QuoteIdentifier(filter.Column) + " = ?");
+                arguments.Add(filter.Value ?? string.Empty);
             }
-            builder.Append(')');
-            return builder.ToString();
+            return string.Join(" AND ", clauses.ToArray());
         }
 
         private string BuildOrderBy()
@@ -802,6 +825,8 @@ namespace Unfreeze.Eternity.CardDatabase.Editor
             }
 
             object[] row = _rows.Rows[rowIndex];
+            ClearInfoMessage();
+            InvalidateRelatedCache();
             _isNewRecord = false;
             _selectedRowIndex = rowIndex;
             _dirty = false;
@@ -862,6 +887,15 @@ namespace Unfreeze.Eternity.CardDatabase.Editor
             _messageType = type;
             _hasMessage = !string.IsNullOrEmpty(_message);
             Repaint();
+        }
+
+        private void ClearInfoMessage()
+        {
+            if (_hasMessage && _messageType == MessageType.Info)
+            {
+                _message = string.Empty;
+                _hasMessage = false;
+            }
         }
 
         private static string GetDefaultDatabasePath()

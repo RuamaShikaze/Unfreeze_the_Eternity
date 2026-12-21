@@ -36,8 +36,20 @@
       "source": "embedded",
       "dependencies": {}
     },
+    "com.unfreeze.eternity.enemydb": {
+      "version": "file:com.unfreeze.eternity.enemydb",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {}
+    },
     "com.unfreeze.eternity.map": {
       "version": "file:com.unfreeze.eternity.map",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {}
+    },
+    "com.unfreeze.eternity.run": {
+      "version": "file:com.unfreeze.eternity.run",
       "depth": 0,
       "source": "embedded",
       "dependencies": {}

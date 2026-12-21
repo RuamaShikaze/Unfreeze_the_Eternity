@@ -11,7 +11,9 @@ using Unfreeze.Eternity.Battle.Characters;
 using Unfreeze.Eternity.Battle.Unity;
 using Unfreeze.Eternity.BattleFlow;
 using Unfreeze.Eternity.Cards;
+using Unfreeze.Eternity.EnemyAI;
 using Unfreeze.Eternity.Map;
+using Unfreeze.Eternity.Run;
 
 namespace Unfreeze.Eternity.BattleFlow.Editor
 {
@@ -240,6 +242,96 @@ namespace Unfreeze.Eternity.BattleFlow.Editor
                 {
                     EditorApplication.Exit(1);
                 }
+            }
+        }
+
+        /// <summary>
+        /// Verifies the run-deck injection path: an active RunSession replaces config.deck, the
+        /// extra card enters the draw pile in order, unknown action ids fail clearly, and
+        /// clearing the run falls back to the configured test deck.
+        /// </summary>
+        public static void VerifyRunDeckInjection()
+        {
+            var result = new StringBuilder();
+            RunSession.EndRun();
+            try
+            {
+                EditorSceneManager.OpenScene(TestBattleSceneBuilder.ScenePath, OpenSceneMode.Single);
+                TestBattleConfigAsset config = AssetDatabase.LoadAssetAtPath<TestBattleConfigAsset>(
+                    TestBattleSceneBuilder.ConfigPath);
+                Require(config != null, "TestBattle1.asset was not created.");
+                TestBattleRuntime runtime = UnityEngine.Object.FindObjectOfType<TestBattleRuntime>();
+                Require(runtime != null, "TestBattleRuntime is missing in BattleTest1.");
+
+                RunState run = RunSession.StartTestRun();
+                run.Deck.Add("01015", 1);
+                BattleEngine engine = runtime.BuildBattle();
+                Require(engine != null, "TestBattleRuntime.BuildBattle returned null with an active run.");
+                Require(runtime.UsedRunDeck, "TestBattleRuntime did not use the active run deck.");
+                Require(engine.Cards.DrawPile.Count == 11,
+                    "Expected 11 cards from the run deck, got " + engine.Cards.DrawPile.Count + ".");
+                Require(CountCards(engine.Cards.DrawPile, "01015") == 1,
+                    "The added run-deck card 01015 was not copied into the draw pile.");
+                Require(engine.Cards.DrawPile[10].Definition.Id == "01015",
+                    "Run-deck additions should be appended after the configured initial order.");
+
+                var unknownIds = new List<string>(run.Deck.ActionIds);
+                unknownIds.Add("99999");
+                bool rejectedUnknown = false;
+                try
+                {
+                    EnemyAiPlanner rejectedPlanner;
+                    CounterModule rejectedCounter;
+                    Dictionary<int, string> rejectedEnemies;
+                    TestBattleEngineFactory.Create(
+                        config,
+                        out rejectedPlanner,
+                        out rejectedCounter,
+                        out rejectedEnemies,
+                        unknownIds);
+                }
+                catch (InvalidOperationException exception)
+                {
+                    rejectedUnknown = exception.Message.Contains("99999");
+                }
+                Require(rejectedUnknown,
+                    "An unknown action id should fail with a message naming its id.");
+
+                RunSession.EndRun();
+                EnemyAiPlanner fallbackPlanner;
+                CounterModule fallbackCounter;
+                Dictionary<int, string> fallbackEnemies;
+                BattleEngine fallback = TestBattleEngineFactory.Create(
+                    config,
+                    out fallbackPlanner,
+                    out fallbackCounter,
+                    out fallbackEnemies);
+                Require(fallback.Cards.DrawPile.Count == 10,
+                    "Without an active run the configured 10-card deck should be used, got " +
+                    fallback.Cards.DrawPile.Count + ".");
+                Require(fallback.Cards.DrawPile[0].Definition.Id == "01028",
+                    "Fallback deck order changed unexpectedly.");
+
+                result.AppendLine("Run deck injection verified: 11 cards, appended 01015; unknown 99999 rejected.");
+                result.AppendLine("Fallback config deck verified: 10 cards.");
+                Directory.CreateDirectory("Logs");
+                File.WriteAllText("Logs/testbattle_rundeck.log", result.ToString(), Encoding.UTF8);
+                Debug.Log("[TestBattleBatch] RUN_DECK_VERIFY_OK");
+            }
+            catch (Exception exception)
+            {
+                result.AppendLine("RUN_DECK_VERIFY_FAILED: " + exception);
+                Directory.CreateDirectory("Logs");
+                File.WriteAllText("Logs/testbattle_rundeck.log", result.ToString(), Encoding.UTF8);
+                Debug.LogError("[TestBattleBatch] RUN_DECK_VERIFY_FAILED: " + exception);
+                if (Application.isBatchMode)
+                {
+                    EditorApplication.Exit(1);
+                }
+            }
+            finally
+            {
+                RunSession.EndRun();
             }
         }
 

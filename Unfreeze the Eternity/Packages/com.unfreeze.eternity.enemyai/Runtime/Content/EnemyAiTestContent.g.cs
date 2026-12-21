@@ -383,7 +383,122 @@ namespace Unfreeze.Eternity.EnemyAI
             {
                 new EnemyDefinition
                 {
-                    Id = "chong_shi_jian_gong",
+                    Id = "0101",
+                    Name = "蚀时巡卫",
+                    MaxHp = 28,
+                    Speed = 6,
+                    AggroDistance = 4,
+                    MoveBudget = 3,
+                    MovementTraits = MovementTraits.None,
+                    AiMode = EnemyAiMode.WeightedRandom,
+                    AvoidImmediateRepeat = true,
+                    TargetingRule = EnemyTargetingRule.TauntFirstThenNearest,
+                    Rules =
+                    {
+                        new EnemyAiRuleDefinition
+                        {
+                            IntentId = "xun_wei_slash",
+                            Priority = 10,
+                            Weight = 3,
+                            Condition = EnemyAiConditionType.Always,
+                            CooldownRounds = 0,
+                            Enabled = true,
+                        },
+                        new EnemyAiRuleDefinition
+                        {
+                            IntentId = "xun_wei_guard",
+                            Priority = 5,
+                            Weight = 1,
+                            Condition = EnemyAiConditionType.SelfShieldAtMost,
+                            ConditionValue = 0,
+                            CooldownRounds = 2,
+                            Enabled = true,
+                        },
+                    }
+                },
+                new EnemyDefinition
+                {
+                    Id = "0102",
+                    Name = "截岁弩手",
+                    MaxHp = 22,
+                    Speed = 5,
+                    AggroDistance = 5,
+                    MoveBudget = 2,
+                    MovementTraits = MovementTraits.None,
+                    AiMode = EnemyAiMode.WeightedRandom,
+                    AvoidImmediateRepeat = true,
+                    TargetingRule = EnemyTargetingRule.TauntFirstThenNearest,
+                    Rules =
+                    {
+                        new EnemyAiRuleDefinition
+                        {
+                            IntentId = "nu_shou_shot",
+                            Priority = 10,
+                            Weight = 3,
+                            Condition = EnemyAiConditionType.Always,
+                            CooldownRounds = 0,
+                            Enabled = true,
+                        },
+                        new EnemyAiRuleDefinition
+                        {
+                            IntentId = "nu_shou_guard",
+                            Priority = 5,
+                            Weight = 1,
+                            Condition = EnemyAiConditionType.SelfShieldAtMost,
+                            ConditionValue = 0,
+                            CooldownRounds = 3,
+                            Enabled = true,
+                        },
+                    }
+                },
+                new EnemyDefinition
+                {
+                    Id = "0103",
+                    Name = "虚时司祭",
+                    MaxHp = 58,
+                    Speed = 4,
+                    AggroDistance = 5,
+                    MoveBudget = 2,
+                    MovementTraits = MovementTraits.None,
+                    AiMode = EnemyAiMode.WeightedRandom,
+                    AvoidImmediateRepeat = true,
+                    TargetingRule = EnemyTargetingRule.TauntFirstThenNearest,
+                    Rules =
+                    {
+                        new EnemyAiRuleDefinition
+                        {
+                            IntentId = "si_ji_pulse",
+                            Priority = 10,
+                            Weight = 3,
+                            Condition = EnemyAiConditionType.Always,
+                            CooldownRounds = 0,
+                            Enabled = true,
+                        },
+                        new EnemyAiRuleDefinition
+                        {
+                            IntentId = "si_ji_requiem",
+                            Priority = 9,
+                            Weight = 2,
+                            Condition = EnemyAiConditionType.TargetInAttackRegion,
+                            MaxHpPct = 50,
+                            CooldownRounds = 1,
+                            Enabled = true,
+                        },
+                        new EnemyAiRuleDefinition
+                        {
+                            IntentId = "si_ji_bell",
+                            Priority = 5,
+                            Weight = 1,
+                            Condition = EnemyAiConditionType.SelfShieldAtMost,
+                            ConditionValue = 0,
+                            CooldownRounds = 2,
+                            Enabled = true,
+                        },
+                    }
+                },
+                new EnemyDefinition
+                {
+                    Id = "0104",
                     Name = "崇时监工",
                     MaxHp = 72,
                     Speed = 3,
@@ -419,42 +534,7 @@ namespace Unfreeze.Eternity.EnemyAI
                 },
                 new EnemyDefinition
                 {
-                    Id = "jie_sui_nu_shou",
-                    Name = "截岁弩手",
-                    MaxHp = 22,
-                    Speed = 5,
-                    AggroDistance = 5,
-                    MoveBudget = 2,
-                    MovementTraits = MovementTraits.None,
-                    AiMode = EnemyAiMode.WeightedRandom,
-                    AvoidImmediateRepeat = true,
-                    TargetingRule = EnemyTargetingRule.TauntFirstThenNearest,
-                    Rules =
-                    {
-                        new EnemyAiRuleDefinition
-                        {
-                            IntentId = "nu_shou_shot",
-                            Priority = 10,
-                            Weight = 3,
-                            Condition = EnemyAiConditionType.Always,
-                            CooldownRounds = 0,
-                            Enabled = true,
-                        },
-                        new EnemyAiRuleDefinition
-                        {
-                            IntentId = "nu_shou_guard",
-                            Priority = 5,
-                            Weight = 1,
-                            Condition = EnemyAiConditionType.SelfShieldAtMost,
-                            ConditionValue = 0,
-                            CooldownRounds = 3,
-                            Enabled = true,
-                        },
-                    }
-                },
-                new EnemyDefinition
-                {
-                    Id = "kong_guan_shou_wang",
+                    Id = "0105",
                     Name = "空棺守望者",
                     MaxHp = 150,
                     Speed = 3,
@@ -497,86 +577,6 @@ namespace Unfreeze.Eternity.EnemyAI
                         new EnemyAiRuleDefinition
                         {
                             IntentId = "shou_wang_guard",
-                            Priority = 5,
-                            Weight = 1,
-                            Condition = EnemyAiConditionType.SelfShieldAtMost,
-                            ConditionValue = 0,
-                            CooldownRounds = 2,
-                            Enabled = true,
-                        },
-                    }
-                },
-                new EnemyDefinition
-                {
-                    Id = "shi_xu_xun_wei",
-                    Name = "蚀时巡卫",
-                    MaxHp = 28,
-                    Speed = 6,
-                    AggroDistance = 4,
-                    MoveBudget = 3,
-                    MovementTraits = MovementTraits.None,
-                    AiMode = EnemyAiMode.WeightedRandom,
-                    AvoidImmediateRepeat = true,
-                    TargetingRule = EnemyTargetingRule.TauntFirstThenNearest,
-                    Rules =
-                    {
-                        new EnemyAiRuleDefinition
-                        {
-                            IntentId = "xun_wei_slash",
-                            Priority = 10,
-                            Weight = 3,
-                            Condition = EnemyAiConditionType.Always,
-                            CooldownRounds = 0,
-                            Enabled = true,
-                        },
-                        new EnemyAiRuleDefinition
-                        {
-                            IntentId = "xun_wei_guard",
-                            Priority = 5,
-                            Weight = 1,
-                            Condition = EnemyAiConditionType.SelfShieldAtMost,
-                            ConditionValue = 0,
-                            CooldownRounds = 2,
-                            Enabled = true,
-                        },
-                    }
-                },
-                new EnemyDefinition
-                {
-                    Id = "xu_shi_si_ji",
-                    Name = "虚时司祭",
-                    MaxHp = 58,
-                    Speed = 4,
-                    AggroDistance = 5,
-                    MoveBudget = 2,
-                    MovementTraits = MovementTraits.None,
-                    AiMode = EnemyAiMode.WeightedRandom,
-                    AvoidImmediateRepeat = true,
-                    TargetingRule = EnemyTargetingRule.TauntFirstThenNearest,
-                    Rules =
-                    {
-                        new EnemyAiRuleDefinition
-                        {
-                            IntentId = "si_ji_pulse",
-                            Priority = 10,
-                            Weight = 3,
-                            Condition = EnemyAiConditionType.Always,
-                            CooldownRounds = 0,
-                            Enabled = true,
-                        },
-                        new EnemyAiRuleDefinition
-                        {
-                            IntentId = "si_ji_requiem",
-                            Priority = 9,
-                            Weight = 2,
-                            Condition = EnemyAiConditionType.TargetInAttackRegion,
-                            MaxHpPct = 50,
-                            CooldownRounds = 1,
-                            Enabled = true,
-                        },
-                        new EnemyAiRuleDefinition
-                        {
-                            IntentId = "si_ji_bell",
                             Priority = 5,
                             Weight = 1,
                             Condition = EnemyAiConditionType.SelfShieldAtMost,

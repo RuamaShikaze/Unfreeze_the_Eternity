@@ -138,6 +138,32 @@ namespace CardDatabase.Tests
                 True(hasView, "v_actions_overview view should be listed");
                 True(objects.Count == 16, "expected 16 tables+views, got " + objects.Count);
 
+                foreach (SqliteObjectInfo info in objects)
+                {
+                    IReadOnlyList<SqliteColumnInfo> objectColumns = db.GetColumns(info.Name);
+                    for (int i = 0; i < objectColumns.Count; i++)
+                    {
+                        string columnName = objectColumns[i].Name;
+                        True(SchemaDisplayNames.FieldLabel(columnName) != columnName,
+                            "missing Chinese display label for " + info.Name + "." + columnName);
+                    }
+                }
+                Equal("行动 ID（action_id）", SchemaDisplayNames.FieldLabel("action_id"),
+                    "Chinese field label format");
+                Equal("future_unknown_field", SchemaDisplayNames.FieldLabel("future_unknown_field"),
+                    "unknown field fallback");
+
+                string domain;
+                True(SchemaFieldChoices.TryGetLookupDomain("category", out domain) &&
+                     domain == "action_category", "category lookup domain");
+                True(!SchemaFieldChoices.TryGetLookupDomain("future_unknown_field", out domain),
+                    "unknown lookup domain");
+                ForeignKeyReference reference;
+                True(SchemaFieldChoices.TryGetForeignKey("action_effects", "action_id", out reference) &&
+                     reference.TableName == "actions", "action foreign key");
+                True(!SchemaFieldChoices.TryGetForeignKey("actions", "action_id", out reference),
+                    "primary key must remain a plain field");
+
                 IReadOnlyList<SqliteColumnInfo> columns = db.GetColumns("actions");
                 Equal(28, columns.Count, "actions column count");
                 SqliteColumnInfo pk = columns[0];
@@ -175,7 +201,7 @@ namespace CardDatabase.Tests
                 Equal("attack", result.GetValue(0, "category"), "category");
                 True(Math.Abs(Convert.ToDouble(result.GetValue(0, "base_cost"), CultureInfo.InvariantCulture) - 15.0) < 0.0001,
                     "base_cost should be 15");
-                Equal(3L, result.GetValue(0, "range"), "range should be integer 3");
+                Equal(1L, result.GetValue(0, "range"), "range should be integer 1");
                 Equal(0L, result.GetValue(0, "exhaust"), "exhaust should be integer 0");
 
                 SqliteQueryResult chinese = db.Query("SELECT action_id FROM actions WHERE name_zh = ?", "稻纹");

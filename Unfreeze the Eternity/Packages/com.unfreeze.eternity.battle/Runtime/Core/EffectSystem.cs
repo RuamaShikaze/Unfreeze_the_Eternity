@@ -30,6 +30,8 @@ namespace Unfreeze.Eternity.Battle
         private int _cachedAreaCenter = int.MinValue;
         private RegionDefinition _cachedAreaRegion;
         private List<RegionPlacement> _cachedArea;
+        private readonly Dictionary<string, double> _variables =
+            new Dictionary<string, double>(StringComparer.Ordinal);
 
         internal EffectContext(
             BattleEngine engine,
@@ -38,7 +40,7 @@ namespace Unfreeze.Eternity.Battle
             BattleUnit actor,
             BattleUnit targetUnit,
             int centerCellId,
-            int xValue,
+            double xValue,
             int playedCardsBeforeThisCard,
             EffectTriggerInfo triggerInfo)
         {
@@ -73,12 +75,86 @@ namespace Unfreeze.Eternity.Battle
         public int CenterCellId { get; }
 
         /// <summary>X cost locked at payment/preparation; 0 for fixed-cost actions.</summary>
-        public int X { get; }
+        public double X { get; }
 
         /// <summary>Number of cards already counted as played before this card was counted.</summary>
         public int PlayedCardsBeforeThisCard { get; }
 
         public EffectTriggerInfo TriggerInfo { get; }
+
+        /// <summary>
+        /// True when a damage effect in this resolution has hit this resolution's action target.
+        /// Used by conditional effects such as on-kill / on-no-kill branches.
+        /// </summary>
+        public bool TargetWasDamagedThisAttack { get; private set; }
+
+        public bool TargetDiedFromThisAttack
+        {
+            get
+            {
+                return TargetWasDamagedThisAttack && TargetUnit != null && !TargetUnit.IsAlive;
+            }
+        }
+
+        public bool TargetSurvivedThisAttack
+        {
+            get
+            {
+                return TargetWasDamagedThisAttack && TargetUnit != null && TargetUnit.IsAlive;
+            }
+        }
+
+        /// <summary>Records that this resolution's action target has been hit by a damage effect.</summary>
+        public void RecordTargetDamaged(BattleUnit target)
+        {
+            if (target != null && TargetUnit != null && target.Id == TargetUnit.Id)
+            {
+                TargetWasDamagedThisAttack = true;
+            }
+        }
+
+        /// <summary>
+        /// Stores a step-scoped variable for later effects in the same resolution (for example
+        /// "x" bound to the number of cards exhausted by the previous step).
+        /// </summary>
+        public void SetVariable(string name, double value)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                throw new ArgumentException("Variable name must be non-empty.", nameof(name));
+            }
+            if (EffectValueVariables.IsBuiltIn(name))
+            {
+                throw new ArgumentException(
+                    "Variable '" + name + "' is reserved for a built-in effect value.",
+                    nameof(name));
+            }
+            if (double.IsNaN(value) || double.IsInfinity(value))
+            {
+                throw new ArgumentOutOfRangeException(nameof(value), value, "Variable value must be finite.");
+            }
+            _variables[name] = value;
+        }
+
+        public bool TryGetVariable(string name, out double value)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                value = 0;
+                return false;
+            }
+            return _variables.TryGetValue(name, out value);
+        }
+
+        public double GetVariable(string name)
+        {
+            double value;
+            if (!TryGetVariable(name, out value))
+            {
+                throw new BattleRuleException("Unknown effect variable '" + name + "'.");
+            }
+            return value;
+        }
 
         public int MovePathCursor { get; set; }
 
@@ -140,12 +216,17 @@ namespace Unfreeze.Eternity.Battle
         }
     }
 
+    /// <summary>
+    /// Low-level compatibility extension point for custom code-driven effects. Content cards
+    /// should compose shared <see cref="IEffectDefinition"/> primitives via
+    /// <see cref="ActionDefinition.AddEffect(IEffectDefinition, EffectParameters)"/> instead.
+    /// </summary>
     public interface IEffectInstruction
     {
         void Execute(EffectContext context);
     }
 
-    /// <summary>Convenience adapter for card-specific effect timing written in code.</summary>
+    /// <summary>Legacy convenience adapter for custom effect timing written in code.</summary>
     public sealed class DelegateInstruction : IEffectInstruction
     {
         private readonly Action<EffectContext> _callback;

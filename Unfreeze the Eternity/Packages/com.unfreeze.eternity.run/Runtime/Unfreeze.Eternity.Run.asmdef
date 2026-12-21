@@ -1,0 +1,16 @@
+{
+  "name": "Unfreeze.Eternity.Run",
+  "rootNamespace": "Unfreeze.Eternity.Run",
+  "references": [
+    "Unfreeze.Eternity.Cards"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

@@ -28,7 +28,7 @@ Packages/com.unfreeze.eternity.enemyai/
 离线工程：
 
 - `Tools/EnemyAi.Package/EnemyAi.Package.csproj`：netstandard2.1 编译包源码 + 战斗/地图依赖。
-- `Tools/EnemyAi.Tests/EnemyAi.Tests.csproj`：net7.0 控制台测试，当前 17 项。
+- `Tools/EnemyAi.Tests/EnemyAi.Tests.csproj`：net7.0 控制台测试，当前 18 项。
 
 ## 2. 最小用法
 
@@ -40,7 +40,7 @@ EnemyAiCatalog catalog = EnemyAiTestContent.CreateCatalog();
 var planner = new EnemyAiPlanner(catalog);
 engine.SetIntentPlanner(planner);
 
-BattleUnit enemy = EnemyAiSpawner.Spawn(engine, planner, "shi_xu_xun_wei", cellId);
+BattleUnit enemy = EnemyAiSpawner.Spawn(engine, planner, "0101", cellId);
 engine.StartBattle();   // 回合开始抽牌后，引擎调用 planner 锁定意图
 engine.EndPlayerTurn(); // 敌方阶段执行锁定的意图
 ```
@@ -55,7 +55,7 @@ engine.EndPlayerTurn(); // 敌方阶段执行锁定的意图
 
 1. **查找定义**：`unitId → enemy_id` 绑定，或唯一 `name` 回退。
 2. **仇恨**：敌人到主角的六边形距离 ≤ `EnemyDefinition.AggroDistance`（同平面）才继续；否则直接返回 `null`（完全待机，连自身意图也不执行）。
-3. **目标**：按 `TargetingRule` 取主要目标（同平面的存活玩家阵营单位）。`taunt_first_then_nearest` 可通过构造参数/`TauntRangeProvider` 注入 `IEnemyTauntRangeProvider`，按“敌人到嘲讽单位距离 ≤ 卡牌半径”过滤；未注入时退化为任意 `taunt` 状态单位都优先。
+3. **目标**：按 `TargetingRule` 取主要目标（同平面的存活玩家阵营单位）。`taunt_first_then_nearest` 可通过构造参数/`TauntRangeProvider` 注入 `IEnemyTauntRangeProvider`，按“敌人到嘲讽单位距离 ≤ 卡牌半径”过滤；本包提供 `TauntStatusRangeProvider`，从 `taunt` 状态层数读取半径，BattleFlow 的 `TestBattleEngineFactory` 已注入。未注入时退化为任意 `taunt` 状态单位都优先。
 4. **选意图**：按 `Rules` 的启用、HP 阶段、冷却、每场次数、条件评估；按 `AiMode` 加权随机/优先级/序列选择。支持避免连续重复与已有约定的回退。
 5. **站位与攻击**：
    - 无 `attack` 步骤（仅自身）：不移动，原地执行。
@@ -109,12 +109,12 @@ dotnet build Tools\EnemyAi.Package\EnemyAi.Package.csproj -c Release
 dotnet run --project Tools\EnemyAi.Tests\EnemyAi.Tests.csproj -c Release
 ```
 
-当前覆盖：17 项（仇恨外待机、自身意图、移动/移动+攻击/原地攻击分支、预算阈值、中心攻击、6 朝向旋转、攻击中心归一化、最大伤害落点、自身增益、避免重复、HP 阶段、护盾被打破后下回合刷新、多攻击步骤要求每步可覆盖、嘲讽半径 provider 过滤、生成内容可规划）。
+当前覆盖：18 项（仇恨外待机、自身意图、移动/移动+攻击/原地攻击分支、预算阈值、中心攻击、6 朝向旋转、攻击中心归一化、最大伤害落点、自身增益、避免重复、HP 阶段、护盾被打破后下回合刷新、多攻击步骤要求每步可覆盖、嘲讽半径 provider 过滤、状态层数嘲讽半径 provider、生成内容可规划）。
 
 ## 7. 已知限制与待确认
 
 - 未在 Unity 编辑器中实际导入/挂载；当前只做离线编译与测试。
 - `BattleHost` 仍默认创建 `DebugEnemyIntentPlanner`；需要在宿主中改为 `new EnemyAiPlanner(catalog)` 并绑定/生成敌人。
 - `BattleUnit` 无原生敌人定义 ID；映射由规划器/宿主维护，存档/回放未持久化规则状态。
-- 自身增益作用粒度与持续、特殊护盾刷新增益、敌人→中心的攻击视线遮挡、卡牌嘲讽半径到 `IEnemyTauntRangeProvider` 的运行时接线、同平面限制等未确认；旧 `move` 字段是否废弃待定。
+- 自身增益作用粒度与持续、特殊护盾刷新增益、敌人→中心的攻击视线遮挡、非 `taunt` 状态的自定义半径映射、同平面限制等未确认；BattleFlow 已接入 `TauntStatusRangeProvider`，其他宿主仍需自行注入。旧 `move` 字段是否废弃待定。
 - 意图名为显示用途：移动+攻击命名为“移动＋原意图名”，仅移动命名为“移动”；UI 图标映射尚未接入。

@@ -10,7 +10,7 @@ namespace Unfreeze.Eternity.Battle.Unity
     /// TEMPORARY debug content for trying the combat core in Unity. Card names, costs and effects
     /// here are placeholders, not card design; the card-design/content session should replace
     /// this with real ActionDefinition data. The definitions only demonstrate how to assemble
-    /// per-card timing from core effect instructions.
+    /// per-card timing from shared effect primitives.
     /// </summary>
     public static class DebugBattleContent
     {
@@ -50,7 +50,9 @@ namespace Unfreeze.Eternity.Battle.Unity
                 TargetMode = TargetMode.SingleEnemy,
                 Range = 8
             };
-            definition.AddEffect(new DamageTargetInstruction(6, DamageType.Normal));
+            definition.AddEffect(
+                BasicEffects.DamageSingle,
+                new DamageSingleParameters(6, DamageType.Normal));
             return definition;
         }
 
@@ -65,7 +67,9 @@ namespace Unfreeze.Eternity.Battle.Unity
                 TargetMode = TargetMode.SingleEnemy,
                 Range = 8
             };
-            definition.AddEffect(new DamageTargetInstruction(6, DamageType.Emp));
+            definition.AddEffect(
+                BasicEffects.DamageSingle,
+                new DamageSingleParameters(6, DamageType.Emp));
             return definition;
         }
 
@@ -79,7 +83,7 @@ namespace Unfreeze.Eternity.Battle.Unity
                 BaseCost = 10,
                 TargetMode = TargetMode.Self
             };
-            definition.AddEffect(new MovePathInstruction(2));
+            definition.AddEffect(BasicEffects.MovePath, new MovePathParameters(2));
             return definition;
         }
 
@@ -93,45 +97,7 @@ namespace Unfreeze.Eternity.Battle.Unity
                 BaseCost = 0,
                 TargetMode = TargetMode.Self
             };
-            definition.AddEffect(new DelegateInstruction(delegate(EffectContext context)
-            {
-                CounterModule module = context.Engine.GetModule<CounterModule>();
-                if (module == null)
-                {
-                    return;
-                }
-                ActionInstance chosen = null;
-                if (context.Request.SelectedCardIds != null && context.Request.SelectedCardIds.Count > 0)
-                {
-                    for (int i = 0; i < context.Request.SelectedCardIds.Count && chosen == null; i++)
-                    {
-                        ActionInstance candidate;
-                        if (context.Engine.Cards.TryGetCard(context.Request.SelectedCardIds[i], out candidate) &&
-                            candidate.Zone == CardZone.Hand && candidate.InstanceId != context.Action.InstanceId &&
-                            !candidate.HasTag(CounterModule.CounterTag))
-                        {
-                            chosen = candidate;
-                        }
-                    }
-                }
-                if (chosen == null)
-                {
-                    IReadOnlyList<ActionInstance> hand = context.Engine.Cards.Hand;
-                    for (int i = 0; i < hand.Count; i++)
-                    {
-                        if (hand[i].InstanceId != context.Action.InstanceId &&
-                            !hand[i].HasTag(CounterModule.CounterTag))
-                        {
-                            chosen = hand[i];
-                            break;
-                        }
-                    }
-                }
-                if (chosen != null)
-                {
-                    module.MarkForCounter(chosen);
-                }
-            }));
+            definition.AddEffect(CounterEffects.MarkCounter, new MarkCounterParameters());
             return definition;
         }
 
@@ -145,7 +111,9 @@ namespace Unfreeze.Eternity.Battle.Unity
                 BaseCost = 15,
                 TargetMode = TargetMode.Self
             };
-            definition.AddEffect(new AddCostModifierInstruction(CostModifierKind.Percent, -20, "镰鼬（调试）"));
+            definition.AddEffect(
+                BasicEffects.AddCostModifier,
+                new AddCostModifierParameters(CostModifierKind.Percent, -20, "镰鼬（调试）"));
             return definition;
         }
 
@@ -159,8 +127,8 @@ namespace Unfreeze.Eternity.Battle.Unity
                 BaseCost = 10,
                 TargetMode = TargetMode.Self
             };
-            definition.AddEffect(new DrawCardsInstruction(2));
-            definition.AddEffect(new GainTimeRulerInstruction(20));
+            definition.AddEffect(BasicEffects.DrawCards, new DrawCardsParameters(2));
+            definition.AddEffect(BasicEffects.GainTimeRuler, new GainTimeRulerParameters(20));
             return definition;
         }
 

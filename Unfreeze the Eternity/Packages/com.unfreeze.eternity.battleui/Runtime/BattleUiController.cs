@@ -19,7 +19,7 @@ namespace Unfreeze.Eternity.BattleUI
     /// characters/cards/enemies itself, and expects content and battle setup to be supplied by
     /// the battle/flow/content sessions.
     /// </summary>
-    public sealed class BattleUiController : MonoBehaviour
+    public sealed partial class BattleUiController : MonoBehaviour
     {
         private const float HandCardHeight = 224f;
         private const float HandAreaWidth = 1400f;
@@ -124,10 +124,14 @@ namespace Unfreeze.Eternity.BattleUI
             _camera = Camera.main;
             SetupOverlay();
             SetupHud();
+            SetupLifecyclePanels();
+            SetupHandSelectionUi();
+            EnsureLifecycleRun();
             SeedLog();
             _engine.Events.Published += OnBattleEvent;
             _setupComplete = true;
             RefreshAll();
+            RestorePendingRewardIfAny();
         }
 
         private void OnDestroy()
@@ -179,6 +183,21 @@ namespace Unfreeze.Eternity.BattleUI
             UpdatePopups();
             if (!_setupComplete)
             {
+                return;
+            }
+
+            if (DeckConsoleOverlay.IsOpen)
+            {
+                if (_draggingHandCard)
+                {
+                    CancelCardDrag();
+                }
+                return;
+            }
+
+            if (IsLifecycleModalOpen())
+            {
+                HandleLifecycleModalInput();
                 return;
             }
 
@@ -421,11 +440,7 @@ namespace Unfreeze.Eternity.BattleUI
 
             if (_engine.IsBattleEnded)
             {
-                if (!_resultShown)
-                {
-                    _resultShown = true;
-                    _hud.ShowResult(_engine.Outcome, _engine.TurnNumber);
-                }
+                HandleBattleEnded();
             }
             _dirty = false;
             _tooltipKey = string.Empty;
@@ -591,6 +606,20 @@ namespace Unfreeze.Eternity.BattleUI
             {
                 return "该牌的顺序操作需要卡牌交互字段支持";
             }
+            string restrictionFailure = _engine.GetPlayRestrictionFailure(card);
+            if (restrictionFailure != null)
+            {
+                if (card.Definition.PlayRestriction == PlayRestrictionKind.DrawPileEmpty)
+                {
+                    return "抽牌堆必须为空";
+                }
+                return "不满足打出条件";
+            }
+            string selectionFailure = GetHandSelectionBlockReason(card);
+            if (selectionFailure != null)
+            {
+                return selectionFailure;
+            }
             if (!CardInfoFormatter.CanAfford(_engine, card))
             {
                 return "时尺不足";
@@ -604,23 +633,22 @@ namespace Unfreeze.Eternity.BattleUI
             {
                 return DragMode.Unsupported;
             }
+            ActionDefinition definition = card.Definition;
+            if (ActionEffectQueries.HasMovementEffect(definition))
+            {
+                if (definition.TargetMode == TargetMode.Self)
+                {
+                    // A marked movement card records its path at preparation and executes it when
+                    // the enemy attack triggers the counter; choosing the path now does not move yet.
+                    return DragMode.Move;
+                }
+                return CardInfoFormatter.IsMarked(card, _counter)
+                    ? DragMode.Self
+                    : DragMode.Unsupported;
+            }
             if (CardInfoFormatter.IsMarked(card, _counter))
             {
                 return DragMode.Self;
-            }
-            ActionDefinition definition = card.Definition;
-            bool hasMove = false;
-            for (int i = 0; i < definition.Effects.Count; i++)
-            {
-                if (definition.Effects[i] is MovePathInstruction)
-                {
-                    hasMove = true;
-                    break;
-                }
-            }
-            if (hasMove)
-            {
-                return definition.TargetMode == TargetMode.Self ? DragMode.Move : DragMode.Unsupported;
             }
             switch (definition.TargetMode)
             {
@@ -685,10 +713,18 @@ namespace Unfreeze.Eternity.BattleUI
                 return;
             }
 
+            if (TryInterceptHandSelectionDrag(view))
+            {
+                return;
+            }
+
             _dragView = view;
             _dragCard = view.Card;
             _dragMode = GetDragMode(view.Card);
-            _dragValidCells = BuildValidCells(view.Card, _dragMode);
+            _dragValidCells = BuildValidCells(
+                view.Card,
+                _dragMode,
+                GetPendingTargetSelectionIds(view.Card));
             _dragMovePath = new List<int>();
             _dragHoverCellId = 0;
             _dragHoverValid = false;
@@ -716,7 +752,10 @@ namespace Unfreeze.Eternity.BattleUI
             UpdateCardDrag(view, eventData);
         }
 
-        private HashSet<int> BuildValidCells(ActionInstance card, DragMode mode)
+        private HashSet<int> BuildValidCells(
+            ActionInstance card,
+            DragMode mode,
+            IReadOnlyList<int> selectedCardIds)
         {
             var cells = new HashSet<int>();
             if (_player == null)
@@ -732,11 +771,27 @@ namespace Unfreeze.Eternity.BattleUI
             {
                 HexCell actorCell = _engine.Map.GetCell(_player.CellId);
                 IReadOnlyList<HexCell> planeCells = _engine.Map.GetCellsOnPlane(actorCell.Plane);
+                bool requireOpenCell = mode == DragMode.Cell &&
+                                       ActionEffectQueries.RequiresOpenTargetCell(card.Definition);
+                int range = card.Definition.Range;
+                if (card.Definition.RangeFormula != null)
+                {
+                    var rangeRequest = new ActionPlayRequest();
+                    if (selectedCardIds != null)
+                    {
+                        for (int i = 0; i < selectedCardIds.Count; i++)
+                        {
+                            rangeRequest.SelectedCardIds.Add(selectedCardIds[i]);
+                        }
+                    }
+                    range = card.Definition.ResolveRange(_engine, card, rangeRequest);
+                }
                 for (int i = 0; i < planeCells.Count; i++)
                 {
                     HexCell cell = planeCells[i];
                     if (cell.IsPlayable &&
-                        ActionTargeting.IsCenterSelectable(_engine, _player, cell.Id, card.Definition.Range))
+                        ActionTargeting.IsCenterSelectable(
+                            _engine, _player, cell.Id, range, requireOpenCell))
                     {
                         cells.Add(cell.Id);
                     }
@@ -750,7 +805,7 @@ namespace Unfreeze.Eternity.BattleUI
                 {
                     return cells;
                 }
-                var rules = new BattleTraversalRules(_engine.Board, _player, card.Definition.MovementTraits);
+                var rules = new BattleTraversalRules(_engine.Board, _player, ActionEffectQueries.GetMovementTraits(card.Definition));
                 ReachableResult reachable = ReachabilityQuery.GetReachable(
                     _engine.Map, _player.CellId, maxSteps, rules);
                 for (int i = 0; i < reachable.CellIds.Count; i++)
@@ -766,16 +821,7 @@ namespace Unfreeze.Eternity.BattleUI
 
         private static int TotalMoveSteps(ActionDefinition definition)
         {
-            int total = 0;
-            for (int i = 0; i < definition.Effects.Count; i++)
-            {
-                MovePathInstruction move = definition.Effects[i] as MovePathInstruction;
-                if (move != null)
-                {
-                    total += move.MaxSteps;
-                }
-            }
-            return total;
+            return ActionEffectQueries.TotalMoveSteps(definition);
         }
 
         internal void UpdateCardDrag(CardView view, PointerEventData eventData)
@@ -796,8 +842,18 @@ namespace Unfreeze.Eternity.BattleUI
                 _overlay.ClearOverlay("destination");
                 _overlay.ClearOverlay("hover");
                 _hud.SetAim(_aimStartScreen, true);
-                _hud.ShowTooltip("选择手牌",
-                    "将「" + handTarget.Definition.Name + "」作为「" + _dragCard.Definition.Name + "」的目标。\n松开以确认，右键取消。");
+                HandSelectionSpec dragSelection = HandSelectionSpec.Analyze(_dragCard.Definition);
+                if (dragSelection != null && !dragSelection.NeedsSelectionForRangeFormula)
+                {
+                    _hud.ShowTooltip("预选手牌",
+                        "松开后将打开「" + _dragCard.Definition.Name + "」的手牌选择，并预选「" +
+                        handTarget.Definition.Name + "」。\n右键取消。");
+                }
+                else
+                {
+                    _hud.ShowTooltip("选择手牌",
+                        "将「" + handTarget.Definition.Name + "」作为「" + _dragCard.Definition.Name + "」的目标。\n松开以确认，右键取消。");
+                }
                 return;
             }
 
@@ -886,7 +942,7 @@ namespace Unfreeze.Eternity.BattleUI
                 _overlay.ClearOverlay("areaPreview");
                 if (valid)
                 {
-                    var rules = new BattleTraversalRules(_engine.Board, _player, definition.MovementTraits);
+                    var rules = new BattleTraversalRules(_engine.Board, _player, ActionEffectQueries.GetMovementTraits(definition));
                     PathResult path = PathfindingQuery.FindPath(_engine.Map, _player.CellId, cellId, rules);
                     if (!path.Found)
                     {
@@ -995,23 +1051,11 @@ namespace Unfreeze.Eternity.BattleUI
                 }
             }
 
-            try
+            if (TryHandleHandSelectionAtDrop(card, handTarget, request))
             {
-                _engine.PlayCard(card.InstanceId, request);
-                _dirty = true;
+                return;
             }
-            catch (BattleRuleException exception)
-            {
-                _hud.ShowToast("无法打出「" + card.Definition.Name + "」：" + exception.Message, 3.2f);
-                _logLines.Add("[UI] " + exception.Message);
-                TrimLog();
-                _hud.SetLogEntries(_logLines);
-            }
-            catch (Exception exception)
-            {
-                Debug.LogException(exception, this);
-                _hud.ShowToast("打出行动时出现异常，详情见 Console。", 3f);
-            }
+            PlayCardWithRequest(card, request);
         }
 
         private void CancelCardDrag()
@@ -1086,6 +1130,11 @@ namespace Unfreeze.Eternity.BattleUI
         {
             if (_engine == null)
             {
+                return;
+            }
+            if (IsHandSelectionActive())
+            {
+                _hud.ShowToast("请先完成或取消当前的手牌选择。");
                 return;
             }
             if (_engine.Phase != BattlePhase.PlayerTurn || _engine.IsBattleEnded)

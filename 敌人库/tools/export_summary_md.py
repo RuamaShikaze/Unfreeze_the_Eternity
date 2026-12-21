@@ -83,7 +83,7 @@ def main():
 
     now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     lines = []
-    lines.append("# 《Unfreeze the Eternity》敌人库总结（test 库 v0.3）")
+    lines.append("# 《Unfreeze the Eternity》敌人库总结（test 库 v0.4）")
     lines.append("")
     lines.append(f"生成时间：{now}  ")
     lines.append("数据来源：本会话按主创 2026-12-18 答复起草的 5 个测试敌人（无敌人原稿），"
@@ -95,6 +95,8 @@ def main():
                  "（纯 C#，`IEnemyIntentPlanner` 实现 + 自定义意图步骤 + 离线测试）。  ")
     lines.append("2026-12-18 最新确认：若无特殊增益，护盾每回合刷新；攻击区域遮挡以攻击中心为起点；"
                  "move_budget 按路径费用；多攻击步骤要求每个攻击步骤都可覆盖；嘲讽范围写在卡牌里。  ")
+    lines.append("2026-12-22 ID 规则：`enemy_id` 为4位数字，前2位阶段、后2位编号；当前 0101–0105；"
+                 "意图/模板内部 ID 未改。  ")
     lines.append("数据库：`敌人库/test.db`　结构：`敌人库/schema.sql`　字段与修改指南：`敌人库/README.md`")
     lines.append("")
     lines.append("> 标记说明：〔规则〕=来自 AI交流区规则/实现口径；〔推补〕=本会话按理解补齐；"
@@ -126,6 +128,7 @@ def main():
                  "AI 枚举射程内中心格并旋转 6 朝向；能剩下 move_budget 时移动后执行攻击。")
     lines.append("- **敌人本体不含初始护盾**；护盾仅由意图步骤赋予/刷新；主创追加确认“若无特殊增益，护盾每回合刷新”。")
     lines.append("- 首期行为：移动、攻击、自身增益/护盾刷新；不含施加减益/状态、召唤。")
+    lines.append("- 2026-12-22：5 个测试敌人的 `enemy_id` 改为 `0101`–`0105`（前2位阶段、后2位编号）。")
     lines.append("")
     lines.append("## 2. 每个敌人应拥有的字段")
     lines.append("")
@@ -134,7 +137,7 @@ def main():
     lines.append(table(
         ["字段", "类型", "说明"],
         [
-            ["`enemy_id`", "TEXT PK", "稳定唯一 ID（snake_case 拼音/英文）。"],
+            ["`enemy_id`", "TEXT PK", "4位数字 ID（TEXT 保留前导0；前2位阶段+后2位编号；当前 0101–0105）。"],
             ["`name`", "TEXT UNIQUE", "中文名；运行时写入 `BattleUnit.Name`。"],
             ["`tier`", "TEXT", "`normal` 普通 / `elite` 精英 / `boss` 首领 / `summon` 召唤物 / `test` 测试。"],
             ["`max_hp`", "INTEGER", "最大生命；对应 `BattleUnit.MaxHp`，必须 > 0。"],
@@ -390,7 +393,7 @@ def main():
                  "`EnemyAiGainShieldStep` / `EnemyAiSelfBuffStep`。")
     lines.append("- 规划：`EnemyAiPlanner` 实现 `IEnemyIntentPlanner`，包含仇恨判定、"
                  "目标选择、规则池选择、站位/攻击中心计算与运行时状态；"
-                 "测试工程 `Tools/EnemyAi.Tests` 通过 17 项离线测试。")
+                 "测试工程 `Tools/EnemyAi.Tests` 通过 18 项离线测试。")
     lines.append("- 护盾：规划器首次调用时注册 `TurnStarted` 触发器，每个玩家回合开始把存活敌人的 "
                  "`Shield` 刷回 `ShieldRefreshValue`；`EnemyAiGainShieldStep` 同时更新当前护盾与该刷新值。")
     lines.append("- 嘲讽：`EnemyAiPlanner` 接受可选 `IEnemyTauntRangeProvider`；卡牌/宿主注入后按"
@@ -414,8 +417,12 @@ def main():
     lines.append("- [战斗会话_核心实现交付 v0.1](../AI交流区/战斗会话_核心实现交付_v0.1_20261218.md)")
     lines.append("- [地图会话_区域系统交付 v0.3](../AI交流区/地图会话_区域系统交付_v0.3_20261218.md)")
     lines.append("- [敌人会话_字段总结与test库交付 v0.3](../AI交流区/敌人会话_字段总结与test库交付_v0.3_20261218.md)")
+    lines.append("- [敌人会话_字段总结与test库交付 v0.4](../AI交流区/敌人会话_字段总结与test库交付_v0.4_20261222.md)")
+    lines.append("- [敌人会话_敌人ID规则调整 v0.1](../AI交流区/敌人会话_敌人ID规则调整_v0.1_20261222.md)")
+    lines.append("- [敌人会话_Unity数据库编辑器插件 v0.1](../AI交流区/敌人会话_Unity数据库编辑器插件_v0.1_20261222.md)")
     lines.append("- [战斗包 README](<../Unfreeze the Eternity/Packages/com.unfreeze.eternity.battle/README.md>)")
     lines.append("- [敌人 AI 包 README](<../Unfreeze the Eternity/Packages/com.unfreeze.eternity.enemyai/README.md>)")
+    lines.append("- [敌人 DB 编辑器包 README](<../Unfreeze the Eternity/Packages/com.unfreeze.eternity.enemydb/README.md>)")
     lines.append("- [敌人库字段与修改指南](README.md)")
     lines.append("- [表结构](schema.sql)")
     lines.append("")

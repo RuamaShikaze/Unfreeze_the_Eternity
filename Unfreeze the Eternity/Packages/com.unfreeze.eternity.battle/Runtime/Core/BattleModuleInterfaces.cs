@@ -5,7 +5,12 @@ namespace Unfreeze.Eternity.Battle
     /// <summary>Payment and card information passed to a play handler after the card left hand.</summary>
     public sealed class ActionPlayContext
     {
-        internal ActionPlayContext(BattleEngine engine, ActionInstance card, ActionPlayRequest request, int paidCost, int xValue)
+        internal ActionPlayContext(
+            BattleEngine engine,
+            ActionInstance card,
+            ActionPlayRequest request,
+            int paidCost,
+            double xValue)
         {
             Engine = engine;
             Card = card;
@@ -22,7 +27,7 @@ namespace Unfreeze.Eternity.Battle
 
         public int PaidCost { get; }
 
-        public int XValue { get; }
+        public double XValue { get; }
     }
 
     /// <summary>

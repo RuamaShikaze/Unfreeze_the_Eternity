@@ -3,6 +3,10 @@
 """
 从《卡牌与效果.txt》与当前规则口径构建 卡牌库/test.db。
 
+2026-12-21 注意：当前权威源是 卡牌库/test.db 本身；本脚本内嵌的源数据已落后于
+当前库，尚未回写。不要在同步源数据前对当前 test.db 使用 --force，否则会覆盖
+插件中已经做过的牌效/数值修改。
+
 用法（在仓库根目录或用绝对路径均可）：
     python 卡牌库/tools/build_test_db.py --force
     python 卡牌库/tools/build_test_db.py --output 卡牌库/test.db --force

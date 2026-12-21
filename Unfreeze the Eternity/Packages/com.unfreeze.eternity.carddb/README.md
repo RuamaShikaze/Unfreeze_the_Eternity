@@ -2,7 +2,9 @@
 
 Unity Editor 小插件：打开 [卡牌库 test.db](../../../卡牌库/test.db)，对库中**每张表的所有字段**做显式的新增 / 读取 / 修改 / 删除。
 
-- 包版本：0.1.0
+> 注意：本插件只写 SQLite。游戏运行时不直接读取 SQLite；修改后如何进入游戏见 2.6。
+
+- 包版本：0.2.0
 - 目标：Unity 2022.3，Editor 专用（Windows x64）
 - 依赖：无（随包附带 SQLite 3.53.1 的 x64 原生库 `Editor/Plugins/x86_64/sqlite3.dll`）
 - 入口：`Tools > Unfreeze the Eternity > Card Database`
@@ -15,7 +17,7 @@ Unity Editor 小插件：打开 [卡牌库 test.db](../../../卡牌库/test.db)�
 4. 打开后左侧列出数据库里的全部表和视图，右侧显示字段、记录、当前记录的编辑区。
 5. 连接参数会记在 EditorPrefs；表结构变化后可点『刷新结构』。
 
-如果路径不存在，插件会报错而不会自动新建数据库；请先用其它工具或 `卡牌库/tools/build_test_db.py` 生成 `.db` 文件。若把 Unity 工程移动到其它机器，默认路径可能失效，用『浏览…』重新选择即可（路径会被记住）。
+如果路径不存在，插件会报错而不会自动新建数据库。当前牌效果以 `卡牌库/test.db` 为权威源；`tools/build_test_db.py` 是内嵌源数据已落后的历史脚本，不要直接用它覆盖现有库。若把 Unity 工程移动到其它机器，默认路径可能失效，用『浏览…』重新选择即可（路径会被记住）。
 
 ## 2. 功能
 
@@ -24,10 +26,11 @@ Unity Editor 小插件：打开 [卡牌库 test.db](../../../卡牌库/test.db)�
 - 左侧选择表或视图，右侧显示前 100 条记录，可分页。
 - 搜索框会在**当前对象的所有字段**中按子串查找（英文不区分大小写），使用参数化 SQL，支持组合主键表。
 - 选择一条记录后，右侧按表的列顺序显示全部字段；视图同样显示全部字段但只读。
+- 字段名显示为「中文名（原始列名）」（如 `行动 ID（action_id）`）；主键、非空、隐藏标记也用中文显示。原始列名仍用于 SQL、搜索、查找和写入；未登记的新列回退显示原始列名。
 
 ### 2.2 新增 / 修改 / 删除
 
-- **新增**：点击记录编辑区右上角『新增』，按列填完字段后『插入记录』。新记录的简单默认值会自动预填（如 `status='open'`）；`INTEGER PRIMARY KEY` 留空会由 SQLite 自动分配。带默认生成的列、隐藏列只读且不参与写入。
+- **新增**：点击记录编辑区工具栏的『新增』，按列填完字段后『插入记录』。新记录的简单默认值会自动预填（如 `status='open'`）；`INTEGER PRIMARY KEY` 留空会由 SQLite 自动分配。带默认生成的列、隐藏列只读且不参与写入。
 - **修改**：选中记录，修改任意字段（包括主键字段），点击『保存修改』。更新语句用**加载时记录的原主键值**定位，所以修改主键本身也是安全的。
 - **删除**：点击『删除记录』并二次确认。
 - **NULL 与空字符串**：每个可空字段左侧有 `NULL` 勾选；勾选表示写入 SQL `NULL`，不勾选但文本为空表示空字符串 `""`。NOT NULL 列和普通主键列的 `NULL` 勾选被禁用。
@@ -48,7 +51,7 @@ Unity Editor 小插件：打开 [卡牌库 test.db](../../../卡牌库/test.db)�
 | `BLOB` | Base64 文本解码为字节；显示时也为 Base64 |
 | `NUMERIC` / `DECIMAL` / 无声明类型 | 先试整数，再试浮点，否则文本 |
 
-JSON 文本字段（`*_json`）用多行文本框显示，保存时作为普通文本。每列的类型、主键、NOT NULL、隐藏标记和默认值在字段名与鼠标悬停提示中可见。
+JSON 文本字段（`*_json`）用多行文本框显示，保存时作为普通文本。每列的中文名、原始列名、类型、主键、非空、隐藏标记和默认值在字段标签与鼠标悬停提示中可见。
 
 ### 2.4 只读情况
 
@@ -56,6 +59,25 @@ JSON 文本字段（`*_json`）用多行文本框显示，保存时作为普通�
 - 以只读方式打开的数据库只读。
 - 没有显式主键的普通表当前也按只读处理（避免 `UPDATE/DELETE` 影响多行）。
 - 隐藏 / 生成列只读，不参与写入。
+
+### 2.5 枚举、外键与关联数据
+
+- **枚举字段**：`category`、`target_mode`、`cost_kind`、`rarity`、`source`、`review_status`、`library_scope`、`effect_type`、`trigger_event`、`timing`、`damage_type`、`area_center` 等字段按 `lookup_values` 域显示下拉选择；下拉项显示中文标签和代码，未登记的值保留（显示为「未登记」）。
+- **外键字段**：`action_id`、`generated_action_id`、`status_id`、`keyword_id`、`area_template_id`、`base_action_id`、`source_action_id` 等字段显示为引用选择器；右侧 `→` 按钮可直接打开引用记录。
+- **行动关联数据**：在 `actions` 表选中记录后，右侧出现「字段 / 关联数据」切换页。关联页显示该行动的效果、关键词和待办事项，并提供：
+  - 『打开表』：切换到子表并应用字段级筛选；
+  - 『新增』：打开子表新增记录并预填 `action_id`（待办事项同时预填 `target_type=action`、`target_id`）。
+- **字段级筛选**：关联导航产生的筛选显示在搜索框下方，例如 `行动 ID = 01001`；可与上方全字段搜索组合，并可单独清除。导航到子表后，页面标题会显示「筛选后」。
+- **操作消息**：成功提示会在切换记录/表、分页、搜索或编辑字段时清除；错误/警告保留到下一次操作或切换上下文。
+
+### 2.6 修改如何进入游戏（重要）
+
+本插件修改的是 `卡牌库/test.db`；Unity 运行时使用的是 `com.unfreeze.eternity.cards` 里的生成元数据和手写 `ActionDefinition`，不是 SQLite。
+
+- **展示/元数据修改**（名称、稀有度、描述、费用、目标模式、射程等）：改完 DB 后运行 [generate_runtime_catalog.py](../../../卡牌库/tools/generate_runtime_catalog.py)，等待 Unity 重新编译，然后退出并重新进入 PlayMode。当前生成物在 [GeneratedCardMetadata.g.cs](../com.unfreeze.eternity.cards/Runtime/Content/GeneratedCardMetadata.g.cs)。
+- **战斗效果修改**（`action_effects`）：当前全部 29 张牌的 `ActionDefinition` 是 [ActionCatalog.cs](../com.unfreeze.eternity.cards/Runtime/ActionCatalog.cs) 里手写的组合。`timing`/`trigger_event`/`condition`/`duration`/`repeat` 会由 [generate_runtime_catalog.py](../../../卡牌库/tools/generate_runtime_catalog.py) 生成到 `EffectSchedules`；改这些字段后需重新运行生成器并等 Unity 重编译。效果类型、数值和其他参数组合仍只改 SQLite 不会自动改变战斗行为，需要同步修改 `ActionCatalog.cs`。
+- **当前没有仅目录行动**：29 张牌都有 `ActionDefinition`；以后新增的行动若要进入战斗，仍需在 `ActionCatalog.cs` 增加组合。
+- 当前 `test.db` 是牌效果的权威源；[build_test_db.py](../../../卡牌库/tools/build_test_db.py) 的内嵌源数据已落后，不要直接 `--force` 重建覆盖它。
 
 ## 3. 代码 API
 
@@ -115,8 +137,9 @@ finally
 
 ## 5. 测试
 
-- 核心 P/Invoke 与 CRUD：`Tools/CardDatabase.Tests`（net7.0 控制台，8 项通过：打开/表结构、中文查询、单主键 CRUD、复合主键、自增与 NULL/默认值、只读连接、约束与外键、参数/多语句校验）。
+- 核心 P/Invoke 与 CRUD：`Tools/CardDatabase.Tests`（net7.0 控制台，8 项通过：打开/表结构、中文查询、单主键 CRUD、复合主键、自增与 NULL/默认值、只读连接、约束与外键、参数/多语句校验）。`OpenAndSchema` 同时检查当前全部表/视图列都有中文显示标签、验证未知列回退原始名，并检查字段下拉域与外键映射。
 - Editor 程序集离线编译：`Tools/CardDatabase.EditorCompile`（netstandard2.1，0 警告 0 错误）。
+- 0.2.0 的枚举/外键下拉、引用跳转、`actions` 关联数据页与字段级筛选已通过 Editor 离线编译；当前打开的 Unity 窗口需重新导入脚本后再人工点击验证。
 - **已在当前打开的 Unity 2022.3.0f1c1 工程中实际导入并编译通过**：Editor 日志确认 `Unfreeze.Eternity.CardDatabase.Editor.dll` 生成成功、原生 `sqlite3` 插件加载成功。
 - **Unity 内的原生加载与 CRUD 自测已通过**（临时自测脚本使用数据库副本，真实 `test.db` 未被改动；自测脚本已删除）。卡牌库升到 v0.2 后，`Tools/CardDatabase.Tests` 已对 v0.2 库重新跑通全部 8 项核心测试；插件字段是动态读取的，无需改代码。
 - 最终小改动（错误消息传递、默认路径保护）已通过 Editor 离线编译（0 错误 0 警告）；如 Unity 窗口未自动刷新脚本，按 Ctrl+R 或重新聚焦 Unity 即可载入最终版。

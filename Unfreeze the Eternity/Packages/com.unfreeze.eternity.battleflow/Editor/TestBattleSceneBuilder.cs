@@ -26,9 +26,9 @@ namespace Unfreeze.Eternity.BattleFlow.Editor
         public const string RootName = "BattleRoot";
 
         public const int DefaultHeroStartCellId = 136;
-        public const string DefaultEnemyA = "shi_xu_xun_wei";
+        public const string DefaultEnemyA = "0101";
         public const int DefaultEnemyACellId = 175;
-        public const string DefaultEnemyB = "jie_sui_nu_shou";
+        public const string DefaultEnemyB = "0102";
         public const int DefaultEnemyBCellId = 153;
 
         public static TestBattleConfigAsset GetOrCreateConfigAsset(bool resetToDefaults)
@@ -75,23 +75,23 @@ namespace Unfreeze.Eternity.BattleFlow.Editor
             {
                 new TestBattleConfigAsset.EnemyPrefabBinding
                 {
-                    enemyId = "chong_shi_jian_gong", prefab = LoadPrefab("Enemy_001")
+                    enemyId = "0104", prefab = LoadPrefab("Enemy_001")
                 },
                 new TestBattleConfigAsset.EnemyPrefabBinding
                 {
-                    enemyId = "jie_sui_nu_shou", prefab = LoadPrefab("Enemy_002")
+                    enemyId = "0102", prefab = LoadPrefab("Enemy_002")
                 },
                 new TestBattleConfigAsset.EnemyPrefabBinding
                 {
-                    enemyId = "kong_guan_shou_wang", prefab = LoadPrefab("Enemy_003")
+                    enemyId = "0105", prefab = LoadPrefab("Enemy_003")
                 },
                 new TestBattleConfigAsset.EnemyPrefabBinding
                 {
-                    enemyId = "shi_xu_xun_wei", prefab = LoadPrefab("Enemy_004")
+                    enemyId = "0101", prefab = LoadPrefab("Enemy_004")
                 },
                 new TestBattleConfigAsset.EnemyPrefabBinding
                 {
-                    enemyId = "xu_shi_si_ji", prefab = LoadPrefab("Enemy_005")
+                    enemyId = "0103", prefab = LoadPrefab("Enemy_005")
                 }
             };
 

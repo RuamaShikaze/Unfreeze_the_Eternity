@@ -6,14 +6,15 @@ using Unfreeze.Eternity.Battle.Characters;
 using Unfreeze.Eternity.Battle.Unity;
 using Unfreeze.Eternity.EnemyAI;
 using Unfreeze.Eternity.Map;
+using Unfreeze.Eternity.Run;
 
 namespace Unfreeze.Eternity.BattleFlow
 {
     /// <summary>
     /// Click-Play entry point for BattleTest1. On Awake it builds the whole test battle from a
-    /// TestBattleConfigAsset: engine (TestMap1 + EnemyAI test enemies + test deck), active 3D
-    /// prefab cells, unit prefab views, and the camera rig. The public BuildBattle method is the
-    /// reusable interface for the same auto-build path.
+    /// TestBattleConfigAsset: engine (TestMap1 + EnemyAI test enemies + configured or run deck),
+    /// active 3D prefab cells, unit prefab views, and the camera rig. The public BuildBattle
+    /// method is the reusable interface for the same auto-build path.
     /// </summary>
     [DefaultExecutionOrder(-100)]
     public sealed class TestBattleRuntime : MonoBehaviour
@@ -26,6 +27,9 @@ namespace Unfreeze.Eternity.BattleFlow
         [Header("Flow")]
         [SerializeField] private bool buildOnPlay = true;
         [SerializeField] private bool autoStartBattle = true;
+
+        [Header("Deck source")]
+        [SerializeField] private bool useRunDeckWhenAvailable = true;
 
         [Header("Presentation")]
         [SerializeField] private bool showUnitLabels = true;
@@ -52,6 +56,9 @@ namespace Unfreeze.Eternity.BattleFlow
         {
             get { return host; }
         }
+
+        /// <summary>True when the last build used the active run deck instead of config.deck.</summary>
+        public bool UsedRunDeck { get; private set; }
 
         private void Awake()
         {
@@ -100,13 +107,29 @@ namespace Unfreeze.Eternity.BattleFlow
             }
 
             host.SetExternalEngineMode(true);
+            IReadOnlyList<string> runDeckActionIds = null;
+            if (useRunDeckWhenAvailable && RunSession.Current != null)
+            {
+                runDeckActionIds = RunSession.Current.Deck.ActionIds;
+                if (runDeckActionIds.Count == 0)
+                {
+                    Debug.LogWarning(
+                        "[TestBattle] The active run deck is empty; the battle will start with no cards.",
+                        this);
+                }
+            }
             BattleEngine engine;
             EnemyAiPlanner planner;
             CounterModule counter;
             Dictionary<int, string> enemyIds;
             try
             {
-                engine = TestBattleEngineFactory.Create(config, out planner, out counter, out enemyIds);
+                engine = TestBattleEngineFactory.Create(
+                    config,
+                    out planner,
+                    out counter,
+                    out enemyIds,
+                    runDeckActionIds);
             }
             catch (System.Exception exception)
             {
@@ -115,6 +138,7 @@ namespace Unfreeze.Eternity.BattleFlow
             }
 
             _engine = engine;
+            UsedRunDeck = runDeckActionIds != null;
             _planner = planner;
             _counter = counter;
             _enemyIdByUnitId = enemyIds;
@@ -149,7 +173,8 @@ namespace Unfreeze.Eternity.BattleFlow
 
             Debug.Log(
                 "[TestBattle] Auto-build complete: " + engine.Units.Count + " units, " +
-                engine.Cards.DrawPile.Count + " cards, map " + map.Id + ".",
+                engine.Cards.DrawPile.Count + " cards (" +
+                (UsedRunDeck ? "run deck" : "config deck") + "), map " + map.Id + ".",
                 this);
             return engine;
         }

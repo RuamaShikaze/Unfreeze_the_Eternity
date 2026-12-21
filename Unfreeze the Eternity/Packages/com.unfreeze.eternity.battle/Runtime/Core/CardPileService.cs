@@ -334,6 +334,13 @@ namespace Unfreeze.Eternity.Battle
 
         private void RemoveFromAllPiles(ActionInstance card)
         {
+            if (card.Zone == CardZone.Attached)
+            {
+                // Equipment triggers are installed while the card resolves and remain bound to
+                // the attached card. Any later zone transition detaches it, so drop those
+                // triggers before moving the card.
+                _engine.Triggers.RemoveBySource(card);
+            }
             _drawPile.Remove(card);
             _hand.Remove(card);
             _discardPile.Remove(card);

@@ -7,11 +7,12 @@ namespace Unfreeze.Eternity.Battle
     /// <summary>
     /// Static action data. Content/card-design assemblies build these; the battle core only
     /// interprets <see cref="Range"/> and <see cref="Area"/> for target selection, and executes
-    /// <see cref="Effects"/> in order when the action resolves.
+    /// the ordered <see cref="EffectUse"/> references in <see cref="Effects"/> when the action
+    /// resolves.
     /// </summary>
     public sealed class ActionDefinition
     {
-        private readonly List<IEffectInstruction> _effects = new List<IEffectInstruction>();
+        private readonly List<EffectUse> _effects = new List<EffectUse>();
 
         public string Id { get; set; }
 
@@ -40,18 +41,86 @@ namespace Unfreeze.Eternity.Battle
         /// <summary>Movement traits granted to moves performed by this action ("幽灵", etc.).</summary>
         public MovementTraits MovementTraits { get; set; } = MovementTraits.None;
 
-        public IReadOnlyList<IEffectInstruction> Effects
+        /// <summary>Extra play precondition checked before payment.</summary>
+        public PlayRestrictionKind PlayRestriction { get; set; } = PlayRestrictionKind.None;
+
+        /// <summary>
+        /// Optional pre-target range formula. When set, target validation uses this instead of
+        /// <see cref="Range"/>; the range is evaluated from the play request before effects run.
+        /// </summary>
+        public ActionRangeFormula RangeFormula { get; set; }
+
+        public int ResolveRange(
+            BattleEngine engine,
+            ActionInstance card,
+            ActionPlayRequest request)
+        {
+            if (RangeFormula == null)
+            {
+                return Range;
+            }
+            return RangeFormula.Evaluate(engine, card, request);
+        }
+
+        public IReadOnlyList<EffectUse> Effects
         {
             get { return _effects; }
         }
 
-        public ActionDefinition AddEffect(IEffectInstruction effect)
+        /// <summary>Adds one use of a shared effect definition with this card's parameters.</summary>
+        public ActionDefinition AddEffect(
+            IEffectDefinition definition,
+            EffectParameters parameters = null,
+            EffectMetadata metadata = null)
+        {
+            if (definition == null)
+            {
+                throw new ArgumentNullException(nameof(definition));
+            }
+            _effects.Add(new EffectUse(definition, parameters, metadata));
+            return this;
+        }
+
+        /// <summary>Adds an ordered effect use.</summary>
+        public ActionDefinition AddEffect(EffectUse effect)
         {
             if (effect == null)
             {
                 throw new ArgumentNullException(nameof(effect));
             }
             _effects.Add(effect);
+            return this;
+        }
+
+        /// <summary>
+        /// Resolves an effect by id from a registry at build/load time, so unknown ids fail early.
+        /// </summary>
+        public ActionDefinition AddEffect(
+            EffectRegistry registry,
+            string effectId,
+            EffectParameters parameters = null,
+            EffectMetadata metadata = null)
+        {
+            if (registry == null)
+            {
+                throw new ArgumentNullException(nameof(registry));
+            }
+            return AddEffect(registry.Get(effectId), parameters, metadata);
+        }
+
+        /// <summary>
+        /// Compatibility entry point for legacy per-card <see cref="IEffectInstruction"/> callbacks.
+        /// Content cards should compose registered effect primitives instead.
+        /// </summary>
+        public ActionDefinition AddEffect(IEffectInstruction instruction)
+        {
+            if (instruction == null)
+            {
+                throw new ArgumentNullException(nameof(instruction));
+            }
+            _effects.Add(new EffectUse(
+                new LegacyInstructionEffect(instruction),
+                EmptyEffectParameters.Instance));
             return this;
         }
 
@@ -78,7 +147,32 @@ namespace Unfreeze.Eternity.Battle
         public CardZone Zone { get; internal set; }
 
         /// <summary>X cost locked when this instance was prepared by a character module.</summary>
-        public int LockedX { get; set; }
+        public double LockedX { get; set; }
+
+        /// <summary>
+        /// Battle-scoped "固有时" override for this card instance. Null uses the card definition's
+        /// base cost. Fixed-cost actions only; cost modifiers still apply on top of this value.
+        /// </summary>
+        public int? InstanceCostOverride { get; private set; }
+
+        public void SetInstanceCost(int cost)
+        {
+            if (cost < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(cost), cost, "Instance cost must be non-negative.");
+            }
+            if (Definition.CostKind != CardCostKind.Fixed)
+            {
+                throw new BattleRuleException(
+                    "Instance cost overrides require a fixed-cost action; '" + Definition.Id + "' is X-cost.");
+            }
+            InstanceCostOverride = cost;
+        }
+
+        public void ClearInstanceCostOverride()
+        {
+            InstanceCostOverride = null;
+        }
 
         public IReadOnlyCollection<string> Tags
         {

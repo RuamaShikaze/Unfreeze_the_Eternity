@@ -21,6 +21,7 @@ import argparse
 import datetime
 import json
 import pathlib
+import re
 import sqlite3
 import sys
 
@@ -423,9 +424,10 @@ INTENTS = [
 # 敌人本体
 # ---------------------------------------------------------------------------
 
+# enemy_id：4位数字，前2位表示阶段（01=第一阶段），后2位表示编号（当前 0101–0105）。
 ENEMIES = [
     {
-        "enemy_id": "shi_xu_xun_wei",
+        "enemy_id": "0101",
         "name": "蚀时巡卫",
         "tier": "normal",
         "max_hp": 28,
@@ -443,7 +445,7 @@ ENEMIES = [
         "notes": "主攻击 5 点普通；护盾意图 5 点。",
     },
     {
-        "enemy_id": "jie_sui_nu_shou",
+        "enemy_id": "0102",
         "name": "截岁弩手",
         "tier": "normal",
         "max_hp": 22,
@@ -461,7 +463,7 @@ ENEMIES = [
         "notes": "主攻击 4 点普通，半径2；护盾意图 3 点。",
     },
     {
-        "enemy_id": "xu_shi_si_ji",
+        "enemy_id": "0103",
         "name": "虚时司祭",
         "tier": "elite",
         "max_hp": 58,
@@ -479,7 +481,7 @@ ENEMIES = [
         "notes": "EMP 8 点（对无护盾本体约 4 点）；半血阶段解锁半径2范围钟击；护盾意图 10 点。",
     },
     {
-        "enemy_id": "chong_shi_jian_gong",
+        "enemy_id": "0104",
         "name": "崇时监工",
         "tier": "elite",
         "max_hp": 72,
@@ -497,7 +499,7 @@ ENEMIES = [
         "notes": "重击 9 点普通；半血前（HP<=60%）限一次攻击伤害+2。",
     },
     {
-        "enemy_id": "kong_guan_shou_wang",
+        "enemy_id": "0105",
         "name": "空棺守望者",
         "tier": "boss",
         "max_hp": 150,
@@ -544,40 +546,40 @@ def ai_rule(enemy_id, intent_id, priority, weight, condition="always",
 
 AI_RULES = [
     # 蚀时巡卫
-    ai_rule("shi_xu_xun_wei", "xun_wei_slash", priority=10, weight=3),
-    ai_rule("shi_xu_xun_wei", "xun_wei_guard", priority=5, weight=1,
+    ai_rule("0101", "xun_wei_slash", priority=10, weight=3),
+    ai_rule("0101", "xun_wei_guard", priority=5, weight=1,
             condition="self_shield_at_most", condition_params={"value": 0},
             cooldown_rounds=2,
             notes="无护盾时才会考虑补盾。"),
     # 截岁弩手
-    ai_rule("jie_sui_nu_shou", "nu_shou_shot", priority=10, weight=3),
-    ai_rule("jie_sui_nu_shou", "nu_shou_guard", priority=5, weight=1,
+    ai_rule("0102", "nu_shou_shot", priority=10, weight=3),
+    ai_rule("0102", "nu_shou_guard", priority=5, weight=1,
             condition="self_shield_at_most", condition_params={"value": 0},
             cooldown_rounds=3,
             notes="无护盾时才会考虑补盾。"),
     # 虚时司祭
-    ai_rule("xu_shi_si_ji", "si_ji_pulse", priority=10, weight=3),
-    ai_rule("xu_shi_si_ji", "si_ji_requiem", priority=9, weight=2,
+    ai_rule("0103", "si_ji_pulse", priority=10, weight=3),
+    ai_rule("0103", "si_ji_requiem", priority=9, weight=2,
             condition="target_in_attack_region",
             max_hp_pct=50, cooldown_rounds=1,
             notes="半血阶段；目标需已在半径2攻击范围内。"),
-    ai_rule("xu_shi_si_ji", "si_ji_bell", priority=5, weight=1,
+    ai_rule("0103", "si_ji_bell", priority=5, weight=1,
             condition="self_shield_at_most", condition_params={"value": 0},
             cooldown_rounds=2),
     # 崇时监工
-    ai_rule("chong_shi_jian_gong", "jian_gong_crush", priority=10, weight=3),
-    ai_rule("chong_shi_jian_gong", "jian_gong_rage", priority=5, weight=1,
+    ai_rule("0104", "jian_gong_crush", priority=10, weight=3),
+    ai_rule("0104", "jian_gong_rage", priority=5, weight=1,
             max_hp_pct=60, max_uses_per_battle=1,
             notes="HP<=60% 时限一次；增益由 enemyai 的 EnemyAiSelfBuffStep 执行，作用粒度待确认。"),
     # 空棺守望者
-    ai_rule("kong_guan_shou_wang", "shou_wang_slam", priority=10, weight=2),
-    ai_rule("kong_guan_shou_wang", "shou_wang_barrage", priority=9, weight=2,
+    ai_rule("0105", "shou_wang_slam", priority=10, weight=2),
+    ai_rule("0105", "shou_wang_barrage", priority=9, weight=2,
             condition="target_in_attack_region", cooldown_rounds=2,
             notes="目标需已在半径2攻击范围内。"),
-    ai_rule("kong_guan_shou_wang", "shou_wang_guard", priority=5, weight=1,
+    ai_rule("0105", "shou_wang_guard", priority=5, weight=1,
             condition="self_shield_at_most", condition_params={"value": 0},
             cooldown_rounds=2),
-    ai_rule("kong_guan_shou_wang", "shou_wang_execution", priority=9, weight=3,
+    ai_rule("0105", "shou_wang_execution", priority=9, weight=3,
             max_hp_pct=50, cooldown_rounds=1,
             notes="半血阶段解锁。"),
 ]
@@ -763,8 +765,8 @@ OPEN_ITEMS = [
         "target_id": None,
         "field_name": "sample enemy roster",
         "issue": "测试敌人名称、定位、数量、数值均为本会话起草，不是正式敌人设计。",
-        "current_value": "5 个测试敌人：2 普通、2 精英、1 Boss。",
-        "how_to_fill": "确认或替换 enemies/enemy_intents/enemy_ai_rules；可按 snake_case 的拼音 ID 约定继续扩充。",
+        "current_value": "5 个测试敌人：2 普通、2 精英、1 Boss；enemy_id 为 0101–0105。",
+        "how_to_fill": "确认或替换 enemies/enemy_intents/enemy_ai_rules；enemy_id 按“前2位阶段+后2位编号”的4位数字继续扩充。",
         "priority": "medium",
     },
     {
@@ -887,6 +889,8 @@ def validate_data():
     assert len(enemy_ids) == len(ENEMIES)
     assert len({e["name"] for e in ENEMIES}) == len(ENEMIES)
     for e in ENEMIES:
+        assert re.fullmatch(r"\d{4}", e["enemy_id"]), (
+            e["enemy_id"], "enemy_id 必须是4位数字（前2位阶段+后2位编号，如 0101）")
         require("tier", e["tier"], f"enemy {e['enemy_id']}")
         require("ai_mode", e["ai_mode"], f"enemy {e['enemy_id']}")
         require("targeting_rule", e["targeting_rule"], f"enemy {e['enemy_id']}")
@@ -1087,6 +1091,9 @@ def build(output: pathlib.Path, force: bool):
              "追加确认：若无特殊增益，护盾每回合刷新；攻击区域遮挡以攻击中心为起点；"
              "move_budget 按路径费用；多攻击步骤意图要求每个攻击步骤都可覆盖；"
              "嘲讽范围写在卡牌里（不写入敌人库）。"),
+            ("enemy_id_rule",
+             "enemy_id 为4位数字：前2位表示阶段（01=第一阶段），后2位表示编号（从01开始）；"
+             "当前测试敌人为 0101–0105。"),
             ("data_status", "测试数据全部为起草/推补，待主创确认；见 open_items。"),
         ],
     )

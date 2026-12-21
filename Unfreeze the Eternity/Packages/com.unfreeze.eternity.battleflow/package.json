@@ -1,6 +1,6 @@
 {
   "name": "com.unfreeze.eternity.battleflow",
-  "version": "0.3.0",
+  "version": "0.4.1",
   "displayName": "Unfreeze the Eternity - Battle Flow & Test Battle",
   "description": "Battle lifecycle/flow: BattleTest1 (TestMap1 + EnemyAI + runtime ActionCatalog test deck), prefab battlefield/unit presentation, player-centered camera, Play auto-build, plus an editor tutorial.",
   "unity": "2022.3",

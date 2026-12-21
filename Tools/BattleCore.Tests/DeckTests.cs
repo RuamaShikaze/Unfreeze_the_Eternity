@@ -127,7 +127,9 @@ namespace BattleCore.Tests
             world.AddEnemy(3, 0);
             world.Engine.StartBattle();
             ActionDefinition definition = TestCards.Noop("return_me", 0);
-            definition.AddEffect(new SetDispositionInstruction(CardDisposition.ReturnToDrawPileTop));
+            definition.AddEffect(
+                BasicEffects.SetDisposition,
+                new SetDispositionParameters(CardDisposition.ReturnToDrawPileTop));
             ActionInstance card = world.GiveCard(definition);
 
             world.Engine.PlayCard(card.InstanceId);

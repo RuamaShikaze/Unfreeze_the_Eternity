@@ -27,6 +27,15 @@ namespace Unfreeze.Eternity.Battle
         public BattleUnit PlayedBy { get; internal set; }
 
         public BattleUnit DeadUnit { get; internal set; }
+
+        /// <summary>Unit targeted by the action in a CardTargeted event, when present.</summary>
+        public BattleUnit TargetUnit { get; internal set; }
+
+        /// <summary>Action that selected the target in a CardTargeted event.</summary>
+        public ActionInstance TargetedAction { get; internal set; }
+
+        /// <summary>Target cell of the action in a CardTargeted event, when available.</summary>
+        public int TargetCellId { get; internal set; }
     }
 
     public sealed class BattleTrigger
@@ -37,7 +46,10 @@ namespace Unfreeze.Eternity.Battle
             TriggerLifetime lifetime,
             Action<BattleTriggerContext> callback,
             ActionInstance sourceAction,
-            BattleUnit owner)
+            BattleUnit owner,
+            int remainingRounds,
+            BattleUnit targetUnit,
+            string effectId)
         {
             Id = id;
             Type = type;
@@ -45,6 +57,9 @@ namespace Unfreeze.Eternity.Battle
             Callback = callback;
             SourceAction = sourceAction;
             Owner = owner;
+            RemainingRounds = remainingRounds;
+            TargetUnit = targetUnit;
+            EffectId = effectId;
         }
 
         public long Id { get; }
@@ -58,6 +73,18 @@ namespace Unfreeze.Eternity.Battle
         public ActionInstance SourceAction { get; }
 
         public BattleUnit Owner { get; }
+
+        /// <summary>
+        /// When set, this trigger only hears events whose target is this unit. Used by
+        /// target-scoped simple triggers such as the 01013 card-targeted refund.
+        /// </summary>
+        public BattleUnit TargetUnit { get; }
+
+        /// <summary>The composing effect id, when installed from an EffectUse.</summary>
+        public string EffectId { get; }
+
+        /// <summary>Rounds left for a duration-scoped trigger, or -1 for no round expiry.</summary>
+        public int RemainingRounds { get; internal set; }
     }
 
     /// <summary>
@@ -86,13 +113,22 @@ namespace Unfreeze.Eternity.Battle
             TriggerLifetime lifetime,
             Action<BattleTriggerContext> callback,
             ActionInstance sourceAction = null,
-            BattleUnit owner = null)
+            BattleUnit owner = null,
+            int remainingRounds = -1,
+            BattleUnit targetUnit = null,
+            string effectId = null)
         {
             if (callback == null)
             {
                 throw new ArgumentNullException(nameof(callback));
             }
-            var trigger = new BattleTrigger(_nextId++, type, lifetime, callback, sourceAction, owner);
+            if (remainingRounds < -1)
+            {
+                throw new ArgumentOutOfRangeException(nameof(remainingRounds), remainingRounds, "Use -1 or a positive round count.");
+            }
+            var trigger = new BattleTrigger(
+                _nextId++, type, lifetime, callback, sourceAction, owner, remainingRounds,
+                targetUnit, effectId);
             _triggers.Add(trigger);
             return trigger;
         }
@@ -107,6 +143,46 @@ namespace Unfreeze.Eternity.Battle
             for (int i = _triggers.Count - 1; i >= 0; i--)
             {
                 if (_triggers[i].Lifetime == lifetime)
+                {
+                    _triggers.RemoveAt(i);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Removes every trigger installed by <paramref name="sourceAction"/>. Used when an
+        /// attached card leaves the attached zone so its equipment triggers stop immediately.
+        /// </summary>
+        public int RemoveBySource(ActionInstance sourceAction)
+        {
+            if (sourceAction == null)
+            {
+                return 0;
+            }
+            int removed = 0;
+            for (int i = _triggers.Count - 1; i >= 0; i--)
+            {
+                if (_triggers[i].SourceAction == sourceAction)
+                {
+                    _triggers.RemoveAt(i);
+                    removed++;
+                }
+            }
+            return removed;
+        }
+
+        /// <summary>Decrements round-scoped triggers once per full round and removes expired ones.</summary>
+        internal void TickRoundDurations()
+        {
+            for (int i = _triggers.Count - 1; i >= 0; i--)
+            {
+                BattleTrigger trigger = _triggers[i];
+                if (trigger.RemainingRounds < 0)
+                {
+                    continue;
+                }
+                trigger.RemainingRounds--;
+                if (trigger.RemainingRounds <= 0)
                 {
                     _triggers.RemoveAt(i);
                 }
@@ -141,6 +217,12 @@ namespace Unfreeze.Eternity.Battle
             {
                 BattleTrigger trigger = snapshot[i];
                 if (!_triggers.Contains(trigger))
+                {
+                    continue;
+                }
+                if (trigger.TargetUnit != null &&
+                    (context.TargetUnit == null ||
+                     context.TargetUnit.Id != trigger.TargetUnit.Id))
                 {
                     continue;
                 }

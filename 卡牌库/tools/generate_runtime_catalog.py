@@ -10,15 +10,18 @@
 说明：
   * 输出文件：Unfreeze the Eternity/Packages/com.unfreeze.eternity.cards/
     Runtime/Content/GeneratedCardMetadata.g.cs，不要手工修改。
-  * 本脚本只生成展示/目录元数据（全部行动）；战斗用 ActionDefinition 的 7 个
-    已实现定义在 ActionCatalog.cs，不在此生成。
-  * 数据库新增行动或修改名称/费用/稀有度/描述/关键词后重新运行即可；若添加了新的
-    枚举取值或移动词条，请同步更新本脚本的映射。
+  * 本脚本生成展示/目录元数据（全部行动）以及 action_effects 的调度声明
+    （timing/trigger_event/condition/duration/repeat）。战斗用 ActionDefinition 的
+    29 个效果参数组合（以及当前 3 个范围模板几何）仍在 ActionCatalog.cs 中手写。
+  * 数据库新增行动或修改名称/费用/稀有度/描述/关键词，或修改 action_effects 的
+    timing/trigger_event/condition/duration/repeat 后重新运行即可；若添加了新的
+    枚举取值、移动词条、触发事件或条件类型，请同步更新本脚本的映射。
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import pathlib
 import sqlite3
 import sys
@@ -122,6 +125,45 @@ def build_csharp(db_path: pathlib.Path):
     ):
         keywords.setdefault(row["action_id"], []).append(row["keyword_name_zh"])
 
+    effect_schedules = []
+    for row in conn.execute(
+        """
+        SELECT action_id, seq, effect_type, timing, trigger_event, condition,
+               duration_kind, duration_rounds, params_json
+        FROM action_effects
+        ORDER BY action_id, seq
+        """
+    ):
+        params = {}
+        if row["params_json"]:
+            try:
+                params = json.loads(row["params_json"])
+            except json.JSONDecodeError as error:
+                raise SystemExit(
+                    f"{row['action_id']}#{row['seq']}: params_json 无法解析: {error}"
+                )
+            if not isinstance(params, dict):
+                raise SystemExit(
+                    f"{row['action_id']}#{row['seq']}: params_json 必须是对象"
+                )
+        effect_schedules.append(
+            {
+                "action_id": row["action_id"],
+                "seq": int(row["seq"]),
+                "effect_type": row["effect_type"],
+                "timing": row["timing"],
+                "trigger_event": row["trigger_event"],
+                "condition": row["condition"],
+                "duration_kind": row["duration_kind"],
+                "duration_rounds": row["duration_rounds"],
+                "repeat": bool(params.get("repeat", False)),
+                "repeat_count_formula": params.get("repeat_count_formula"),
+                "each_repeat_is_segment": bool(
+                    params.get("each_repeat_is_segment", False)
+                ),
+            }
+        )
+
     seen_ids = set()
     for row in actions:
         action_id = row["action_id"]
@@ -196,6 +238,34 @@ def build_csharp(db_path: pathlib.Path):
             lines.append("                Keywords = new string[] { },")
         lines.append(f"                LibraryScope = {cs(row['library_scope'])},")
         lines.append(f"                OwnerHero = {cs(row['owner_hero'])},")
+        lines.append("            },")
+        lines.append("")
+
+    lines.append("        };")
+    lines.append("")
+    lines.append("        public static readonly RuntimeActionEffectSchedule[] EffectSchedules =")
+    lines.append("        {")
+
+    for schedule in effect_schedules:
+        duration_rounds = schedule["duration_rounds"]
+        duration_rounds_text = "null" if duration_rounds is None else str(int(duration_rounds))
+        lines.append("            new RuntimeActionEffectSchedule")
+        lines.append("            {")
+        lines.append(f"                ActionId = {cs(schedule['action_id'])},")
+        lines.append(f"                Sequence = {schedule['seq']},")
+        lines.append(f"                EffectType = {cs(schedule['effect_type'])},")
+        lines.append(f"                Timing = {cs(schedule['timing'])},")
+        lines.append(f"                TriggerEvent = {cs(schedule['trigger_event'])},")
+        lines.append(f"                Condition = {cs(schedule['condition'])},")
+        lines.append(f"                DurationKind = {cs(schedule['duration_kind'])},")
+        lines.append(f"                DurationRounds = {duration_rounds_text},")
+        lines.append(f"                Repeat = {cs_bool(schedule['repeat'])},")
+        lines.append(
+            f"                RepeatCountFormula = {cs(schedule['repeat_count_formula'])},",
+        )
+        lines.append(
+            f"                EachRepeatIsSegment = {cs_bool(schedule['each_repeat_is_segment'])},",
+        )
         lines.append("            },")
         lines.append("")
 

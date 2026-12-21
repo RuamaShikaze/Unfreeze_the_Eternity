@@ -4,8 +4,9 @@
 
 - Added default per-player-turn shield refresh: gained shields accumulate into a runtime refresh value; a TurnStarted/Battle trigger restores living enemies' shields to it unless a future special buff overrides the rule.
 - Added optional `IEnemyTauntRangeProvider` so card-defined taunt radii can be supplied to `taunt_first_then_nearest`; absent a provider, taunt targeting keeps the legacy global fallback.
+- Added `TauntStatusRangeProvider`, which reads the taunt radius stored in the `taunt` status stacks.
 - Made `EnemyAiAttackStep` public and exposed read-only `Region`, `CenterCellId`, `DamageType` and `RotationSteps` for UI preview of locked enemy attack cells.
-- Test suite grew to 17 cases (shield refresh, taunt-range filtering, multi-attack-step coverage).
+- Test suite grew to 18 cases (shield refresh, taunt-range filtering, status-stack taunt radius, multi-attack-step coverage).
 
 ## 0.1.0 — 2026-12-18
 

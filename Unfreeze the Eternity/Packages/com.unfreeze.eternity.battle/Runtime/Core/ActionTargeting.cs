@@ -27,6 +27,24 @@ namespace Unfreeze.Eternity.Battle
     {
         public static ResolvedActionTarget Resolve(BattleEngine engine, ActionDefinition definition, ActionPlayRequest request)
         {
+            return Resolve(engine, definition, null, request);
+        }
+
+        public static ResolvedActionTarget Resolve(BattleEngine engine, ActionInstance card, ActionPlayRequest request)
+        {
+            if (card == null)
+            {
+                throw new ArgumentNullException(nameof(card));
+            }
+            return Resolve(engine, card.Definition, card, request);
+        }
+
+        private static ResolvedActionTarget Resolve(
+            BattleEngine engine,
+            ActionDefinition definition,
+            ActionInstance card,
+            ActionPlayRequest request)
+        {
             if (engine == null)
             {
                 throw new ArgumentNullException(nameof(engine));
@@ -66,7 +84,13 @@ namespace Unfreeze.Eternity.Battle
                     {
                         throw new BattleRuleException("Target unit #" + target.Id + " is not a living enemy.");
                     }
-                    EnsureCenterAllowed(engine, actor, target.CellId, definition.Range, definition.Name);
+                    EnsureCenterAllowed(
+                        engine,
+                        actor,
+                        target.CellId,
+                        ResolveRange(definition, card, engine, request),
+                        definition.Name,
+                        false);
                     return new ResolvedActionTarget(target.CellId, target);
 
                 case TargetMode.Cell:
@@ -83,7 +107,13 @@ namespace Unfreeze.Eternity.Battle
                     {
                         throw new BattleRuleException("Target cell #" + targetCell.Id + " is not a playable battle cell.");
                     }
-                    EnsureCenterAllowed(engine, actor, targetCell.Id, definition.Range, definition.Name);
+                    EnsureCenterAllowed(
+                        engine,
+                        actor,
+                        targetCell.Id,
+                        ResolveRange(definition, card, engine, request),
+                        definition.Name,
+                        ActionEffectQueries.RequiresOpenTargetCell(definition));
                     return new ResolvedActionTarget(targetCell.Id, null);
 
                 default:
@@ -91,11 +121,39 @@ namespace Unfreeze.Eternity.Battle
             }
         }
 
+        private static int ResolveRange(
+            ActionDefinition definition,
+            ActionInstance card,
+            BattleEngine engine,
+            ActionPlayRequest request)
+        {
+            if (definition.RangeFormula != null)
+            {
+                if (card == null)
+                {
+                    throw new BattleRuleException(
+                        "Action '" + definition.Name + "' uses a dynamic range and requires a card instance.");
+                }
+                return definition.ResolveRange(engine, card, request);
+            }
+            return definition.Range;
+        }
+
         /// <summary>
         /// Returns true when <paramref name="centerCellId"/> can be chosen as the effect center
         /// from <paramref name="actor"/>. Terrain blocks via the map's attack-range line query.
         /// </summary>
         public static bool IsCenterSelectable(BattleEngine engine, BattleUnit actor, int centerCellId, int range)
+        {
+            return IsCenterSelectable(engine, actor, centerCellId, range, false);
+        }
+
+        public static bool IsCenterSelectable(
+            BattleEngine engine,
+            BattleUnit actor,
+            int centerCellId,
+            int range,
+            bool requireOpenCell)
         {
             if (engine == null || actor == null || range < 0)
             {
@@ -116,6 +174,18 @@ namespace Unfreeze.Eternity.Battle
             {
                 return false;
             }
+            if (requireOpenCell)
+            {
+                if (!centerCell.IsPassable)
+                {
+                    return false;
+                }
+                BattleUnit occupant = engine.Board.GetUnitAt(centerCell.Id);
+                if (occupant != null && occupant.IsAlive)
+                {
+                    return false;
+                }
+            }
             if (actorCell.Id == centerCell.Id)
             {
                 return true;
@@ -123,16 +193,34 @@ namespace Unfreeze.Eternity.Battle
             return LineOfSightQuery.HasLineOfAttack(engine.Map, actorCell.Id, centerCell.Id);
         }
 
-        private static void EnsureCenterAllowed(BattleEngine engine, BattleUnit actor, int centerCellId, int range, string actionName)
+        private static void EnsureCenterAllowed(
+            BattleEngine engine,
+            BattleUnit actor,
+            int centerCellId,
+            int range,
+            string actionName,
+            bool requireOpenCell)
         {
-            if (!IsCenterSelectable(engine, actor, centerCellId, range))
+            if (!IsCenterSelectable(engine, actor, centerCellId, range, requireOpenCell))
             {
                 HexCell center;
                 string reason = "outside range or blocked by terrain";
                 if (engine.Map.TryGetCell(centerCellId, out center))
                 {
-                    reason = "distance " + engine.Map.GetCell(actor.CellId).Coord.DistanceTo(center.Coord) +
-                             ", range " + range + ", or blocked by terrain";
+                    if (requireOpenCell && !center.IsPassable)
+                    {
+                        reason = "landing cell is not passable";
+                    }
+                    else if (requireOpenCell &&
+                             engine.Board.GetUnitAt(center.Id) != null)
+                    {
+                        reason = "landing cell is occupied";
+                    }
+                    else
+                    {
+                        reason = "distance " + engine.Map.GetCell(actor.CellId).Coord.DistanceTo(center.Coord) +
+                                 ", range " + range + ", or blocked by terrain";
+                    }
                 }
                 throw new BattleRuleException("Action '" + actionName + "' cannot choose cell #" + centerCellId + " as its center (" + reason + ").");
             }

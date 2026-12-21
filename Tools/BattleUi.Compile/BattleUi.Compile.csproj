@@ -58,6 +58,8 @@
              Link="Battle\Unity\%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="..\..\Unfreeze the Eternity\Packages\com.unfreeze.eternity.cards\Runtime\**\*.cs"
              Link="Cards\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\..\Unfreeze the Eternity\Packages\com.unfreeze.eternity.run\Runtime\**\*.cs"
+             Link="Run\%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="..\..\Unfreeze the Eternity\Packages\com.unfreeze.eternity.battleui\Runtime\**\*.cs"
              Link="BattleUI\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>

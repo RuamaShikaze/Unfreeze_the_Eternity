@@ -44,6 +44,8 @@ namespace Unfreeze.Eternity.CardDatabase.Editor
                 return;
             }
 
+            DrawRecordButtons();
+
             if (!_isNewRecord && _selectedRowIndex < 0)
             {
                 EditorGUILayout.HelpBox("在左侧选择一条记录，或点击『新增』创建记录。", MessageType.Info);
@@ -51,14 +53,28 @@ namespace Unfreeze.Eternity.CardDatabase.Editor
                 return;
             }
 
-            DrawRecordButtons();
-
-            _editorScroll = EditorGUILayout.BeginScrollView(_editorScroll, GUILayout.ExpandHeight(true));
-            for (int i = 0; i < _fieldBuffers.Count; i++)
+            bool showRelated = !_isNewRecord && _selectedRowIndex >= 0 &&
+                               string.Equals(_selectedObjectName, "actions", StringComparison.OrdinalIgnoreCase);
+            if (showRelated)
             {
-                DrawField(_fieldBuffers[i]);
+                _recordDetailTab = GUILayout.Toolbar(
+                    _recordDetailTab,
+                    new string[] { "字段", "关联数据" });
             }
-            EditorGUILayout.EndScrollView();
+
+            if (showRelated && _recordDetailTab == 1)
+            {
+                DrawActionRelatedTab();
+            }
+            else
+            {
+                _editorScroll = EditorGUILayout.BeginScrollView(_editorScroll, GUILayout.ExpandHeight(true));
+                for (int i = 0; i < _fieldBuffers.Count; i++)
+                {
+                    DrawField(_fieldBuffers[i]);
+                }
+                EditorGUILayout.EndScrollView();
+            }
 
             EditorGUILayout.EndVertical();
         }
@@ -93,16 +109,6 @@ namespace Unfreeze.Eternity.CardDatabase.Editor
             EditorGUILayout.LabelField(new GUIContent(title, "带 * 表示当前记录有未保存的修改。"),
                 EditorStyles.boldLabel, GUILayout.ExpandWidth(true));
 
-            EditorGUI.BeginDisabledGroup(!_isEditableTable);
-            if (GUILayout.Button("新增", GUILayout.Width(64)))
-            {
-                if (ConfirmDiscardChanges())
-                {
-                    BeginNewRecord();
-                }
-            }
-            EditorGUI.EndDisabledGroup();
-
             EditorGUILayout.EndHorizontal();
 
             if (!_isEditableTable && !string.IsNullOrEmpty(_readOnlyReason))
@@ -116,8 +122,19 @@ namespace Unfreeze.Eternity.CardDatabase.Editor
         private void DrawRecordButtons()
         {
             EditorGUILayout.BeginHorizontal();
-            EditorGUI.BeginDisabledGroup(!_isEditableTable);
+            bool hasRecord = !_isNewRecord && _selectedRowIndex >= 0;
 
+            EditorGUI.BeginDisabledGroup(!_isEditableTable || _isNewRecord);
+            if (GUILayout.Button("新增", GUILayout.Width(64)))
+            {
+                if (ConfirmDiscardChanges())
+                {
+                    BeginNewRecord();
+                }
+            }
+            EditorGUI.EndDisabledGroup();
+
+            EditorGUI.BeginDisabledGroup(!_isEditableTable || (!_isNewRecord && !hasRecord));
             if (_isNewRecord)
             {
                 if (GUILayout.Button("插入记录", GUILayout.Width(80)))
@@ -136,17 +153,18 @@ namespace Unfreeze.Eternity.CardDatabase.Editor
                     DeleteSelectedRecord();
                 }
             }
-
             EditorGUI.EndDisabledGroup();
 
+            EditorGUI.BeginDisabledGroup(!_isNewRecord && !hasRecord);
             if (GUILayout.Button("重置", GUILayout.Width(64)))
             {
                 ResetRecord();
             }
+            EditorGUI.EndDisabledGroup();
 
             GUILayout.FlexibleSpace();
             EditorGUILayout.LabelField(
-                _isNewRecord ? "新记录" : "按主键定位",
+                _isNewRecord ? "新记录" : (hasRecord ? "按主键定位" : string.Empty),
                 EditorStyles.miniLabel,
                 GUILayout.Width(80));
             EditorGUILayout.EndHorizontal();
@@ -164,7 +182,7 @@ namespace Unfreeze.Eternity.CardDatabase.Editor
             EditorGUILayout.LabelField(
                 new GUIContent(label, BuildFieldTooltip(column)),
                 column.IsPrimaryKey ? EditorStyles.boldLabel : EditorStyles.label,
-                GUILayout.Width(236f));
+                GUILayout.Width(300f));
 
             bool oldNull = buffer.IsNull;
             bool newNull = oldNull;
@@ -176,61 +194,78 @@ namespace Unfreeze.Eternity.CardDatabase.Editor
             string newText = oldText;
             bool textEnabled = canEdit && !newNull;
 
-            EditorGUI.BeginDisabledGroup(!textEnabled);
-            string shown = newNull ? string.Empty : oldText;
-            if (IsMultilineField(column))
+            string choiceText;
+            if (TryDrawFieldChoiceControl(column, buffer, textEnabled, newNull, out choiceText))
             {
-                newText = EditorGUILayout.TextArea(shown, GUILayout.MinHeight(44f), GUILayout.ExpandWidth(true));
+                newText = choiceText;
             }
             else
             {
-                newText = EditorGUILayout.TextField(shown, GUILayout.ExpandWidth(true));
+                EditorGUI.BeginDisabledGroup(!textEnabled);
+                string shown = newNull ? string.Empty : oldText;
+                if (IsMultilineField(column))
+                {
+                    newText = EditorGUILayout.TextArea(shown, GUILayout.MinHeight(44f), GUILayout.ExpandWidth(true));
+                }
+                else
+                {
+                    newText = EditorGUILayout.TextField(shown, GUILayout.ExpandWidth(true));
+                }
+                EditorGUI.EndDisabledGroup();
             }
-            EditorGUI.EndDisabledGroup();
 
             if (newNull != oldNull)
             {
                 buffer.IsNull = newNull;
-                _dirty = true;
             }
             if (!newNull && newText != oldText)
             {
                 buffer.Text = newText;
-                _dirty = true;
+            }
+            if (newNull != oldNull || (!newNull && newText != oldText))
+            {
+                MarkDirty();
             }
 
             EditorGUILayout.EndHorizontal();
         }
 
+        private void MarkDirty()
+        {
+            _dirty = true;
+            ClearInfoMessage();
+        }
+
         private string BuildFieldLabel(SqliteColumnInfo column)
         {
             string type = string.IsNullOrEmpty(column.DeclaredType) ? "?" : column.DeclaredType;
-            string label = column.Name + "  [" + type + "]";
+            string label = SchemaDisplayNames.FieldLabel(column.Name) + "  [" + type + "]";
             if (column.IsPrimaryKey)
             {
-                label += " PK";
+                label += " 主键";
             }
             if (column.NotNull)
             {
-                label += " NOT NULL";
+                label += " 非空";
             }
             if (column.IsHidden)
             {
-                label += " HIDDEN";
+                label += " 隐藏";
             }
             return label;
         }
 
         private string BuildFieldTooltip(SqliteColumnInfo column)
         {
-            string tooltip = column.Name + "（" +
-                             (string.IsNullOrEmpty(column.DeclaredType) ? "无声明类型" : column.DeclaredType) + "）";
-            tooltip += column.IsPrimaryKey ? "，主键" : string.Empty;
-            tooltip += column.NotNull ? "，NOT NULL" : "，允许 NULL";
-            tooltip += column.IsHidden ? "，隐藏/生成列（只读，不参与写入）" : string.Empty;
+            string tooltip = "字段：" + SchemaDisplayNames.FieldLabel(column.Name) +
+                             "；类型：" +
+                             (string.IsNullOrEmpty(column.DeclaredType) ? "无声明类型" : column.DeclaredType);
+            tooltip += column.IsPrimaryKey ? "；主键（PK）" : string.Empty;
+            tooltip += column.NotNull ? "；非空（NOT NULL）" : "；允许 NULL";
+            tooltip += column.IsHidden ? "；隐藏/生成列（只读，不参与写入）" : string.Empty;
             if (!string.IsNullOrEmpty(column.DefaultSql))
             {
-                tooltip += "，默认值：" + column.DefaultSql;
+                tooltip += "；默认值：" + column.DefaultSql;
             }
             return tooltip;
         }
@@ -269,6 +304,8 @@ namespace Unfreeze.Eternity.CardDatabase.Editor
 
         private void BeginNewRecord()
         {
+            ClearInfoMessage();
+            _recordDetailTab = 0;
             _isNewRecord = true;
             _selectedRowIndex = -1;
             _originalRow = null;
@@ -432,6 +469,8 @@ namespace Unfreeze.Eternity.CardDatabase.Editor
             List<object> newKeys;
             bool hasKeys = TryGetPrimaryKeyValues(values, true, out newKeys);
             _dirty = false;
+            InvalidateChoiceCaches();
+            InvalidateRelatedCache();
             LoadPage(_pageIndex, -1);
 
             int found = hasKeys ? FindRowByPrimaryKey(newKeys) : -1;
@@ -486,6 +525,8 @@ namespace Unfreeze.Eternity.CardDatabase.Editor
                 TryGetPrimaryKeyValuesFromOriginal(out fallbackKeys);
             }
             _dirty = false;
+            InvalidateChoiceCaches();
+            InvalidateRelatedCache();
             LoadPage(_pageIndex, -1);
 
             if (!hasKeys && fallbackKeys != null && fallbackKeys.Count > 0)
@@ -546,6 +587,8 @@ namespace Unfreeze.Eternity.CardDatabase.Editor
 
             int preferred = _selectedRowIndex;
             _dirty = false;
+            InvalidateChoiceCaches();
+            InvalidateRelatedCache();
             LoadPage(_pageIndex, preferred);
             if (changeCount > 0)
             {

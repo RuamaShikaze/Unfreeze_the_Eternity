@@ -3,7 +3,8 @@
   "rootNamespace": "Unfreeze.Eternity.Cards",
   "references": [
     "Unfreeze.Eternity.Battle.Core",
-    "Unfreeze.Eternity.Battle.Characters"
+    "Unfreeze.Eternity.Battle.Characters",
+    "Unfreeze.Eternity.Map.Core"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

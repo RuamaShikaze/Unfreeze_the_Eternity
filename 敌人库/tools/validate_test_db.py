@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import pathlib
+import re
 import sqlite3
 import sys
 
@@ -106,6 +107,10 @@ def main():
     # 2) 敌人本体
     enemies = {r["enemy_id"]: r for r in conn.execute("SELECT * FROM enemies")}
     for e in enemies.values():
+        if not re.fullmatch(r"\d{4}", e["enemy_id"]):
+            errors.append(
+                f"敌人 ID '{e['enemy_id']}' 不符合4位数字规则（前2位阶段+后2位编号，如 0101）"
+            )
         if e["max_hp"] is None or e["max_hp"] <= 0:
             errors.append(f"敌人 {e['enemy_id']} max_hp 非正: {e['max_hp']}")
         if e["move_budget"] is not None and e["move_budget"] < 0:

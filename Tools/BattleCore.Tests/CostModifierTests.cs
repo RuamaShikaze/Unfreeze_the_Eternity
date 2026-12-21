@@ -23,7 +23,7 @@ namespace BattleCore.Tests
         }
 
         [Test]
-        public static void SetToZeroOverridesPercentAndXCostIsUnaffected()
+        public static void SetToZeroOverridesPercentForFixedAndXCost()
         {
             var world = new TestWorld();
             world.AddEnemy(3, 0);
@@ -41,8 +41,85 @@ namespace BattleCore.Tests
                 BaseCost = 0,
                 TargetMode = TargetMode.Self
             };
-            Assert.Equal(50, world.Engine.CalculateCost(world.Engine.Cards.CreateCard(xCost)),
-                "X cost always equals the remaining time ruler and ignores cost modifiers.");
+            ActionInstance xCard = world.Engine.Cards.CreateCard(xCost);
+            Assert.Equal(0, world.Engine.CalculateCost(xCard),
+                "Set-to-zero also zeros an X-cost action's payment.");
+            Assert.Equal(0d, world.Engine.CalculateXValue(xCard),
+                "X is zero when the turn cost is set to zero.");
+        }
+
+        [Test]
+        public static void XCostModifierProducesFractionalPreModifierX()
+        {
+            var world = new TestWorld();
+            world.AddEnemy(3, 0);
+            world.Engine.StartBattle();
+            world.Engine.AddTurnCostModifier(CostModifierKind.Percent, -20, "test");
+
+            var xCost = new ActionDefinition
+            {
+                Id = "xcost_percent",
+                Name = "xcost_percent",
+                CostKind = CardCostKind.X,
+                BaseCost = 0,
+                TargetMode = TargetMode.Self
+            };
+            ActionInstance card = world.Engine.Cards.CreateCard(xCost);
+
+            Assert.Equal(50, world.Engine.CalculateCost(card),
+                "An X-cost action still spends the remaining ruler in the normal case.");
+            Assert.Equal(62.5d, world.Engine.CalculateXValue(card),
+                "The -20% modifier makes the pre-modification X 62.5.");
+        }
+
+        [Test]
+        public static void XCostEffectUsesModifiedXAndFloorsFinalDamage()
+        {
+            var world = new TestWorld();
+            BattleUnit enemy = world.AddEnemy(2, 0, hp: 20);
+            world.Engine.StartBattle();
+            world.Engine.AddTurnCostModifier(CostModifierKind.Percent, -20, "test");
+            var definition = new ActionDefinition
+            {
+                Id = "xcost_damage",
+                Name = "xcost_damage",
+                Category = ActionCategory.Attack,
+                CostKind = CardCostKind.X,
+                BaseCost = 0,
+                TargetMode = TargetMode.SingleEnemy,
+                Range = 5
+            };
+            definition.AddEffect(
+                BasicEffects.DamageSingle,
+                new DamageSingleParameters(ValueExpression.X / 4, DamageType.Normal));
+            ActionInstance card = world.GiveCard(definition);
+
+            world.Engine.PlayCard(card.InstanceId, new ActionPlayRequest { TargetUnitId = enemy.Id });
+
+            Assert.Equal(0, world.Engine.TimeRuler.Current);
+            Assert.Equal(5, enemy.Hp, "X=62.5, X/4=15.625 floors to 15 damage.");
+        }
+
+        [Test]
+        public static void XCostFlatModifierAdjustsPreModifierX()
+        {
+            var world = new TestWorld();
+            world.AddEnemy(3, 0);
+            world.Engine.StartBattle();
+            world.Engine.AddTurnCostModifier(CostModifierKind.Flat, 5, "test");
+
+            var xCost = new ActionDefinition
+            {
+                Id = "xcost_flat",
+                Name = "xcost_flat",
+                CostKind = CardCostKind.X,
+                BaseCost = 0,
+                TargetMode = TargetMode.Self
+            };
+            ActionInstance card = world.Engine.Cards.CreateCard(xCost);
+
+            Assert.Equal(50, world.Engine.CalculateCost(card));
+            Assert.Equal(45d, world.Engine.CalculateXValue(card));
         }
 
         [Test]
@@ -71,7 +148,7 @@ namespace BattleCore.Tests
             world.AddEnemy(3, 0);
             world.Engine.StartBattle();
             ActionDefinition draw2 = TestCards.Noop("draw2", 0);
-            draw2.AddEffect(new DrawCardsInstruction(2));
+            draw2.AddEffect(BasicEffects.DrawCards, new DrawCardsParameters(2));
             ActionInstance card = world.GiveCard(draw2);
             int handBefore = world.Engine.Cards.Hand.Count;
             int drawnEventsBefore = world.EventsOfType(BattleEventType.CardDrawn).Count;

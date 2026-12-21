@@ -18,7 +18,8 @@ namespace Unfreeze.Eternity.Battle.Characters
     ///   mark and go to discard.
     /// - Each enemy-attack damage segment against the player consumes one prepared card (oldest
     ///   first), cancels that segment, resolves the card against the triggering enemy, and then
-    ///   discards it without its mark.
+    ///   discards it without its mark. The play request recorded at preparation (movement path,
+    ///   selected cards, etc.) is reused when the card resolves at trigger time.
     /// </summary>
     public sealed class CounterModule : IActionPlayHandler, IDamageInterceptionModule, IRoundEndListener
     {
@@ -26,6 +27,8 @@ namespace Unfreeze.Eternity.Battle.Characters
 
         private readonly BattleEngine _engine;
         private readonly List<ActionInstance> _prepared = new List<ActionInstance>();
+        private readonly Dictionary<int, ActionPlayRequest> _preparedRequests =
+            new Dictionary<int, ActionPlayRequest>();
         private int _capacity;
 
         public CounterModule(BattleEngine engine, int baseCapacity = 1)
@@ -116,6 +119,7 @@ namespace Unfreeze.Eternity.Battle.Characters
         {
             ActionInstance card = context.Card;
             card.LockedX = context.XValue;
+            _preparedRequests[card.InstanceId] = CopyRequest(context.Request);
             _engine.Cards.MarkCardPrepared(card);
             _prepared.Add(card);
             _engine.Events.Record(BattleEventType.ModuleEvent,
@@ -125,6 +129,7 @@ namespace Unfreeze.Eternity.Battle.Characters
             {
                 ActionInstance oldest = _prepared[0];
                 _prepared.RemoveAt(0);
+                _preparedRequests.Remove(oldest.InstanceId);
                 oldest.RemoveTag(CounterTag);
                 _engine.Cards.Discard(oldest);
                 _engine.Events.Record(BattleEventType.ModuleEvent,
@@ -152,6 +157,9 @@ namespace Unfreeze.Eternity.Battle.Characters
 
             ActionInstance card = _prepared[0];
             _prepared.RemoveAt(0);
+            ActionPlayRequest playRequest;
+            _preparedRequests.TryGetValue(card.InstanceId, out playRequest);
+            _preparedRequests.Remove(card.InstanceId);
             card.RemoveTag(CounterTag);
             _engine.Events.Record(BattleEventType.ModuleEvent,
                 "Counter card " + card.Definition.Name + " triggered by enemy attack segment " + segment.SegmentId,
@@ -159,7 +167,7 @@ namespace Unfreeze.Eternity.Battle.Characters
                 unitId: segment.Target.Id,
                 targetUnitId: segment.Source != null ? segment.Source.Id : 0,
                 tag: "counter.triggered");
-            _engine.ResolvePreparedAction(card, new EffectTriggerInfo(segment.Source, segment));
+            _engine.ResolvePreparedAction(card, new EffectTriggerInfo(segment.Source, segment), playRequest);
             return true;
         }
 
@@ -174,12 +182,33 @@ namespace Unfreeze.Eternity.Battle.Characters
             for (int i = 0; i < snapshot.Count; i++)
             {
                 ActionInstance card = snapshot[i];
+                _preparedRequests.Remove(card.InstanceId);
                 card.RemoveTag(CounterTag);
                 engine.Cards.Discard(card);
                 engine.Events.Record(BattleEventType.ModuleEvent,
                     "Untriggered prepared card " + card.Definition.Name + " purged at round end; mark removed and discarded",
                     cardInstanceId: card.InstanceId, tag: "counter.purged");
             }
+        }
+
+        private static ActionPlayRequest CopyRequest(ActionPlayRequest request)
+        {
+            request = request ?? new ActionPlayRequest();
+            var copy = new ActionPlayRequest
+            {
+                TargetUnitId = request.TargetUnitId,
+                TargetCellId = request.TargetCellId,
+                UserData = request.UserData
+            };
+            if (request.MovePath != null)
+            {
+                copy.MovePath.AddRange(request.MovePath);
+            }
+            if (request.SelectedCardIds != null)
+            {
+                copy.SelectedCardIds.AddRange(request.SelectedCardIds);
+            }
+            return copy;
         }
     }
 }

@@ -9,15 +9,15 @@
 | `test.db` | **SQLite 测试库**，已导入 29 张行动、45 条有序效果、1 条逆构变体、3 个状态、13 个关键词、5 个全局常量、7 条机制说明、13 条待补事项 |
 | `schema.sql` | 表结构（可执行创建空库；含视图、索引） |
 | `卡牌导入总结.md` | 逐卡摘要、推补/待补说明、open_items 全表 |
-| `tools/build_test_db.py` | 从源文件与本脚本内数据重建 `test.db`（**会覆盖手工修改**） |
+| `tools/build_test_db.py` | **历史重建脚本**：内嵌源数据已落后于当前 `test.db`，不要对当前库直接使用 `--force`（**会覆盖手工修改**） |
 | `tools/validate_test_db.py` | 只读校验库（手工修改后使用） |
 | `tools/export_summary_md.py` | 从 `test.db` 重新生成 `卡牌导入总结.md` |
-| `tools/generate_runtime_catalog.py` | 从 `test.db` 生成运行时目录的 C# 展示元数据（全部行动） |
+| `tools/generate_runtime_catalog.py` | 从 `test.db` 生成运行时目录的 C# 展示元数据（全部行动）与效果调度声明（timing/trigger/condition/duration/repeat） |
 | `backups/test_v0.1_20261218.db` | 本次 ID/字段升级前的旧库备份（ID 仍是文本 slug） |
 | Unity 编辑器插件 | [com.unfreeze.eternity.carddb/README.md](<../Unfreeze the Eternity/Packages/com.unfreeze.eternity.carddb/README.md>)：在 Unity 内按表、按字段增删改查 `test.db` |
-| 运行时行动目录 | [com.unfreeze.eternity.cards/README.md](<../Unfreeze the Eternity/Packages/com.unfreeze.eternity.cards/README.md>)：运行时展示元数据；7 张 test 牌组已有战斗 `ActionDefinition` |
+| 运行时行动目录 | [com.unfreeze.eternity.cards/README.md](<../Unfreeze the Eternity/Packages/com.unfreeze.eternity.cards/README.md>)：运行时展示元数据；29 张已有战斗 `ActionDefinition` |
 
-当前导入状态：完整 0 张；含推补 27 张；有待补 2 张（01008 布置诱饵、01019 散千乌）。分类为攻击 12、灵光 15、武备 2。英文名与稀有度目前均为推补，因此所有行动至少为“含推补”。
+当前导入状态：完整 17 张；含推补 6 张；有待补 6 张（01008、01011、01018、01019、01021、01022）。分类为攻击 12、灵光 14、武备 3。
 
 **卡牌 ID 规则（v0.2）**：5 位数字文本，格式为 `CCNNN`：`CC` 是 2 位角色/牌库号，`NNN` 是 3 位牌序号。当前 29 张全部按 **01 号角色/牌库** 编号为 `01001`–`01029`（按原卡表顺序）。为了保留前导 0，`action_id` 使用 TEXT 而不是 INTEGER；数据库 `CHECK` 约束要求恰好 5 位数字。`library_scope`/`owner_hero` 也暂填为 `exclusive`/`01`，需确认。
 
@@ -66,6 +66,8 @@ for row in con.execute(
 
 - 入口：Unity 菜单 `Tools > Unfreeze the Eternity > Card Database`。
 - 默认连接本目录的 `test.db`；左侧选择表/视图，右侧可搜索、翻页、选择记录并编辑**全部字段**（含 `NULL` 勾选、主键字段、JSON 多行文本），支持新增 / 保存修改 / 删除。
+- 字段标签显示为「中文名（原始列名）」（如 `行动 ID（action_id）`）；主键、非空、隐藏标记也用中文显示。原始列名仍用于 SQL 与写入，未登记的新列回退显示原始列名。
+- 枚举字段按 `lookup_values` 显示中文下拉；外键字段提供引用选择器与 `→` 跳转；`actions` 记录有「字段 / 关联数据」页，可查看该行动的效果、关键词、待办事项，并打开子表或新增预填关联字段的记录。
 - 视图、只读连接、无主键表为只读；表需有主键才能修改/删除。写操作立即提交，没有撤销，请先备份 `test.db`。
 - 使用说明与 API 见 [插件 README](<../Unfreeze the Eternity/Packages/com.unfreeze.eternity.carddb/README.md>)。
 - 注意：`tools/build_test_db.py --force` 会覆盖数据库；若已在 Unity 插件里做过修改，重建前请先备份或把修改同步回脚本。
@@ -74,8 +76,9 @@ for row in con.execute(
 
 - [com.unfreeze.eternity.cards](<../Unfreeze the Eternity/Packages/com.unfreeze.eternity.cards/README.md>) 从本库生成 C# 元数据，玩家运行时不需要携带 SQLite。
 - 全部 29 张都有展示元数据（中英文名、稀有度、费用、目标模式、射程、描述、关键词、所属库/主角）。
-- 当前有战斗 `ActionDefinition` 的 7 张：`01001`、`01002`、`01005`、`01009`、`01014`、`01015`、`01028`；其余 22 张为 metadata-only，需继续补战斗效果指令。
-- 修改本库的名称/稀有度/描述后运行 `python 卡牌库/tools/generate_runtime_catalog.py` 重新生成；`--check` 可检查是否过期。
+- 当前全部 29 张均有战斗 `ActionDefinition`：`01001`–`01029`，均由共享效果基元 + 参数组合；没有 metadata-only 行动。
+- 效果基元落地交接（2026-12-20）：[战斗机制会话：效果基元化落地交接](../AI交流区/战斗机制会话_给卡牌与UI会话_效果基元化落地交接_20261220.md)。
+- 修改本库的名称/稀有度/描述后运行 `python 卡牌库/tools/generate_runtime_catalog.py` 重新生成；`--check` 可检查是否过期。战斗效果（`action_effects`）需同步修改 `com.unfreeze.eternity.cards/Runtime/ActionCatalog.cs`。
 - UI 会话提出的 C2 每牌操作序列尚未加入该目录。
 
 ## 2. 每张行动应拥有的字段
@@ -170,7 +173,7 @@ SELECT domain, code, label_zh FROM lookup_values ORDER BY domain, code;
 - 费用修正全部计算完成后向下取整，下限 0；不再先取整再加固定值。
 - 时尺不设硬上限；武备战斗结束后回到构筑/牌组。
 - 行动范围默认遮挡：攻击/伤害、灵光、移动类默认 `AttackRange`；传送、增益类默认 `None`；这是新建模板时的默认，不追溯覆盖已有模板的显式设置，且需要按模板用途分类确定（不能只靠地图 `RegionKind`）。
-- 战斗包 v0.1.0 代码仍按旧默认（X 不受修正、时尺上限占位 999、中间取整、武备战终待定等），这些属于战斗会话待同步项，不影响本库数据已按最新口径记录。
+- 战斗包 v0.2.0 已落地效果基元层，但战斗规则仍按旧默认（X 不受修正、时尺上限占位 999、中间取整、武备战终待定等），这些属于战斗会话待同步项，不影响本库数据已按最新口径记录。
 - **v0.2 卡牌字段变更**（主创 2026-12-18 要求）：卡牌 ID 改为 5 位数字 `CCNNN`（当前全部按 01 号角色/牌库分配）；`name` 拆为 `name_zh`（中文名）和 `name_en`（英文名）；新增 `rarity` 稀有度字段。英文名和稀有度暂按理解补齐，需校对。
 
 ## 5. 如何修改（你来做修改）
@@ -233,9 +236,9 @@ UPDATE actions SET review_status = 'complete', review_note = '已确认' WHERE a
 
 详见 `卡牌与效果` 导入后生成的 `open_items` 表，以及 `卡牌导入总结.md` 第 6 节。最需要你先定的三项（高优先级）：
 
-1. **`散千乌` 的范围公式**：当前暂按 `x` 格（每消耗 1 张手牌 = 1 格），x 为消耗手牌数，至少 1 张。确定后在 `actions.range_formula` 和 `action_effects(seq=2).params_json` 两处同步改（如 `x`、`x+1`、`2*x`；固定范围则把 `actions.range` 填整数并清空公式）。
-2. **`布置诱饵` 的诱饵单位属性**：HP、护盾、速度、嘲讽半径未给；当前暂按 `hp=1, shield=0, speed=0, taunt_radius=1`，持续 2 回合与嘲讽来自卡面。改 `action_effects(action_id='01008', seq=1).params_json`；嘲讽规则可同步改 `status_definitions('taunt').rules_json`。
-3. **`稻纹`（01013）的返还细节**：触发时点（选目标时还是结算时）、每张目标牌是否都返、重复施加是刷新还是叠加、是否与其他返还叠加，当前暂按“每次选目标时成立、返还 2 点、不可叠加、持续 2 回合”。改 `status_definitions('dao_wen').rules_json`，并同步 `action_effects(action_id='01013', seq=2)` 的 `trigger_event`/`condition`/`duration_rounds`。
+1. **`散千乌` 的范围公式**：主创已确认射程就是被烧掉的手牌数 X，至少 1 张（当前数据已是 `x`）。UI 会通过统一选牌入口传入 `SelectedCardIds`，引擎按选中手牌数计算目标格范围。
+2. **`布置诱饵` 的诱饵单位属性**：主创已确认 1 HP、嘲讽半径 2；持续 2 回合、嘲讽来自卡面。数据当前 `taunt_radius=1`，需把 `action_effects(action_id='01008', seq=1).params_json` 和 `status_definitions('taunt').rules_json` 同步到 2；运行时使用战斗包的 `Decoy` 模板。
+3. **`稻纹`（01013）的返还细节**：主创已确认返还发生在目标牌结算后；触发条件在选目标时成立；重复施加只延长持续时间（新时长累加），不新增状态、层数或退款触发。数据当前 `stack_mode=replace` 可按新口径同步，`trigger_event`/`condition`/`duration_rounds` 保持不变。
 
 另外的中/低优先级事项：
 
@@ -286,17 +289,17 @@ VALUES ('effect_type', 'my_effect', '自定义效果', '说明');
 
 ## 6. 与战斗包对接时的实现缺口（给战斗/实现会话）
 
-本库数据已尽量按 `ActionDefinition` 对齐，但下列效果/字段 **当前战斗包 v0.1.0 没有现成实现或需要扩展**，不是数据问题，随便改数据不会让它们自动生效：
+本库数据已尽量按 `ActionDefinition` 对齐。`effect_type` → 战斗效果基元 ID 的固定映射见卡牌包 `Runtime/ActionEffectTypeMap.cs`；test.db v0.2 的 21 种类型现在都已有实现基元。下列效果/字段仍需要战斗机制或内容层继续接线，不是数据问题：
 
-- `play_restriction`（虚无刀界的“抽牌堆为空”）无内置检查。
-- `move_with_damage`（电浆奔袭的逐格伤害）需自定义效果指令；`MovePathInstruction` 不含逐格伤害。
-- `card_targeted`、`turn_start`、`card_played` 等触发注册（稻纹、飞闪架势、刃风）；`TriggerType` 目前没有 `CardTargeted`，需要扩展或由内容/实现侧包装。
-- 介错的“攻击致死分支 + 牌去向改写 + 牌实例固有时改写”需要判定攻击结果与实例级费用覆盖；当前 `EffectContext` 支持 `SetDisposition`，但没有现成的 on-kill 条件分支和实例费用字段。
-- 细雪/散华/散千乌/浮舟/战术重构等依赖“前一步计数/消耗张数绑定为 x”，需要顺序效果之间的变量传递；当前内置指令未覆盖。
-- 布置诱饵/嘲讽需要召唤单位与优先级选敌规则；当前一格一单位、召唤物以普通单位支持，但无现成诱饵/嘲讽 AI 处理。
-- `modify_cost` 的 `scope`（本回合手牌 vs 全局）与“X 费参与修正”需要与战斗包同步；当前内核仍按旧口径。
-- 武备的附着、战斗结束后回牌组、附着期间触发注册（飞闪架势/刃风）需要实现侧接线；本库仅记录数据意图。
-- 范围模板 `disk_r1_attack` 只是本库的轻量描述；真正接入时应映射为地图包 `RegionDefinition` 资产 ID，并遵循新建模板的默认遮挡规则。
+- `play_restriction` 已有战斗包字段/检查（`ActionDefinition.PlayRestriction` / `BattleEngine.GetPlayRestrictionFailure`）；主创已确认 01025 使用“抽牌堆为空”，卡牌会话把数据写入定义即可。范围中心按主创确认使用角色中心，effect 级 `area_center=target_cell` 残留应忽略/修正。
+- `move_with_damage`、`summon.unit`、kill/no-kill 分支等已有接口；01019 的动态射程/落点校验已由战斗包支持，01008 嘲讽半径 provider 已在 BattleFlow 接入；01008 应使用 `new SummonUnitParameters(new Decoy())`；01019 的 UI 多选流程仍待 UI 会话。
+- 触发注册已有 `EffectMetadata`/`CardTargeted`/条件/持续时间，01013 已接入 `ActionCatalog`；主创已确认返还延迟到目标牌结算后、触发按目标绑定、重复施加只延长持续时间不叠加，战斗包已实现。新 UI 选牌入口为 `ActionEffectQueries.GetHandSelectionRequirement`。
+- 介错的攻击致死分支已由 `conditional.effect` 接入 `ActionCatalog`（含去向/固有时分支）。
+- 细雪/散华/散千乌/浮舟/战术重构等依赖的计数变量已支持绑定；01019 的 UI 先选牌流程未接入，引擎射程公式与目标校验已具备。
+- `summon.unit` 已实现；嘲讽半径由 `TauntStatusRangeProvider` 从状态层数读取并接入 BattleFlow；`SummonUnitTemplate`/`Decoy` 模板已提供，01008 数据需同步为半径 2。
+- 费用修正对 X 的规则已同步（X 可小数、修正后最终向下取整）；`modify_cost` 的 scope 仍是本回合全局，未做 per-scope 过滤。
+- 武备附着和触发注册可走 `EffectMetadata`；装备离开 `Attached` 时战斗包会移除来源触发器（`TriggerRegistry.RemoveBySource`）；战末回牌组仍待流程接入。
+- 范围模板已映射为 `RegionDefinition`（卡牌包内镜像几何）；修改 `area_templates` 时仍需同步。
 
 ## 7. 来源
 

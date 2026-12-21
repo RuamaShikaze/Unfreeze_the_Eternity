@@ -78,7 +78,7 @@ namespace BattleCore.Tests
                 Range = range,
                 Exhaust = exhaust
             };
-            def.AddEffect(new DamageTargetInstruction(amount, type));
+            def.AddEffect(BasicEffects.DamageSingle, new DamageSingleParameters(amount, type));
             return def;
         }
 
@@ -101,7 +101,7 @@ namespace BattleCore.Tests
                 Range = range,
                 Area = area
             };
-            def.AddEffect(new DamageAreaInstruction(amount, type));
+            def.AddEffect(BasicEffects.DamageArea, new DamageAreaParameters(amount, type));
             return def;
         }
 
@@ -116,7 +116,7 @@ namespace BattleCore.Tests
                 TargetMode = TargetMode.Self,
                 MovementTraits = traits
             };
-            def.AddEffect(new MovePathInstruction(maxSteps));
+            def.AddEffect(BasicEffects.MovePath, new MovePathParameters(maxSteps));
             return def;
         }
 

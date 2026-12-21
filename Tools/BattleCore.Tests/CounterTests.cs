@@ -190,7 +190,7 @@ namespace BattleCore.Tests
             BattleUnit enemy = world.AddEnemy(1, 0, hp: 20);
             CounterModule module = AddModule(world);
             world.Engine.StartBattle();
-            int capturedX = -1;
+            double capturedX = -1;
             var definition = new ActionDefinition
             {
                 Id = "x_counter",
@@ -208,7 +208,7 @@ namespace BattleCore.Tests
                 {
                     Target = context.TargetUnit,
                     Source = context.Actor,
-                    Amount = context.X / 4,
+                    Amount = (int)(context.X / 4),
                     Type = DamageType.Normal,
                     Origin = DamageOrigin.CardEffect
                 });
@@ -217,14 +217,14 @@ namespace BattleCore.Tests
 
             world.Engine.PlayCard(card.InstanceId);
             Assert.Equal(0, world.Engine.TimeRuler.Current);
-            Assert.Equal(50, card.LockedX);
+            Assert.Equal(50d, card.LockedX);
             Assert.Equal(1, module.PreparedCards.Count);
 
             world.Engine.SetEnemyIntent(enemy.Id, new EnemyIntent("hit",
                 new EnemyAttackStep(TestCards.Disk("hit", 1, 6))));
             world.Engine.EndPlayerTurn();
 
-            Assert.Equal(50, capturedX);
+            Assert.Equal(50d, capturedX);
             Assert.Equal(8, enemy.Hp);
             Assert.Equal(40, world.Player.Hp);
         }
@@ -245,7 +245,7 @@ namespace BattleCore.Tests
                 TargetMode = TargetMode.SingleEnemy,
                 Range = 5
             };
-            definition.AddEffect(new TeleportInstruction(world.CellId(0, 1)));
+            definition.AddEffect(BasicEffects.Teleport, new TeleportParameters(world.CellId(0, 1)));
             ActionInstance card = GiveMarked(world, module, definition);
             world.Engine.PlayCard(card.InstanceId);
             var region = TestCards.Cells("hit", new RegionCellSpec(-1, 0, 4));
@@ -255,6 +255,36 @@ namespace BattleCore.Tests
 
             Assert.Equal(40, world.Player.Hp);
             Assert.Equal(world.CellId(0, 1), world.Player.CellId);
+            Assert.Empty(module.PreparedCards);
+            Assert.Equal(1, CountModuleEvents(world, "counter.triggered"));
+        }
+
+        [Test]
+        public static void PreparedMoveCardExecutesRecordedPathWhenTriggered()
+        {
+            var world = new TestWorld();
+            BattleUnit enemy = world.AddEnemy(1, 0, hp: 20);
+            CounterModule module = AddModule(world);
+            world.Engine.StartBattle();
+            ActionInstance card = GiveMarked(world, module, TestCards.MoveCard("counter_move", 0, 1));
+            int destination = world.CellId(0, 1);
+
+            world.Engine.PlayCard(card.InstanceId, new ActionPlayRequest
+            {
+                MovePath = new List<int> { destination }
+            });
+
+            Assert.Equal(CardZone.Prepared, card.Zone);
+            Assert.Equal(world.CellId(0, 0), world.Player.CellId,
+                "A prepared movement card must not move before it triggers.");
+
+            world.Engine.SetEnemyIntent(enemy.Id, new EnemyIntent("hit",
+                new EnemyAttackStep(TestCards.Cells("hit", new RegionCellSpec(-1, 0, 4)))));
+            world.Engine.EndPlayerTurn();
+
+            Assert.Equal(40, world.Player.Hp);
+            Assert.Equal(destination, world.Player.CellId,
+                "The recorded path must be executed when the prepared card triggers.");
             Assert.Empty(module.PreparedCards);
             Assert.Equal(1, CountModuleEvents(world, "counter.triggered"));
         }
@@ -275,7 +305,7 @@ namespace BattleCore.Tests
                 TargetMode = TargetMode.SingleEnemy,
                 Range = 5
             };
-            definition.AddEffect(new TeleportInstruction(world.CellId(0, 1)));
+            definition.AddEffect(BasicEffects.Teleport, new TeleportParameters(world.CellId(0, 1)));
             ActionInstance card = GiveMarked(world, module, definition);
             world.Engine.PlayCard(card.InstanceId);
             var region = TestCards.Cells("two_cells",

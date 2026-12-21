@@ -49,6 +49,12 @@ namespace Unfreeze.Eternity.Battle
             // state (a character module clears untriggered prepared cards here, after the enemy
             // phase in which they could still trigger).
             _engine.TickStatusDurations();
+            _engine.Triggers.TickRoundDurations();
+            _engine.TickTemporaryUnits();
+            if (_engine.IsBattleEnded)
+            {
+                return;
+            }
             _engine.NotifyRoundEndModules();
             _engine.ClearEnemyIntents();
             _engine.Triggers.Fire(TriggerType.RoundEnded, new BattleTriggerContext(_engine, TriggerType.RoundEnded));

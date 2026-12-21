@@ -20,10 +20,16 @@
              Link="Battle\Characters\%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="..\..\Unfreeze the Eternity\Packages\com.unfreeze.eternity.cards\Runtime\**\*.cs"
              Link="Cards\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\..\Unfreeze the Eternity\Packages\com.unfreeze.eternity.run\Runtime\**\*.cs"
+             Link="Run\%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="..\..\Unfreeze the Eternity\Packages\com.unfreeze.eternity.battleui\Runtime\IntentPreview.cs"
              Link="UI\IntentPreview.cs" />
     <Compile Include="..\..\Unfreeze the Eternity\Packages\com.unfreeze.eternity.battleui\Runtime\CardInfoFormatter.cs"
              Link="UI\CardInfoFormatter.cs" />
+    <Compile Include="..\..\Unfreeze the Eternity\Packages\com.unfreeze.eternity.battleui\Runtime\HandSelectionSpec.cs"
+             Link="UI\HandSelectionSpec.cs" />
+    <Compile Include="..\..\Unfreeze the Eternity\Packages\com.unfreeze.eternity.battleui\Runtime\Lifecycle\LifecycleRunState.cs"
+             Link="UI\Lifecycle\LifecycleRunState.cs" />
     <Compile Include="..\..\Unfreeze the Eternity\Packages\com.unfreeze.eternity.enemyai\Runtime\**\*.cs"
              Link="EnemyAI\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>

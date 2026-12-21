@@ -52,6 +52,12 @@ namespace Unfreeze.Eternity.Battle
 
         public MovementTraits MovementTraits { get; set; }
 
+        /// <summary>
+        /// Remaining full rounds for a summoned temporary unit; -1 means it does not expire by
+        /// duration (ordinary units and permanent summons). Summon effects set this value.
+        /// </summary>
+        public int RemainingRounds { get; internal set; } = -1;
+
         public bool IsAlive
         {
             get { return Hp > 0; }

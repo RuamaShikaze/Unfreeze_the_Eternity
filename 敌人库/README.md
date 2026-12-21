@@ -1,10 +1,14 @@
-# 敌人库（敌人数据库与 enemyai 测试内容）v0.3
+# 敌人库（敌人数据库与 enemyai 测试内容）v0.4
 
 本目录是《Unfreeze the Eternity》敌人的结构化测试库，同时提供把数据库内容同步为 enemyai 测试内容的脚本。规则依据 AI交流区 2026-12-18 最新版，以及主创在「敌人类构筑」会话中的两轮答复。
 
 > 2026-12-18 晚追加确认：若无特殊增益，护盾每回合刷新；攻击区域遮挡以攻击中心为起点；`move_budget` 按路径费用；多攻击步骤要求每个攻击步骤都可覆盖；嘲讽范围写在卡牌里。
 
+> 2026-12-22 ID 规则：`enemy_id` 为 4 位数字，前 2 位表示阶段（`01`=第一阶段），后 2 位表示编号（从 `01` 开始）；当前测试敌人为 `0101`–`0105`。意图与攻击模板的内部 ID 暂保持可读字符串。
+
 敌人 AI 实现位于独立 Unity 包 [`com.unfreeze.eternity.enemyai`](<../Unfreeze the Eternity/Packages/com.unfreeze.eternity.enemyai/README.md>)，执行敌人意图规划与自定义意图步骤。
+
+可视化编辑：Unity 菜单 `Tools > Unfreeze the Eternity > Enemy Database`，由独立 Editor 插件 [`com.unfreeze.eternity.enemydb`](<../Unfreeze the Eternity/Packages/com.unfreeze.eternity.enemydb/README.md>) 打开本目录的 `test.db`，支持所有表/字段的增删改查、枚举下拉、外键跳转与关联数据页。手工修改后仍需重新生成 enemyai 内容（`generate_enemy_ai_content.py`）。
 
 ## 0. 文件与结果
 
@@ -22,7 +26,7 @@
 | `regions_export/*.json` | 攻击模板导出的 Region JSON（7 个） |
 
 当前校验状态：`validate_test_db.py` **0 错误 0 警告**；SQLite `integrity_check=ok`、`foreign_key_check=ok`。  
-敌人 AI 离线验证：`Tools/EnemyAi.Package`（netstandard2.1）编译通过；`Tools/EnemyAi.Tests` **17 项测试通过**。
+敌人 AI 离线验证：`Tools/EnemyAi.Package`（netstandard2.1）编译通过；`Tools/EnemyAi.Tests` **18 项测试通过**。
 
 ### 主创确认的边界
 
@@ -54,10 +58,10 @@ SELECT * FROM v_attack_templates;
 SELECT * FROM v_open_items;
 
 -- 某个敌人的规则与步骤
-SELECT * FROM v_enemy_ai_rules WHERE enemy_id = 'kong_guan_shou_wang';
+SELECT * FROM v_enemy_ai_rules WHERE enemy_id = '0105';
 SELECT s.* FROM v_enemy_intent_steps s
 JOIN (SELECT DISTINCT intent_id FROM enemy_ai_rules
-      WHERE enemy_id = 'kong_guan_shou_wang') r ON r.intent_id = s.intent_id;
+      WHERE enemy_id = '0105') r ON r.intent_id = s.intent_id;
 ```
 
 推荐用 DB Browser for SQLite、SQLite CLI、Python，或现有 Unity `Card Database` 插件（通过“浏览”选择本库）查看。本库自带脚本，可独立于 Unity 使用。
@@ -68,7 +72,7 @@ JOIN (SELECT DISTINCT intent_id FROM enemy_ai_rules
 
 | 字段 | 类型 | 必填 | 说明 |
 |---|---|:---:|---|
-| `enemy_id` | TEXT PK | 是 | 稳定唯一 ID（snake_case 拼音/英文）；规划器映射与所有子表的引用键。 |
+| `enemy_id` | TEXT PK | 是 | 4 位数字 ID（用 TEXT 保留前导 0；前 2 位阶段 + 后 2 位编号，当前 `0101`–`0105`）；规划器映射与所有子表的引用键。 |
 | `name` | TEXT UNIQUE | 是 | 中文名；运行时写入 `BattleUnit.Name`。 |
 | `tier` | TEXT | 是 | `normal` 普通 / `elite` 精英 / `boss` 首领 / `summon` 召唤物 / `test` 测试。 |
 | `max_hp` | INTEGER | 是 | 最大生命；对应 `BattleUnit.MaxHp`，必须 > 0。 |
@@ -204,7 +208,7 @@ dotnet build Tools\EnemyAi.Package\EnemyAi.Package.csproj -c Release
 dotnet run --project Tools\EnemyAi.Tests\EnemyAi.Tests.csproj -c Release
 ```
 
-`EnemyAi.Tests` 当前 **17 项**，覆盖上述分支外，还覆盖：护盾被打破后下回合刷新、多攻击步骤要求每步可覆盖、嘲讽半径 provider 过滤，以及由 `test.db` 生成的测试内容可生成并规划。
+`EnemyAi.Tests` 当前 **18 项**，覆盖上述分支外，还覆盖：护盾被打破后下回合刷新、多攻击步骤要求每步可覆盖、嘲讽半径 provider 过滤、状态层数嘲讽半径 provider，以及由 `test.db` 生成的测试内容可生成并规划。
 
 ## 4. 表关系与视图
 
@@ -224,6 +228,7 @@ dotnet run --project Tools\EnemyAi.Tests\EnemyAi.Tests.csproj -c Release
 - 主创确认：仇恨距离按主角判定，范围外完全待机。
 - 主创确认：射程+中心格+6朝向旋转；攻击范围覆盖且有余量时移动后执行攻击；中心不可达时攻击落点优先玩家受击伤害最大；执行端实现中心攻击、护盾、自身增益。
 - 主创追加确认：攻击区域遮挡起点=攻击中心；`move_budget` 按路径费用；多攻击步骤要求每个攻击步骤都可覆盖；嘲讽范围写在卡牌里。
+- 主创追加确认（2026-12-22）：`enemy_id` 采用 4 位数字，前 2 位阶段（第一阶段=01）、后 2 位编号；当前为 `0101`–`0105`。意图/模板等内部 ID 未改。
 - 数值仍为占位基线：普通 HP 22–28、aggro 4–5；精英 58–72、aggro 4–5；Boss 150、aggro 6；射程 1–2；单段 3–12（含多段）。EMP 对无护盾本体按 ×0.5。
 - 不包含遭遇/编队/出生点、掉落/奖励、图鉴/剧情元数据。
 
@@ -243,11 +248,11 @@ python 敌人库\tools\validate_test_db.py
 
 ```sql
 -- 改敌人数值 / 仇恨距离
-UPDATE enemies SET max_hp = 40, aggro_distance = 4 WHERE enemy_id = 'shi_xu_xun_wei';
+UPDATE enemies SET max_hp = 40, aggro_distance = 4 WHERE enemy_id = '0101';
 
 -- 改 AI 模式 / 目标规则
 UPDATE enemies SET ai_mode = 'priority', targeting_rule = 'lowest_hp'
-WHERE enemy_id = 'jie_sui_nu_shou';
+WHERE enemy_id = '0102';
 
 -- 改攻击模板射程与攻击中心
 UPDATE enemy_attack_templates
@@ -263,7 +268,7 @@ WHERE template_id = 'enemy_attack_slash_r1';
 INSERT INTO enemy_ai_rules(enemy_id, intent_id, priority, weight, condition,
                            condition_params_json, max_hp_pct, cooldown_rounds,
                            max_uses_per_battle, enabled, source)
-VALUES ('shi_xu_xun_wei', 'xun_wei_slash', 8, 2,
+VALUES ('0101', 'xun_wei_slash', 8, 2,
         'self_shield_at_most', '{"value":0}', 100, 1, NULL, 1, 'inferred');
 
 -- 标记待办已解决
@@ -311,9 +316,11 @@ python 敌人库\tools\validate_test_db.py
 python 敌人库\tools\validate_test_db.py --report 敌人库\validate_report.txt
 python 敌人库\tools\generate_enemy_ai_content.py --check
 dotnet run --project Tools\EnemyAi.Tests\EnemyAi.Tests.csproj -c Release
+dotnet run --project Tools\EnemyDatabase.Tests\EnemyDatabase.Tests.csproj -c Release
+dotnet build Tools\EnemyDatabase.EditorCompile\EnemyDatabase.EditorCompile.csproj -c Release
 ```
 
-当前结果：数据库 0 错误 0 警告；enemyai 包/测试编译 0 警告 0 错误；17 项测试通过。
+当前结果：数据库 0 错误 0 警告；enemyai 包/测试编译 0 警告 0 错误，18 项测试通过；敌人数据库编辑器核心 8 项测试通过，Editor 离线编译 0 错误 0 警告。
 
 ## 9. 来源
 
@@ -327,6 +334,10 @@ dotnet run --project Tools\EnemyAi.Tests\EnemyAi.Tests.csproj -c Release
 - [主控_给地图会话_范围默认遮挡](../AI交流区/主控_给地图会话_范围默认遮挡_20261218.md)
 - [主控_给战斗会话_口径补充](../AI交流区/主控_给战斗会话_口径补充_20261218.md)
 - [敌人会话_字段总结与test库交付 v0.3](<../AI交流区/敌人会话_字段总结与test库交付_v0.3_20261218.md>)
+- [敌人会话_字段总结与test库交付 v0.4](<../AI交流区/敌人会话_字段总结与test库交付_v0.4_20261222.md>)
+- [敌人会话_Unity数据库编辑器插件 v0.1](<../AI交流区/敌人会话_Unity数据库编辑器插件_v0.1_20261222.md>)
+- [敌人会话_敌人ID规则调整 v0.1](<../AI交流区/敌人会话_敌人ID规则调整_v0.1_20261222.md>)
 - [敌人 AI 包 README](<../Unfreeze the Eternity/Packages/com.unfreeze.eternity.enemyai/README.md>)
+- [敌人数据库编辑器包 README](<../Unfreeze the Eternity/Packages/com.unfreeze.eternity.enemydb/README.md>)
 - [战斗包 README](<../Unfreeze the Eternity/Packages/com.unfreeze.eternity.battle/README.md>)
 - [表结构](schema.sql)、[敌人库总结](敌人库总结.md)

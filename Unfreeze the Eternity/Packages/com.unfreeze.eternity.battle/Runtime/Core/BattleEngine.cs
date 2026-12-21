@@ -97,6 +97,8 @@ namespace Unfreeze.Eternity.Battle
 
         public IEnemyIntentPlanner IntentPlanner { get; private set; }
 
+        public IActionDefinitionResolver ActionDefinitionResolver { get; private set; }
+
         internal IReadOnlyList<IActionPlayHandler> PlayHandlers
         {
             get { return _playHandlers; }
@@ -247,6 +249,35 @@ namespace Unfreeze.Eternity.Battle
             IntentPlanner = planner;
         }
 
+        public void SetActionDefinitionResolver(IActionDefinitionResolver resolver)
+        {
+            ActionDefinitionResolver = resolver ?? throw new ArgumentNullException(nameof(resolver));
+        }
+
+        /// <summary>
+        /// Resolves an action id through the registered content resolver. Failures are explicit so
+        /// malformed generated-card references do not silently become a no-op.
+        /// </summary>
+        public ActionDefinition ResolveActionDefinition(string actionId)
+        {
+            if (string.IsNullOrEmpty(actionId))
+            {
+                throw new BattleRuleException("An action definition id is required.");
+            }
+            if (ActionDefinitionResolver == null)
+            {
+                throw new BattleRuleException(
+                    "No action definition resolver is registered for generated action '" + actionId + "'.");
+            }
+            ActionDefinition definition;
+            if (!ActionDefinitionResolver.TryResolveActionDefinition(actionId, out definition) ||
+                definition == null)
+            {
+                throw new BattleRuleException("Unknown action definition id '" + actionId + "'.");
+            }
+            return definition;
+        }
+
         // ---------------------------------------------------------------------
         // Battle flow
         // ---------------------------------------------------------------------
@@ -301,10 +332,16 @@ namespace Unfreeze.Eternity.Battle
             Events.Record(BattleEventType.BattleEnded, reason ?? ("Battle ended: " + outcome), value: (int)outcome);
         }
 
-        /// <summary>Resolves a card prepared by a character module at trigger time.</summary>
-        public void ResolvePreparedAction(ActionInstance card, EffectTriggerInfo triggerInfo)
+        /// <summary>
+        /// Resolves a card prepared by a character module at trigger time. The optional request
+        /// carries choices recorded when the card was prepared (for example its movement path).
+        /// </summary>
+        public void ResolvePreparedAction(
+            ActionInstance card,
+            EffectTriggerInfo triggerInfo,
+            ActionPlayRequest request = null)
         {
-            _actionResolver.ResolvePreparedAction(card, triggerInfo);
+            _actionResolver.ResolvePreparedAction(card, triggerInfo, request);
         }
 
         internal void BeginPlayerTurnCore()
@@ -400,17 +437,58 @@ namespace Unfreeze.Eternity.Battle
 
         public int CalculateCost(ActionInstance card)
         {
+            int paidCost;
+            double xValue;
+            CalculateCostAndX(card, out paidCost, out xValue);
+            return paidCost;
+        }
+
+        /// <summary>
+        /// Returns the pre-modification X value for an X-cost action, or 0 for a fixed-cost
+        /// action. The value may be fractional.
+        /// </summary>
+        public double CalculateXValue(ActionInstance card)
+        {
+            int paidCost;
+            double xValue;
+            CalculateCostAndX(card, out paidCost, out xValue);
+            return xValue;
+        }
+
+        /// <summary>
+        /// Returns null when <paramref name="card"/> satisfies its action-level play
+        /// restriction, otherwise a human-readable reason.
+        /// </summary>
+        public string GetPlayRestrictionFailure(ActionInstance card)
+        {
+            if (card == null)
+            {
+                throw new ArgumentNullException(nameof(card));
+            }
+            switch (card.Definition.PlayRestriction)
+            {
+                case PlayRestrictionKind.None:
+                    return null;
+                case PlayRestrictionKind.DrawPileEmpty:
+                    if (Cards.DrawPile.Count > 0)
+                    {
+                        return "Action '" + card.Definition.Name + "' can only be played when the draw pile is empty.";
+                    }
+                    return null;
+                default:
+                    throw new BattleRuleException(
+                        "Unknown play restriction " + card.Definition.PlayRestriction + ".");
+            }
+        }
+
+        internal void CalculateCostAndX(ActionInstance card, out int paidCost, out double xValue)
+        {
             if (card == null)
             {
                 throw new ArgumentNullException(nameof(card));
             }
             ActionDefinition definition = card.Definition;
-            if (definition.CostKind == CardCostKind.X)
-            {
-                return TimeRuler.Current;
-            }
-
-            int setZero = 0;
+            bool setZero = false;
             int percent = 0;
             int flat = 0;
             IReadOnlyList<CostModifier> modifiers = TurnState.CostModifiers;
@@ -426,18 +504,63 @@ namespace Unfreeze.Eternity.Battle
                         flat += modifier.Value;
                         break;
                     case CostModifierKind.SetToZero:
-                        setZero = 1;
+                        setZero = true;
                         break;
                 }
             }
-            if (setZero != 0)
+
+            if (setZero)
+            {
+                paidCost = 0;
+                xValue = 0;
+                return;
+            }
+
+            if (definition.CostKind == CardCostKind.X)
+            {
+                // X is the pre-modification amount. X-cost actions normally pay all
+                // remaining time, so pick the pre-modification X that makes the
+                // modified cost equal to the current ruler. X itself stays fractional.
+                double multiplier = (100.0 + percent) / 100.0;
+                if (multiplier <= 0)
+                {
+                    paidCost = 0;
+                    xValue = 0;
+                    return;
+                }
+                double preModificationX = (TimeRuler.Current - flat) / multiplier;
+                if (preModificationX < 0)
+                {
+                    preModificationX = 0;
+                }
+                xValue = preModificationX;
+                double modifiedCost = preModificationX * multiplier + flat;
+                paidCost = FloorCost(modifiedCost);
+                return;
+            }
+
+            double baseCost = card.InstanceCostOverride ?? definition.BaseCost;
+            double modified = baseCost * (100.0 + percent) / 100.0 + flat;
+            paidCost = FloorCost(modified);
+            xValue = 0;
+        }
+
+        private static int FloorCost(double value)
+        {
+            if (double.IsNaN(value) || double.IsInfinity(value))
+            {
+                throw new BattleRuleException("Cost calculation produced a non-finite result.");
+            }
+            if (value <= 0)
             {
                 return 0;
             }
-            long scaled = (long)definition.BaseCost * (100 + percent);
-            int value = scaled <= 0 ? 0 : (int)(scaled / 100);
-            value += flat;
-            return value < 0 ? 0 : value;
+            double floored = Math.Floor(value + 1e-9);
+            if (floored > int.MaxValue)
+            {
+                throw new BattleRuleException("Cost calculation is outside the integer range.");
+            }
+            return (int)floored;
         }
 
         public void AddTurnCostModifier(CostModifierKind kind, int value, string source = null)
@@ -501,6 +624,36 @@ namespace Unfreeze.Eternity.Battle
                         Events.Record(BattleEventType.StatusRemoved, status.StatusId + " expired on " + unit.Name, unitId: unit.Id);
                     }
                 }
+            }
+        }
+
+        /// <summary>
+        /// Decrements the remaining duration of temporary summoned units once per full round.
+        /// Expired units are removed through the normal unit-death path so events, triggers and
+        /// battle-end evaluation remain consistent.
+        /// </summary>
+        internal void TickTemporaryUnits()
+        {
+            var snapshot = new List<BattleUnit>(_units);
+            for (int i = 0; i < snapshot.Count; i++)
+            {
+                BattleUnit unit = snapshot[i];
+                if (!unit.IsAlive || unit.RemainingRounds < 0)
+                {
+                    continue;
+                }
+                unit.RemainingRounds--;
+                if (unit.RemainingRounds > 0)
+                {
+                    continue;
+                }
+                Events.Record(BattleEventType.ModuleEvent,
+                    unit.Name + " expired after its summon duration",
+                    unitId: unit.Id,
+                    cellId: unit.CellId,
+                    tag: "summon.expired");
+                unit.Hp = 0;
+                HandleUnitDied(unit);
             }
         }
 

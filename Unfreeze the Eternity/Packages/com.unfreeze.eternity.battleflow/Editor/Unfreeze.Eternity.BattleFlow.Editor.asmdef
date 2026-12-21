@@ -7,9 +7,11 @@
     "Unfreeze.Eternity.Battle.Characters",
     "Unfreeze.Eternity.Battle.Unity",
     "Unfreeze.Eternity.Cards",
+    "Unfreeze.Eternity.EnemyAI",
     "Unfreeze.Eternity.Map.Core",
     "Unfreeze.Eternity.Map.Queries",
-    "Unfreeze.Eternity.Map.Unity"
+    "Unfreeze.Eternity.Map.Unity",
+    "Unfreeze.Eternity.Run"
   ],
   "includePlatforms": [
     "Editor"

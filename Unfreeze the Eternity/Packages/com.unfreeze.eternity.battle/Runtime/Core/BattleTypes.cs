@@ -71,6 +71,13 @@ namespace Unfreeze.Eternity.Battle
         X = 1
     }
 
+    /// <summary>Extra precondition checked before an action can be played.</summary>
+    public enum PlayRestrictionKind
+    {
+        None = 0,
+        DrawPileEmpty = 1
+    }
+
     public enum CardZone
     {
         None = 0,
@@ -102,7 +109,8 @@ namespace Unfreeze.Eternity.Battle
         CardPlayed = 2,
         CardResolved = 3,
         UnitDied = 4,
-        RoundEnded = 5
+        RoundEnded = 5,
+        CardTargeted = 6
     }
 
     public enum TriggerLifetime

@@ -38,12 +38,64 @@ namespace Unfreeze.Eternity.BattleUI
                 case TargetMode.Self:
                     return "自身";
                 case TargetMode.SingleEnemy:
-                    return "单体敌方 · 射程 " + definition.Range;
+                    return "单体敌方 · 射程 " + RangeLabel(definition);
                 case TargetMode.Cell:
-                    return "指定格 · 射程 " + definition.Range;
+                    return "指定格 · 射程 " + RangeLabel(definition);
                 default:
                     return definition.TargetMode.ToString();
             }
+        }
+
+        private static string RangeLabel(ActionDefinition definition)
+        {
+            if (definition.RangeFormula == null)
+            {
+                return definition.Range.ToString();
+            }
+            ActionRangeFormula formula = definition.RangeFormula;
+            string text = formula.Multiplier == 1 ? "x" : formula.Multiplier + "x";
+            if (formula.Offset > 0)
+            {
+                text += "+" + formula.Offset;
+            }
+            else if (formula.Offset < 0)
+            {
+                text += formula.Offset;
+            }
+            return text;
+        }
+
+        public static string TargetModeLabel(RuntimeActionInfo info)
+        {
+            if (info == null)
+            {
+                return string.Empty;
+            }
+            string label;
+            switch (info.TargetMode)
+            {
+                case TargetMode.Self:
+                    label = "自身";
+                    break;
+                case TargetMode.SingleEnemy:
+                    label = "单体敌方";
+                    break;
+                case TargetMode.Cell:
+                    label = "指定格";
+                    break;
+                default:
+                    label = info.TargetMode.ToString();
+                    break;
+            }
+            if (info.Range.HasValue)
+            {
+                label += " · 射程 " + info.Range.Value;
+            }
+            else if (!string.IsNullOrEmpty(info.RangeFormula))
+            {
+                label += " · " + info.RangeFormula;
+            }
+            return label;
         }
 
         public static bool IsMarked(ActionInstance card, CounterModule counter)
@@ -149,6 +201,10 @@ namespace Unfreeze.Eternity.BattleUI
             {
                 tags.Add("范围");
             }
+            if (HandSelectionSpec.Analyze(card.Definition) != null)
+            {
+                tags.Add("需选牌");
+            }
             return string.Join(" · ", tags.ToArray());
         }
 
@@ -206,18 +262,23 @@ namespace Unfreeze.Eternity.BattleUI
                 }
             }
 
-            IReadOnlyList<IEffectInstruction> effects = definition.Effects;
+            IReadOnlyList<EffectUse> effects = definition.Effects;
             for (int i = 0; i < effects.Count; i++)
             {
-                GenerateCardsInstruction generated = effects[i] as GenerateCardsInstruction;
-                if (generated == null || generated.Definition == null ||
-                    generated.Definition.Id == definition.Id)
+                if (effects[i].Kind != EffectKind.GenerateCards)
                 {
                     continue;
                 }
-                if (seen.Add(generated.Definition.Id))
+                GenerateCardsParameters generated = effects[i].Parameters as GenerateCardsParameters;
+                if (generated == null || generated.GeneratedActionId == definition.Id)
                 {
-                    referenced.Add(generated.Definition);
+                    continue;
+                }
+                ActionDefinition generatedDefinition;
+                if (ActionCatalog.TryGetDefinition(generated.GeneratedActionId, out generatedDefinition) &&
+                    seen.Add(generatedDefinition.Id))
+                {
+                    referenced.Add(generatedDefinition);
                 }
             }
             return referenced;
@@ -272,67 +333,129 @@ namespace Unfreeze.Eternity.BattleUI
                 return string.Empty;
             }
             var parts = new List<string>();
-            IReadOnlyList<IEffectInstruction> effects = definition.Effects;
+            IReadOnlyList<EffectUse> effects = definition.Effects;
             for (int i = 0; i < effects.Count; i++)
             {
-                IEffectInstruction effect = effects[i];
+                EffectUse effect = effects[i];
                 if (effect == null)
                 {
                     continue;
                 }
-                if (effect is DamageTargetInstruction)
+                if (effect.Kind == EffectKind.DamageSingle)
                 {
-                    parts.Add("伤害·" + DamageLabel(((DamageTargetInstruction)effect).Type));
+                    DamageSingleParameters damage = (DamageSingleParameters)effect.Parameters;
+                    parts.Add("伤害·" + DamageLabel(damage.Type));
                 }
-                else if (effect is DamageAreaInstruction)
+                else if (effect.Kind == EffectKind.DamageArea)
                 {
-                    parts.Add("范围伤害·" + DamageLabel(((DamageAreaInstruction)effect).Type));
+                    DamageAreaParameters damage = (DamageAreaParameters)effect.Parameters;
+                    parts.Add("范围伤害·" + DamageLabel(damage.Type));
                 }
-                else if (effect is MovePathInstruction)
+                else if (effect.Kind == EffectKind.MovePath)
                 {
-                    parts.Add("移动≤" + ((MovePathInstruction)effect).MaxSteps);
+                    MovePathParameters move = (MovePathParameters)effect.Parameters;
+                    parts.Add("移动≤" + move.MaxSteps);
                 }
-                else if (effect is DrawCardsInstruction)
+                else if (effect.Kind == EffectKind.MoveWithDamage)
+                {
+                    MoveWithDamageParameters move = (MoveWithDamageParameters)effect.Parameters;
+                    parts.Add("移动≤" + move.MaxSteps + "并沿途造成" + DamageLabel(move.Type) + "伤害");
+                }
+                else if (effect.Kind == EffectKind.DrawCards)
                 {
                     parts.Add("抽牌");
                 }
-                else if (effect is GainTimeRulerInstruction)
+                else if (effect.Kind == EffectKind.DrawToHandSize)
+                {
+                    DrawToHandSizeParameters draw = (DrawToHandSizeParameters)effect.Parameters;
+                    parts.Add("补牌至" + draw.HandSize);
+                }
+                else if (effect.Kind == EffectKind.GainTimeRuler)
                 {
                     parts.Add("时尺延长");
                 }
-                else if (effect is AddCostModifierInstruction)
+                else if (effect.Kind == EffectKind.RefundTimeRuler)
+                {
+                    parts.Add("返还时尺");
+                }
+                else if (effect.Kind == EffectKind.AddCostModifier)
                 {
                     parts.Add("费用修正");
                 }
-                else if (effect is BlockDrawInstruction)
+                else if (effect.Kind == EffectKind.SetInstanceCost)
+                {
+                    parts.Add("改写本牌费用");
+                }
+                else if (effect.Kind == EffectKind.BlockDraw)
                 {
                     parts.Add("封锁抽牌");
                 }
-                else if (effect is DiscardAllHandInstruction)
+                else if (effect.Kind == EffectKind.DiscardAllHand)
                 {
                     parts.Add("弃全部手牌");
                 }
-                else if (effect is TeleportInstruction)
+                else if (effect.Kind == EffectKind.ExhaustHandCardsByTag)
+                {
+                    ExhaustHandCardsByTagParameters exhaust = (ExhaustHandCardsByTagParameters)effect.Parameters;
+                    parts.Add("消耗手牌中的「" + exhaust.CardTag + "」");
+                }
+                else if (effect.Kind == EffectKind.ExhaustSelectedHandCards)
+                {
+                    parts.Add("消耗选中的手牌");
+                }
+                else if (effect.Kind == EffectKind.Teleport)
                 {
                     parts.Add("传送");
                 }
-                else if (effect is ApplyStatusInstruction)
+                else if (effect.Kind == EffectKind.SummonUnit)
                 {
-                    parts.Add("状态·" + StatusLabel(((ApplyStatusInstruction)effect).StatusId));
+                    SummonUnitParameters summon = (SummonUnitParameters)effect.Parameters;
+                    parts.Add("召唤" + (string.IsNullOrEmpty(summon.Name) ? summon.Kind.ToString() : "「" + summon.Name + "」"));
                 }
-                else if (effect is GenerateCardsInstruction)
+                else if (effect.Kind == EffectKind.ApplyStatus)
                 {
-                    GenerateCardsInstruction generate = (GenerateCardsInstruction)effect;
-                    string cardName = string.IsNullOrEmpty(generate.Definition.Name)
-                        ? generate.Definition.Id
-                        : generate.Definition.Name;
+                    ApplyStatusParameters status = (ApplyStatusParameters)effect.Parameters;
+                    parts.Add("状态·" + StatusLabel(status.StatusId));
+                }
+                else if (effect.Kind == EffectKind.GenerateCards)
+                {
+                    GenerateCardsParameters generate = (GenerateCardsParameters)effect.Parameters;
+                    ActionDefinition generatedDefinition;
+                    string cardName = ActionCatalog.TryGetDefinition(
+                        generate.GeneratedActionId,
+                        out generatedDefinition) && !string.IsNullOrEmpty(generatedDefinition.Name)
+                        ? generatedDefinition.Name
+                        : generate.GeneratedActionId;
                     parts.Add("生成 " + generate.Count + " 张「" + cardName + "」");
                 }
-                else if (effect is SetDispositionInstruction)
+                else if (effect.Kind == EffectKind.SetDisposition)
                 {
                     parts.Add("去向变更");
                 }
-                else if (effect is DelegateInstruction)
+                else if (effect.Kind == EffectKind.MarkCounter)
+                {
+                    parts.Add("逆构标记");
+                }
+                else if (effect.Kind == EffectKind.IncreaseCounterCapacity)
+                {
+                    CounterCapacityParameters capacity = (CounterCapacityParameters)effect.Parameters;
+                    parts.Add("准备区容量+" + capacity.Amount);
+                }
+                else if (effect.Kind == EffectKind.Sequence)
+                {
+                    parts.Add("连续效果");
+                }
+                else if (effect.Kind == EffectKind.Conditional)
+                {
+                    ConditionalEffectParameters conditional = (ConditionalEffectParameters)effect.Parameters;
+                    parts.Add("条件效果：" + conditional.Condition);
+                }
+                else if (effect.Kind == EffectKind.Repeat)
+                {
+                    RepeatEffectParameters repeat = (RepeatEffectParameters)effect.Parameters;
+                    parts.Add("重复效果×" + repeat.Count);
+                }
+                else if (effect.Kind == EffectKind.Custom)
                 {
                     parts.Add("特殊效果");
                 }
@@ -387,6 +510,10 @@ namespace Unfreeze.Eternity.BattleUI
                 }
                 builder.AppendLine();
             }
+            if (definition.PlayRestriction == PlayRestrictionKind.DrawPileEmpty)
+            {
+                builder.AppendLine("打出条件：抽牌堆为空");
+            }
             builder.Append("效果：").Append(Description(definition)).AppendLine();
             if (definition.Area != null)
             {
@@ -394,10 +521,21 @@ namespace Unfreeze.Eternity.BattleUI
                     .Append(string.IsNullOrEmpty(definition.Area.DisplayName) ? definition.Area.Id : definition.Area.DisplayName)
                     .AppendLine();
             }
+            HandSelectionSpec selectionSpec = HandSelectionSpec.Analyze(definition);
+            if (selectionSpec != null)
+            {
+                builder.Append("手牌选择：").Append(selectionSpec.Describe()).AppendLine();
+            }
             string tags = TagLine(card, counter);
             if (!string.IsNullOrEmpty(tags))
             {
                 builder.Append("标签：").Append(tags);
+            }
+            if (IsMarked(card, counter) &&
+                ActionEffectQueries.HasEffect(definition, EffectKind.MovePath))
+            {
+                builder.AppendLine();
+                builder.Append("准备说明：选定移动路径后进入准备区；逆构触发时沿该路径完成移动与结算。");
             }
             IReadOnlyList<ActionDefinition> references = GetReferencedCards(definition);
             if (references.Count > 0)

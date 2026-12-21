@@ -95,12 +95,12 @@ namespace BattleCore.Tests
             world.Engine.StartBattle();
             var positions = new List<int>();
             ActionDefinition definition = TestCards.Noop("step_attack_step", 0);
-            definition.AddEffect(new MovePathInstruction(1));
+            definition.AddEffect(BasicEffects.MovePath, new MovePathParameters(1));
             definition.AddEffect(new DelegateInstruction(delegate(EffectContext context)
             {
                 positions.Add(context.Actor.CellId);
             }));
-            definition.AddEffect(new MovePathInstruction(1));
+            definition.AddEffect(BasicEffects.MovePath, new MovePathParameters(1));
             ActionInstance card = world.GiveCard(definition);
 
             world.Engine.PlayCard(card.InstanceId, new ActionPlayRequest

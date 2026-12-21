@@ -8,6 +8,22 @@ namespace EnemyAi.Tests
     internal static class EnemyAiPlannerTests
     {
         [Test]
+        public static void TauntStatusRangeProviderReadsRadiusFromStatusStacks()
+        {
+            var world = new TestWorld();
+            BattleUnit decoy = world.Engine.AddUnit(
+                "decoy", Team.Player, UnitKind.Decoy, 1, 0, 0, world.CellId(1, 0));
+            var provider = new TauntStatusRangeProvider();
+            int radius;
+
+            Assert.False(provider.TryGetTauntRadius(decoy, out radius));
+            world.Engine.AddStatus(decoy, "taunt", 2, 2, null);
+
+            Assert.True(provider.TryGetTauntRadius(decoy, out radius));
+            Assert.Equal(2, radius);
+        }
+
+        [Test]
         public static void OutsideAggroDistanceReturnsNoIntentEvenForSelfIntent()
         {
             var world = new TestWorld(radius: 4);
@@ -365,7 +381,7 @@ namespace EnemyAi.Tests
             EnemyAiCatalog catalog = EnemyAiTestContent.CreateCatalog();
             var planner = new EnemyAiPlanner(catalog);
             BattleUnit enemy = EnemyAiSpawner.Spawn(
-                world.Engine, planner, "kong_guan_shou_wang", world.CellId(4, 0));
+                world.Engine, planner, "0105", world.CellId(4, 0));
             world.Engine.SetIntentPlanner(planner);
 
             world.Engine.StartBattle();
@@ -463,7 +479,7 @@ namespace EnemyAi.Tests
             BattleUnit decoy = world.Engine.AddUnit(
                 "Decoy", Team.Player, UnitKind.Decoy, 1, 0, 0,
                 world.CellId(0, 4), MovementTraits.None);
-            world.Engine.AddStatus(decoy, "taunt", -1, 1, null);
+            world.Engine.AddStatus(decoy, "taunt", -1, radius, null);
 
             EnemyDefinition enemyDef = EnemyAiTestSupport.Enemy(
                 "taunt_test", 20, 10, 1,
@@ -475,7 +491,7 @@ namespace EnemyAi.Tests
             enemyDef.Rules.Add(EnemyAiTestSupport.Rule("attack"));
             var planner = new EnemyAiPlanner(
                 EnemyAiTestSupport.Catalog(enemyDef, new[] { attack }, new[] { template }),
-                new FixedTauntRangeProvider(radius));
+                new TauntStatusRangeProvider());
             BattleUnit enemy = EnemyAiSpawner.Spawn(
                 world.Engine, planner, "taunt_test", world.CellId(2, 0));
             world.Engine.SetIntentPlanner(planner);
@@ -491,20 +507,5 @@ namespace EnemyAi.Tests
             };
         }
 
-        private sealed class FixedTauntRangeProvider : IEnemyTauntRangeProvider
-        {
-            private readonly int _radiusHex;
-
-            public FixedTauntRangeProvider(int radiusHex)
-            {
-                _radiusHex = radiusHex;
-            }
-
-            public bool TryGetTauntRadius(BattleUnit taunter, out int radiusHex)
-            {
-                radiusHex = _radiusHex;
-                return true;
-            }
-        }
     }
 }

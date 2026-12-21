@@ -1,7 +1,7 @@
 # Unfreeze the Eternity — Battle Flow / Test Battle
 
 包名：`com.unfreeze.eternity.battleflow`  
-版本：`0.3.0`  
+版本：`0.4.1`  
 范围：一场战斗内的 GameObject 生命周期、3D 战场预制体表现、单位与镜头、测试战斗组装，以及编辑器教学入口。  
 状态：`BattleTest1` 测试战斗与 Play 自动搭建已接通并通过隔离环境的内联自测与 PlayMode 测试；主创尚未在本机打开编辑器做视觉走查。
 
@@ -17,11 +17,12 @@
 3. 按 **Play**：
 
    - `TestBattleRuntime`（`DefaultExecutionOrder(-100)`）在 Awake 中构建引擎、地格预制体、单位预制体与镜头；
+   - 若存在当前闯关（`RunSession.Current`），抽牌堆使用 `RunSession.Current.Deck.ActionIds`；否则回退 `TestBattleConfigAsset.deck`；
    - 将引擎安装到 `BattleHost.Engine`；
    - `BattleUiBootstrap` 随后创建 UI Controller；
    - 一帧后自动开始第 1 回合。
 
-4. 镜头：以玩家为视觉中心和旋转轴；**按住 Alt + 左键**旋转，中键拖动或 WASD／方向键平移，滚轮缩放，Home 重新以玩家居中构图。左键拖拽仍交给 UI 出牌；Alt+左键开局会暂时屏蔽 UI 输入，避免误触手牌／按钮；已在瞄准中的手牌不会被 Alt 抢走。
+4. 镜头：以玩家为视觉中心和旋转轴；**按住 Alt + 左键**旋转，中键拖动或 WASD／方向键平移，滚轮缩放，Home 重新以玩家居中构图。左键拖拽仍交给 UI 出牌；Alt+左键开局会暂时屏蔽 UI 输入，避免误触手牌／按钮；已在瞄准中的手牌不会被 Alt 抢走。当 UI 文本输入框（如构筑控制台）聚焦时，镜头输入让出。
 5. 结束回合使用 HUD 的「结束回合」按钮；`BattleUiController` 仍是原有的 HUD／手牌／提示／结算层。
 
 ### 本场测试战斗的数据
@@ -29,8 +30,8 @@
 - 地图：`Assets/GameData/Maps/TestMap1.asset`（251 格，直接使用 cellId，不依赖地图槽位）。
 - 主角：`test_hero`，HP 50，起点 **cell 136**（q=0, r=0）。
 - 敌人（EnemyAI 测试内容，经 `EnemyAiSpawner` 生成）：
-  - `shi_xu_xun_wei` 蚀时巡卫，HP 28，速度 6，起点 **cell 175**；
-  - `jie_sui_nu_shou` 截岁弩手，HP 22，速度 5，起点 **cell 153**。
+  - `0101` 蚀时巡卫，HP 28，速度 6，起点 **cell 175**；
+  - `0102` 截岁弩手，HP 22，速度 5，起点 **cell 153**。
 - Test 牌组（10 张；战斗定义由 `com.unfreeze.eternity.cards` v0.1 的 `ActionCatalog` 提供，`TestBattleContent` 只保留牌组顺序）：
 
   | 顺序用途 | 行动 ID | 名称 | 张数 |
@@ -47,17 +48,19 @@
   - 牌组顺序特意把看破／纳刀架势放进开局 5 张，便于首回合验证“生成牌 → 见切逆构 → 敌方攻击触发”。
 - 规则配置：`Assets/GameData/TestBattle/BattleConfig_TestBattle.asset`。
 - 随机种子：20261218。
-- 运行时行动目录：`ActionCatalog` 暴露 29 张牌的展示元数据与 7 张 test 牌组的 `ActionDefinition`（01001/01002/01005/01009/01014/01015/01028）；本场只使用这 7 个已接入战斗的定义。
+- 运行时行动目录：`ActionCatalog` 暴露 29 张牌的展示元数据与 29 张已接入的 `ActionDefinition`；本场测试牌组使用其中 01001/01002/01005/01009/01014/01015/01028 这 7 张。
+- **构筑来源**：`TestBattleRuntime.useRunDeckWhenAvailable` 默认开启。`com.unfreeze.eternity.run` 的 `RunSession.Current` 存在时，本场牌组按 `RunDeck.ActionIds` 的顺序构建；没有当前闯关时仍使用 `TestBattleConfigAsset.deck`（教学/直接打开场景可用）。
+- 若当前构筑包含没有 `ActionDefinition` 的牌，构建引擎会抛出含行动 ID 的错误并记录在 `[TestBattle] Cannot build engine` 日志中；这些牌需要卡牌/战斗机制会话补齐战斗定义，或在流程层暂时排除。
 
 ### 敌人预制体映射（当前按测试内容顺序占位，待主创确认）
 
 | 敌人 ID | 名称 | 预制体 |
 |---|---|---|
-| `chong_shi_jian_gong` | 崇时监工 | `Assets/Prefab/Enemy_001.prefab` |
-| `jie_sui_nu_shou` | 截岁弩手 | `Assets/Prefab/Enemy_002.prefab` |
-| `kong_guan_shou_wang` | 空棺守望者 | `Assets/Prefab/Enemy_003.prefab` |
-| `shi_xu_xun_wei` | 蚀时巡卫 | `Assets/Prefab/Enemy_004.prefab` |
-| `xu_shi_si_ji` | 虚时司祭 | `Assets/Prefab/Enemy_005.prefab` |
+| `0104` | 崇时监工 | `Assets/Prefab/Enemy_001.prefab` |
+| `0102` | 截岁弩手 | `Assets/Prefab/Enemy_002.prefab` |
+| `0105` | 空棺守望者 | `Assets/Prefab/Enemy_003.prefab` |
+| `0101` | 蚀时巡卫 | `Assets/Prefab/Enemy_004.prefab` |
+| `0103` | 虚时司祭 | `Assets/Prefab/Enemy_005.prefab` |
 
 ## 2. 场景、预览与运行期层级
 
@@ -94,10 +97,11 @@ Runtime Battle
 - `TestBattleRuntime.BuildBattle()`：公开方法，构建引擎、安装到 `BattleHost`、生成 active 地格/单位预制体/镜头；会直接返回 `BattleEngine`。
 - `TestBattleRuntime.StartBattle()`：在引擎尚未开始时启动战斗；`autoStartBattle` 打开时 `Start()` 在一帧后自动调用。
 - `TestBattleConfigAsset`：本场战斗的完整数据（地图、规则、主角、敌人出生点、敌人预制体映射、牌组、地格 prefab）。
-- `TestBattleEngineFactory.Create(config, out planner, out counter, out enemyIdByUnitId)`：纯 C# 引擎构建，不创建 GameObject；牌组 ID 通过 `ActionCatalog.CreateSupportedDefinitionMap()` 取正式战斗定义，缺定义时报错。
+- `TestBattleEngineFactory.Create(config, out planner, out counter, out enemyIdByUnitId)`：纯 C# 引擎构建，不创建 GameObject；牌组 ID 通过 `ActionCatalog.CreateSupportedDefinitionMap()` 取正式战斗定义，缺定义时报错；并注册 `ActionCatalogDefinitionResolver.Instance` 供 `generate.cards` 按行动 ID 解析；EnemyAI 规划器注入 `TauntStatusRangeProvider`，嘲讽半径从 `taunt` 状态层数读取。
+- `TestBattleEngineFactory.Create(config, out planner, out counter, out enemyIdByUnitId, IReadOnlyList<string> deckActionIds)`：同上，但用传入的有序牌组 ID 列表替代 `config.deck`；`null` 表示使用配置牌组。
 - `BattleHost.SetExternalEngineMode(true)` + `BattleHost.InstallExternalEngine(engine, counter)`：宿主接收外部引擎的最小接口；`BattleHost.Awake/Start` 在外部模式下不再构建调试战斗或自动开场。该接口由本次场景层接入新增，见战斗包 README。
 
-场景内的 `TestBattleRuntime` 组件默认 `buildOnPlay = true`、`autoStartBattle = true`、`showUnitLabels = true`。这些字段可在 Inspector 调整；若关闭 `buildOnPlay`，可由流程层在合适的时机调用 `BuildBattle()`。
+场景内的 `TestBattleRuntime` 组件默认 `buildOnPlay = true`、`autoStartBattle = true`、`useRunDeckWhenAvailable = true`、`showUnitLabels = true`。这些字段可在 Inspector 调整；若关闭 `buildOnPlay`，可由流程层在合适的时机调用 `BuildBattle()`。可读取 `UsedRunDeck` 确认最近一次构建使用的是当前闯关牌组还是配置牌组。
 
 ## 4. 验证记录
 
@@ -117,6 +121,13 @@ Runtime Battle
   - 见切标记选中的居合；该居合进入准备区（容量 1）；
 - 结束回合：敌方阶段同步执行，蚀时巡卫移动 3 格；截岁弩手攻击被准备牌逆构拦截并结算居合；回合 2 正常开始，准备区清空；
 - 重开场景后再次校验全部引用、地格 count、下落射线命中地格 collider 等均通过。
+
+### 4.1.1 当前闯关牌组注入自测（`TestBattleBatch.VerifyRunDeckInjection`）
+
+- 2026-12-21 在隔离工程副本中批处理通过：
+  - 创建当前闯关后向 `RunDeck` 追加 `01015`，`TestBattleRuntime.BuildBattle()` 使用当前闯关牌组，抽牌堆共 11 张，`01015` 追加在队尾；`UsedRunDeck` 为 true；
+  - 加入无战斗定义的 `01003` 后，工厂报错信息包含该行动 ID；
+  - 结束当前闯关后回退 `TestBattleConfigAsset.deck`，抽牌堆为 10 张且首张仍为 `01028`。
 
 ### 4.2 PlayMode 测试（隔离副本，Unity Test Framework）
 
@@ -144,7 +155,8 @@ Runtime Battle
 
 ## 6. 已知限制与待确认
 
-- **运行时目录只覆盖 7 张 test 牌**：`com.unfreeze.eternity.cards` v0.1 的 29 张展示元数据已可用，但只有 01001/01002/01005/01009/01014/01015/01028 有战斗 `ActionDefinition`。把其余牌加入牌组前需等卡牌／战斗包补齐。
+- **运行时目录已覆盖全部 29 张牌**：`com.unfreeze.eternity.cards` v0.4.0 的 29 张展示元数据与战斗定义可用；当前测试牌组仍只使用 01001/01002/01005/01009/01014/01015/01028 这 7 张。`卡牌库/test.db` 中 01008 的旧诱饵半径与 01025 的 `area_center` 残留仍待数据同步；`modify_cost` scope 与时尺无硬上限仍待核心同步。
+- **当前闯关牌组接入**：`TestBattleRuntime` 已可在 `RunSession.Current` 存在时使用 `RunDeck` 建抽牌堆；UI 生命周期占位 `LifecycleRunState` 仍需按流程会话交接文档切到 `RunSession`，否则正常界面流程不会创建当前闯关，运行时会回退到配置牌组。
 - **敌人阵容与出生点是本会话的默认选择**：当前启用蚀时巡卫 + 截岁弩手，位于 cell 175／153；主创未指定 test 关卡编队。其余 3 个 EnemyAI 测试敌人只保留了 prefab 映射，没有出现在本场。
 - **敌人预制体映射按测试内容顺序占位**，尚未得到主创确认。
 - **暂停／逐步播放的时序演出**：按主创最新指示归 UI 会话；UI 会话已确认看到该口径，本包未实现，等待 UI 展开。

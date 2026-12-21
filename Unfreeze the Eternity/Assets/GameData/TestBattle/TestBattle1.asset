@@ -20,20 +20,20 @@ MonoBehaviour:
   heroStartCellId: 136
   heroPrefab: {fileID: 9146395244158128873, guid: 78acafa25e8d43b478f58b22ec3d5b83, type: 3}
   enemySpawns:
-  - enemyId: shi_xu_xun_wei
+  - enemyId: 0101
     cellId: 175
-  - enemyId: jie_sui_nu_shou
+  - enemyId: 0102
     cellId: 153
   enemyPrefabs:
-  - enemyId: chong_shi_jian_gong
+  - enemyId: 0104
     prefab: {fileID: 6712438539149880054, guid: bac1bf5522c67b34eae459a6c2db2000, type: 3}
-  - enemyId: jie_sui_nu_shou
+  - enemyId: 0102
     prefab: {fileID: 3636201527208382061, guid: 0ff42e779448c5648b8edc9da42cc692, type: 3}
-  - enemyId: kong_guan_shou_wang
+  - enemyId: 0105
     prefab: {fileID: 4606062747430681990, guid: 9c2248d72bfdb6d48886a217e52d3939, type: 3}
-  - enemyId: shi_xu_xun_wei
+  - enemyId: 0101
     prefab: {fileID: 7235228736498631006, guid: 4aa9810518c84f14ab9d118c7ba3bdae, type: 3}
-  - enemyId: xu_shi_si_ji
+  - enemyId: 0103
     prefab: {fileID: 5037248485912159112, guid: 0b5fec5d3031eb44bb82a2260d7b69a6, type: 3}
   deck:
   - actionId: 01028

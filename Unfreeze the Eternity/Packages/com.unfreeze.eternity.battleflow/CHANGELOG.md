@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.4.1 — 2026-12-21
+
+- `BattleCameraRig` 在 UI 文本输入框聚焦时跳过镜头键鼠输入，避免在构筑控制台输入命令时移动／缩放镜头。
+
+## 0.4.0 — 2026-12-21
+
+- `TestBattleRuntime.BuildBattle()` 在存在当前闯关（`RunSession.Current`）时，改用 `RunSession.Current.Deck.ActionIds` 作为本场抽牌堆；无当前闯关时回退 `TestBattleConfigAsset.deck`。
+- 新增 `TestBattleRuntime.useRunDeckWhenAvailable`（默认 true）与 `UsedRunDeck` 只读属性。
+- `TestBattleEngineFactory.Create` 新增接受牌组 ID 列表的重载（原四参数签名保留）；牌组 ID 通过 `ActionCatalog` 解析，缺少战斗定义时明确报错。
+- 新增对 `Unfreeze.Eternity.Run` 的程序集引用。
+- `TestBattleEngineFactory` 构造 EnemyAI 规划器时注入 `TauntStatusRangeProvider`，使召唤物嘲讽半径按 `taunt` 状态层数生效。
+
+## 0.3.1 — 2026-12-20
+
+- `TestBattleEngineFactory` 注册 `ActionCatalogDefinitionResolver.Instance`，保证 `generate.cards` 可按行动 ID 解析并保持共享卡牌定义。
+
 ## 0.3.0 — 2026-12-18
 
 - 接入 `com.unfreeze.eternity.cards` v0.1：test 牌组战斗定义改用 `ActionCatalog.CreateSupportedDefinitionMap()`；`TestBattleContent` 只保留牌组顺序。

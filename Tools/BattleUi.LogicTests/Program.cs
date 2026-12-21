@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 using Unfreeze.Eternity.Battle;
+using Unfreeze.Eternity.Battle.Characters;
 using Unfreeze.Eternity.BattleUI;
 using Unfreeze.Eternity.Cards;
 using Unfreeze.Eternity.EnemyAI;
 using Unfreeze.Eternity.Map;
 using Unfreeze.Eternity.Map.Regions;
+using Unfreeze.Eternity.Run;
 
 internal static class Program
 {
@@ -14,10 +16,71 @@ internal static class Program
     private static int Main()
     {
         TestCardReferences();
+        TestHandSelectionSpec();
+        TestCounterMoveHint();
+        TestLifecycleRunState();
         TestMovedAttackPreview();
         TestEnemyAiAttackPreview();
         Console.WriteLine(_failures == 0 ? "BattleUi logic preview tests: all passed" : "BattleUi logic preview tests: " + _failures + " failed");
         return _failures == 0 ? 0 : 1;
+    }
+
+    private static void TestLifecycleRunState()
+    {
+        RunSession.EndRun();
+        LifecycleRunState.ResetLevelProgress();
+        Check(LifecycleRunState.UnlockedLevelIndex == 1, "lifecycle: new run starts at level 1");
+
+        IReadOnlyList<LifecycleLevelInfo> levels = LifecycleRunState.GetLevels();
+        Check(levels.Count == 5, "lifecycle: five placeholder levels are exposed");
+        Check(levels.Count == 5 && levels[0].Unlocked && !levels[1].Unlocked,
+            "lifecycle: only level 1 starts unlocked");
+        Check(!LifecycleRunState.TrySetCurrentLevel(2), "lifecycle: locked level cannot be selected");
+        Check(LifecycleRunState.TrySetCurrentLevel(1), "lifecycle: unlocked level can be selected");
+
+        Check(!RunSession.HasActiveRun, "lifecycle: no run session is active before start");
+        RunState run = RunSession.StartTestRun();
+        Check(run != null && RunSession.HasActiveRun && run.Deck.Count == 10 && run.Currency == 0,
+            "lifecycle: start creates a fresh run with the test deck");
+
+        RewardOffer offer = run.OpenStageClearReward();
+        Check(offer != null && offer.Options.Count == 3,
+            "lifecycle: stage clear reward has three card choices");
+        Check(offer != null && offer.CurrencyAmount > 0 &&
+              offer.Options[0].Info != null && !string.IsNullOrEmpty(offer.Options[0].Info.NameZh),
+            "lifecycle: reward exposes currency and catalog card data");
+        Check(run.PendingReward == offer, "lifecycle: reward becomes the pending run reward");
+
+        int deckBefore = run.Deck.Count;
+        int currencyBefore = run.Currency;
+        RewardOption chosen = null;
+        bool claimed = run.TryClaimReward(0, out chosen);
+        Check(claimed && chosen != null, "lifecycle: reward can be claimed");
+        Check(claimed && run.Deck.Count == deckBefore + 1 &&
+              chosen != null && run.Deck.CountOf(chosen.ActionId) > 0,
+            "lifecycle: claimed card is added to the run deck");
+        Check(claimed && run.Currency == currencyBefore + offer.CurrencyAmount &&
+              run.PendingReward == null,
+            "lifecycle: claimed reward pays currency and clears pending");
+
+        LifecycleRunState.CompleteLevel(1);
+        Check(LifecycleRunState.IsLevelCleared(1) &&
+              LifecycleRunState.UnlockedLevelIndex == 2,
+            "lifecycle: clearing a level unlocks the next");
+        Check(LifecycleRunState.TrySetCurrentLevel(2),
+            "lifecycle: newly unlocked level can be selected");
+
+        run = RunSession.StartTestRun();
+        LifecycleRunState.ResetLevelProgress();
+        Check(run != null && run.Deck.Count == 10 && run.Currency == 0 &&
+              run.PendingReward == null,
+            "lifecycle: starting a new run resets deck, currency and pending reward");
+        Check(LifecycleRunState.UnlockedLevelIndex == 1 &&
+              !LifecycleRunState.IsLevelCleared(1),
+            "lifecycle: starting a new run clears the placeholder level progress");
+
+        RunSession.EndRun();
+        Check(!RunSession.HasActiveRun, "lifecycle: ending a run clears the active run");
     }
 
     private static void TestCardReferences()
@@ -43,6 +106,96 @@ internal static class Program
             "card reference: preview cost label comes from the runtime catalog");
         Check(CardInfoFormatter.EffectSummary(kanpaku).Contains("见切"),
             "card reference: generated-card fallback summary names 见切");
+        Check(CardInfoFormatter.EffectSummary(ActionCatalog.GetDefinition("01005")).Contains("逆构标记"),
+            "card reference: counter-mark primitive has a readable summary");
+        Check(CardInfoFormatter.TargetModeLabel(ActionCatalog.GetInfo("01001")).Contains("单体敌方"),
+            "card reference: catalog target label describes the target mode");
+    }
+
+    private static void TestHandSelectionSpec()
+    {
+        HandSelectionSpec markSpec = HandSelectionSpec.Analyze(ActionCatalog.GetDefinition("01005"));
+        Check(markSpec != null && markSpec.HasSelection && markSpec.UsesMarkCounter,
+            "hand selection: 见切 requires hand selection UI");
+        Check(markSpec != null && !markSpec.NeedsSelectionForRangeFormula &&
+              markSpec.MinimumCount == 0 && markSpec.MaximumCount == 1,
+            "hand selection: 见切 allows one optional marked card");
+        Check(markSpec != null && markSpec.Describe().Contains("最多 1 张"),
+            "hand selection: 见切 describes its selection limit");
+        Check(HandSelectionSpec.Analyze(ActionCatalog.GetDefinition("01001")) == null,
+            "hand selection: unrelated cards need no selection UI");
+
+        var dynamicDefinition = new ActionDefinition
+        {
+            Id = "test_dynamic_selection",
+            Name = "动态射程测试",
+            TargetMode = TargetMode.Cell,
+            Range = 0,
+            RangeFormula = ActionRangeFormula.SelectedCardCount()
+        };
+        dynamicDefinition.AddEffect(
+            BasicEffects.ExhaustSelectedHandCards,
+            new ExhaustSelectedHandCardsParameters("x", 1, -1));
+        HandSelectionSpec dynamicSpec = HandSelectionSpec.Analyze(dynamicDefinition);
+        Check(dynamicSpec != null && dynamicSpec.NeedsSelectionForRangeFormula &&
+              dynamicSpec.UsesExhaustSelected,
+            "hand selection: selected count can drive target range");
+        Check(dynamicSpec != null && dynamicSpec.MinimumCount == 1 && dynamicSpec.MaximumCount == -1,
+            "hand selection: exhaust-selected minimum and unlimited maximum are exposed");
+
+        var nestedDefinition = new ActionDefinition
+        {
+            Id = "test_nested_selection",
+            Name = "嵌套选牌测试",
+            TargetMode = TargetMode.Cell,
+            Range = 0
+        };
+        nestedDefinition.AddEffect(
+            BasicEffects.Sequence,
+            new SequenceEffectParameters(new[]
+            {
+                new EffectUse(
+                    BasicEffects.ExhaustSelectedHandCards,
+                    new ExhaustSelectedHandCardsParameters("x", 1, 2))
+            }));
+        HandSelectionSpec nestedSpec = HandSelectionSpec.Analyze(nestedDefinition);
+        Check(nestedSpec != null && nestedSpec.UsesExhaustSelected &&
+              nestedSpec.MinimumCount == 1 && nestedSpec.MaximumCount == 2,
+            "hand selection: requirements inside high-order effects are found");
+
+        var manualMarkDefinition = new ActionDefinition
+        {
+            Id = "test_manual_mark",
+            Name = "手动逆构测试",
+            TargetMode = TargetMode.Self,
+            Range = 0
+        };
+        manualMarkDefinition.AddEffect(
+            CounterEffects.MarkCounter,
+            new MarkCounterParameters(false));
+        HandSelectionSpec manualMarkSpec = HandSelectionSpec.Analyze(manualMarkDefinition);
+        Check(manualMarkSpec != null && manualMarkSpec.UsesMarkCounter &&
+              manualMarkSpec.MinimumCount == 0 && manualMarkSpec.MaximumCount == 1,
+            "hand selection: a manual mark card still exposes optional one-card selection");
+    }
+
+    private static void TestCounterMoveHint()
+    {
+        HexMap map = BuildDiskMap(3);
+        int playerCell = FindCell(map, 0, 0);
+        int enemyCell = FindCell(map, 2, 0);
+        BattleEngine engine = new BattleEngine(map, new BattleRules(), new SeededRandom(3));
+        engine.AddPlayer("P", 40, 0, playerCell);
+        engine.AddEnemy("E", 20, 0, 1, enemyCell);
+        engine.StartBattle();
+        var counter = new CounterModule(engine, 1);
+        ActionInstance card = engine.Cards.CreateCardInZone(
+            ActionCatalog.GetDefinition("01009"), CardZone.Hand);
+        Check(counter.MarkForCounter(card), "counter move: 回避 can be marked");
+
+        string tooltip = CardInfoFormatter.FullTooltip(engine, card, counter);
+        Check(tooltip.Contains("准备说明"),
+            "counter move: marked movement card explains that its path executes on trigger");
     }
 
     private static void TestMovedAttackPreview()
@@ -119,7 +272,7 @@ internal static class Program
             engine.AddPlayer("P", 40, 0, playerCell);
             EnemyAiPlanner planner = new EnemyAiPlanner(catalog);
             engine.SetIntentPlanner(planner);
-            EnemyAiSpawner.Spawn(engine, planner, "shi_xu_xun_wei", enemyCell);
+            EnemyAiSpawner.Spawn(engine, planner, "0101", enemyCell);
             engine.StartBattle();
 
             List<EnemyIntentPreview> previews = IntentPreviewBuilder.Build(engine);
