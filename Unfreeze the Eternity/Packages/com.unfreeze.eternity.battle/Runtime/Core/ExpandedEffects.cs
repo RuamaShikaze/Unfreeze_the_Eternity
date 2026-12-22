@@ -428,7 +428,7 @@ namespace Unfreeze.Eternity.Battle
                 context.Actor,
                 path,
                 startIndex,
-                parameters.MaxSteps,
+                context.Engine.GetMovementStepLimit(parameters.MaxSteps),
                 traits,
                 out consumed);
             context.MovePathCursor += consumed;

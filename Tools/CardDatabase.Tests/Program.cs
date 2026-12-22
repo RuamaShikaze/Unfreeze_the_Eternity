@@ -158,6 +158,16 @@ namespace CardDatabase.Tests
                      domain == "action_category", "category lookup domain");
                 True(!SchemaFieldChoices.TryGetLookupDomain("future_unknown_field", out domain),
                     "unknown lookup domain");
+                SqliteQueryResult categoryLookup = db.Query(
+                    "SELECT COUNT(*) FROM lookup_values WHERE domain = 'action_category'");
+                Equal(8L, categoryLookup.GetValue(0, 0), "action category lookup count");
+                SqliteQueryResult actionsSchema = db.Query(
+                    "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'actions'");
+                string actionsSql = Convert.ToString(actionsSchema.GetValue(0, 0), CultureInfo.InvariantCulture);
+                True(actionsSql.Contains("'status'") && actionsSql.Contains("'quest'")
+                        && actionsSql.Contains("'story'") && actionsSql.Contains("'special'")
+                        && actionsSql.Contains("'assist'"),
+                    "actions.category check allows the new classification labels");
                 ForeignKeyReference reference;
                 True(SchemaFieldChoices.TryGetForeignKey("action_effects", "action_id", out reference) &&
                      reference.TableName == "actions", "action foreign key");
@@ -182,7 +192,7 @@ namespace CardDatabase.Tests
                     True(!column.IsPrimaryKey, "view columns must not have primary keys");
                 }
 
-                Equal(29L, db.Query("SELECT COUNT(*) FROM actions").GetValue(0, 0), "actions count");
+                Equal(56L, db.Query("SELECT COUNT(*) FROM actions").GetValue(0, 0), "actions count");
             }
         }
 
@@ -318,7 +328,7 @@ namespace CardDatabase.Tests
             using (SqliteDatabase db = SqliteDatabase.Open(path, true))
             {
                 True(db.IsReadOnly, "should be read-only");
-                Equal(29L, db.Query("SELECT COUNT(*) FROM actions").GetValue(0, 0), "read-only count still works");
+                Equal(56L, db.Query("SELECT COUNT(*) FROM actions").GetValue(0, 0), "read-only count still works");
                 bool threw = false;
                 try
                 {

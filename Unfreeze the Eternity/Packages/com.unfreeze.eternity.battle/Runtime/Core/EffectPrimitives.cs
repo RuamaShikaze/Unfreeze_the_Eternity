@@ -30,7 +30,27 @@ namespace Unfreeze.Eternity.Battle
         SummonUnit = 21,
         Sequence = 22,
         Conditional = 23,
-        Repeat = 24
+        Repeat = 24,
+        DiscardSelectedHandCards = 25,
+        DiscardDeferredHandCard = 26,
+        MoveAwayFromTarget = 27,
+        ScheduleSecondaryCard = 28,
+        TeleportRecorded = 29,
+        MirrorDamageType = 30,
+        InterruptMoveIntent = 31,
+        ModifyIaiSplash = 32,
+        ModifyIaiBehind = 33,
+        ModifyIaiDamage = 34,
+        DoubleCounterDamage = 35,
+        GainIaiOnCounter = 36,
+        ArmNextInsightDouble = 37,
+        PlayExhaustedIai = 38,
+        DoubleMovementLimit = 39,
+        PlayWhenDiscarded = 40,
+        CostRule = 41,
+        DamagePerInsightInHand = 42,
+        DamageAreaShieldBreakRepeat = 43,
+        SectorDamage = 44
     }
 
     /// <summary>Stable effect primitive identifiers used by registries and data-driven content.</summary>
@@ -60,6 +80,27 @@ namespace Unfreeze.Eternity.Battle
         public const string Sequence = "sequence.effect";
         public const string Conditional = "conditional.effect";
         public const string Repeat = "repeat.effect";
+        public const string DiscardSelectedHandCards = "discard.selected_hand";
+        public const string DiscardDeferredHandCard = "discard.deferred";
+        public const string MoveAwayFromTarget = "move.away_from_target";
+        public const string ScheduleSecondaryCard = "schedule.secondary_card";
+        public const string TeleportRecorded = "teleport.recorded";
+        public const string MirrorDamageType = "damage.mirror_type";
+        public const string InterruptMoveIntent = "intent.interrupt_move";
+        public const string ModifyIaiSplash = "iai.splash";
+        public const string ModifyIaiBehind = "iai.behind";
+        public const string ModifyIaiDamage = "iai.damage_bonus";
+        public const string DoubleCounterDamage = "counter.damage_double";
+        public const string GainIaiOnCounter = "counter.gain_iai";
+        public const string ArmNextInsightDouble = "insight.double_next";
+        public const string PlayExhaustedIai = "exhaust.play_iai";
+        public const string DoubleMovementLimit = "movement.double_limit";
+        public const string PlayWhenDiscarded = "discard.play_when_discarded";
+        public const string CostZeroWhenCounterMarked = "cost.zero_when_counter_marked";
+        public const string CostReductionPerDiscard = "cost.reduction_per_discard";
+        public const string DamagePerInsightInHand = "damage.per_insight_in_hand";
+        public const string DamageAreaShieldBreakRepeat = "damage.area_shield_break_repeat";
+        public const string SectorDamage = "damage.sector";
 
         /// <summary>Compatibility adapter for legacy per-card <see cref="IEffectInstruction"/> objects.</summary>
         public const string LegacyInstruction = "legacy.instruction";

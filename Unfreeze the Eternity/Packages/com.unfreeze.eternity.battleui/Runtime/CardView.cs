@@ -83,26 +83,30 @@ namespace Unfreeze.Eternity.BattleUI
                 canPlay ? UiPalette.Text : UiPalette.Muted,
                 TextAnchor.MiddleLeft,
                 true);
-            UiFactory.StretchTop(nameText.rectTransform, 8f, 8f, 44f, 42f);
+            UiFactory.StretchTop(nameText.rectTransform, 8f, 8f, 44f, 26f);
             nameText.resizeTextForBestFit = true;
             nameText.resizeTextMinSize = 10;
             nameText.resizeTextMaxSize = 17;
 
+            // Keep the runtime description as authored (including its own line breaks; do not
+            // insert extra hard line breaks). The text wraps at the card width. The larger rect
+            // and font range keep long descriptions readable instead of shrinking them to the
+            // old 8px minimum.
             Text descriptionText = UiFactory.CreateText(
                 "Description",
                 background.transform,
                 CardInfoFormatter.Description(definition),
-                13,
+                16,
                 canPlay ? new Color(0.85f, 0.9f, 0.94f, 1f) : new Color(0.55f, 0.6f, 0.65f, 1f),
                 TextAnchor.UpperLeft,
                 false);
             descriptionText.rectTransform.anchorMin = Vector2.zero;
             descriptionText.rectTransform.anchorMax = Vector2.one;
             descriptionText.rectTransform.offsetMin = new Vector2(8f, 58f);
-            descriptionText.rectTransform.offsetMax = new Vector2(-8f, -88f);
+            descriptionText.rectTransform.offsetMax = new Vector2(-8f, -72f);
             descriptionText.resizeTextForBestFit = true;
-            descriptionText.resizeTextMinSize = 8;
-            descriptionText.resizeTextMaxSize = 13;
+            descriptionText.resizeTextMinSize = 10;
+            descriptionText.resizeTextMaxSize = 16;
 
             Text targetText = UiFactory.CreateText(
                 "Target",

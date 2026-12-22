@@ -44,6 +44,11 @@ CATEGORY = {
     "attack": "ActionCategory.Attack",
     "insight": "ActionCategory.Insight",
     "equipment": "ActionCategory.Equipment",
+    "status": "ActionCategory.Status",
+    "quest": "ActionCategory.Quest",
+    "story": "ActionCategory.Story",
+    "special": "ActionCategory.Special",
+    "assist": "ActionCategory.Assist",
 }
 
 COST_KIND = {

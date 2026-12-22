@@ -162,7 +162,7 @@ namespace RunCore.Tests
                 "01",
                 settings,
                 TestRunContent.InitialDeckActionIds);
-            Equal(22, candidates.Count, "reward pool size");
+            Equal(48, candidates.Count, "reward pool size");
             for (int i = 0; i < candidates.Count; i++)
             {
                 RuntimeActionInfo info = candidates[i];

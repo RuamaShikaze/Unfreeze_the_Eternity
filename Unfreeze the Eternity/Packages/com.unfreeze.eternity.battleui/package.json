@@ -1,8 +1,8 @@
 {
   "name": "com.unfreeze.eternity.battleui",
-  "version": "0.3.0",
+  "version": "0.4.1",
   "displayName": "Unfreeze the Eternity - Battle & Lifecycle UI",
-  "description": "Battle and game-lifecycle UI prototype: HUD, aim-line card play, card text/reference previews, hand-card selection overlay with battlefield preview, pause/deck overlays, a global F9 deck console, start menu, level select, and a level-clear reward window. Run deck, currency and stage-clear rewards come from com.unfreeze.eternity.run; the five-level list and save flow remain placeholder.",
+  "description": "Battle and game-lifecycle UI prototype: HUD, aim-line card play, card text/reference previews, clickable draw/discard/exhaust pile viewers, hand-card selection overlay with battlefield preview, pause/deck overlays, a global F9 deck console, start menu, level select, and a level-clear reward window. Run deck, currency and stage-clear rewards come from com.unfreeze.eternity.run; the five-level list and save flow remain placeholder.",
   "unity": "2022.3",
   "keywords": [
     "battle",

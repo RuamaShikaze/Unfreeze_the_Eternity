@@ -22,6 +22,16 @@ namespace Unfreeze.Eternity.BattleUI
                     return "灵光";
                 case ActionCategory.Equipment:
                     return "武备";
+                case ActionCategory.Status:
+                    return "状态";
+                case ActionCategory.Quest:
+                    return "任务";
+                case ActionCategory.Story:
+                    return "剧情";
+                case ActionCategory.Special:
+                    return "特殊";
+                case ActionCategory.Assist:
+                    return "协助者";
                 default:
                     return category.ToString();
             }
@@ -196,6 +206,26 @@ namespace Unfreeze.Eternity.BattleUI
             if (card.Definition.Category == ActionCategory.Equipment)
             {
                 tags.Add("武备");
+            }
+            else if (card.Definition.Category == ActionCategory.Status)
+            {
+                tags.Add("状态");
+            }
+            else if (card.Definition.Category == ActionCategory.Quest)
+            {
+                tags.Add("任务");
+            }
+            else if (card.Definition.Category == ActionCategory.Story)
+            {
+                tags.Add("剧情");
+            }
+            else if (card.Definition.Category == ActionCategory.Special)
+            {
+                tags.Add("特殊");
+            }
+            else if (card.Definition.Category == ActionCategory.Assist)
+            {
+                tags.Add("协助者");
             }
             if (card.Definition.Area != null)
             {

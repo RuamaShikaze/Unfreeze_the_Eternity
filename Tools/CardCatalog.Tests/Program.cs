@@ -8,7 +8,7 @@ using Unfreeze.Eternity.Map.Regions;
 
 namespace CardCatalog.Tests
 {
-    internal static class Program
+    internal static partial class Program
     {
         private static int _passed;
         private static int _failed;
@@ -35,6 +35,12 @@ namespace CardCatalog.Tests
             Run("PlayMikiriMarksSelectedCard", PlayMikiriMarksSelectedCard);
             Run("PlayMikiriAutoSelectsFirstLegalCard", PlayMikiriAutoSelectsFirstLegalCard);
             Run("CounterMarkPrimitiveHonorsAutoSelectParameter", CounterMarkPrimitiveHonorsAutoSelectParameter);
+            Run("SecondWaveDiscardAndCost", SecondWaveDiscardAndCost);
+            Run("SecondWaveMovementAndDelay", SecondWaveMovementAndDelay);
+            Run("SecondWaveIaiStances", SecondWaveIaiStances);
+            Run("SecondWaveCounterStances", SecondWaveCounterStances);
+            Run("SecondWaveIntentAndTriggers", SecondWaveIntentAndTriggers);
+            Run("SecondWaveAreaAttacks", SecondWaveAreaAttacks);
 
             Console.WriteLine();
             Console.WriteLine("PASSED=" + _passed + " FAILED=" + _failed);
@@ -58,8 +64,9 @@ namespace CardCatalog.Tests
 
         private static void MetadataAllActions()
         {
-            Equal(29, ActionCatalog.All.Count, "all metadata count");
+            Equal(56, ActionCatalog.All.Count, "all metadata count");
             Equal("0.2", ActionCatalog.SchemaVersion, "schema version");
+            Equal(8, Enum.GetValues(typeof(ActionCategory)).Length, "action category enum count");
 
             var seen = new HashSet<string>(StringComparer.Ordinal);
             for (int i = 0; i < ActionCatalog.All.Count; i++)
@@ -110,14 +117,17 @@ namespace CardCatalog.Tests
 
         private static void DefinitionStructure()
         {
-            Equal(29, ActionCatalog.SupportedIds.Count, "supported id count");
+            Equal(56, ActionCatalog.SupportedIds.Count, "supported id count");
             SequenceEqual(
                 new[]
                 {
                     "01001", "01002", "01003", "01004", "01005", "01006", "01007", "01008",
                     "01009", "01010", "01011", "01012", "01013", "01014", "01015", "01016",
                     "01017", "01018", "01019", "01020", "01021", "01022", "01023", "01024",
-                    "01025", "01026", "01027", "01028", "01029",
+                    "01025", "01026", "01027", "01028", "01029", "01030", "01031", "01032",
+                    "01033", "01034", "01035", "01036", "01037", "01038", "01039", "01040",
+                    "01041", "01042", "01043", "01044", "01045", "01046", "01047", "01048",
+                    "01049", "01050", "01051", "01052", "01053", "01054", "01055", "01056",
                 },
                 ActionCatalog.SupportedIds,
                 "supported id list");
@@ -179,7 +189,7 @@ namespace CardCatalog.Tests
             }
 
             Dictionary<string, ActionDefinition> map = ActionCatalog.CreateSupportedDefinitionMap();
-            Equal(29, map.Count, "definition map count");
+            Equal(56, map.Count, "definition map count");
             True(ReferenceEquals(map["01001"], strike), "definition map shares strike instance");
             True(ReferenceEquals(map["01015"], iai), "definition map shares iai instance");
         }
@@ -434,7 +444,7 @@ namespace CardCatalog.Tests
 
         private static void EffectTypeMapIsFixedAndComplete()
         {
-            Equal(21, ActionEffectTypeMap.All.Count, "effect type map covers all v0.2 effect types");
+            Equal(42, ActionEffectTypeMap.All.Count, "effect type map covers all v0.2 effect types");
             Equal(EffectIds.DamageSingle, ActionEffectTypeMap.GetEffectId("damage_single"), "damage_single mapping");
             Equal(EffectIds.MovePath, ActionEffectTypeMap.GetEffectId("move"), "move mapping");
             Equal(EffectIds.GenerateCards, ActionEffectTypeMap.GetEffectId("generate_cards"), "generate_cards mapping");
@@ -452,7 +462,16 @@ namespace CardCatalog.Tests
                 "generate_cards", "apply_counter_mark", "draw_to_hand_size",
                 "exhaust_hand_cards_by_tag", "exhaust_selected_hand_cards",
                 "increase_counter_capacity", "move_with_damage", "refund_time_ruler",
-                "set_instance_cost", "summon_unit"
+                "set_instance_cost", "summon_unit",
+                "discard_selected_hand_cards", "discard_deferred_hand_card",
+                "move_away_from_target", "schedule_secondary_card", "teleport_recorded",
+                "mirror_damage_type", "interrupt_move_intent", "modify_iai_splash",
+                "modify_iai_behind", "modify_iai_damage", "double_counter_damage",
+                "gain_iai_on_counter", "arm_next_insight_double", "play_exhausted_iai",
+                "double_movement_limit", "play_when_discarded",
+                "cost_zero_when_counter_marked", "cost_reduction_per_discard",
+                "damage_per_insight_in_hand", "damage_area_shield_break_repeat",
+                "sector_damage"
             };
             for (int i = 0; i < implemented.Length; i++)
             {
@@ -472,7 +491,7 @@ namespace CardCatalog.Tests
         {
             True(ActionCatalog.EffectRegistry != null, "catalog exposes an effect registry");
             Equal(
-                BasicEffects.All.Count + CounterEffects.All.Count,
+                BasicEffects.All.Count + CounterEffects.All.Count + AdvancedEffects.All.Count,
                 ActionCatalog.EffectRegistry.Definitions.Count,
                 "registry contains all core and counter primitives");
             True(ReferenceEquals(

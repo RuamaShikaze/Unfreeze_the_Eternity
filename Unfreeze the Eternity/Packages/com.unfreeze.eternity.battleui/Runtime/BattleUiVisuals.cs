@@ -103,6 +103,16 @@ namespace Unfreeze.Eternity.BattleUI
                     return UiPalette.Insight;
                 case ActionCategory.Equipment:
                     return UiPalette.Equipment;
+                case ActionCategory.Status:
+                    return UiPalette.Purple;
+                case ActionCategory.Quest:
+                    return UiPalette.Green;
+                case ActionCategory.Story:
+                    return UiPalette.Amber;
+                case ActionCategory.Special:
+                    return UiPalette.Red;
+                case ActionCategory.Assist:
+                    return UiPalette.Cyan;
                 default:
                     return UiPalette.Cyan;
             }

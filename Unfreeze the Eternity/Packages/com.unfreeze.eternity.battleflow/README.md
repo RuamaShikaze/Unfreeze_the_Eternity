@@ -48,7 +48,7 @@
   - 牌组顺序特意把看破／纳刀架势放进开局 5 张，便于首回合验证“生成牌 → 见切逆构 → 敌方攻击触发”。
 - 规则配置：`Assets/GameData/TestBattle/BattleConfig_TestBattle.asset`。
 - 随机种子：20261218。
-- 运行时行动目录：`ActionCatalog` 暴露 29 张牌的展示元数据与 29 张已接入的 `ActionDefinition`；本场测试牌组使用其中 01001/01002/01005/01009/01014/01015/01028 这 7 张。
+- 运行时行动目录：`ActionCatalog` 暴露 56 张牌的展示元数据与 56 张已接入的 `ActionDefinition`；本场测试牌组使用其中 01001/01002/01005/01009/01014/01015/01028 这 7 张。
 - **构筑来源**：`TestBattleRuntime.useRunDeckWhenAvailable` 默认开启。`com.unfreeze.eternity.run` 的 `RunSession.Current` 存在时，本场牌组按 `RunDeck.ActionIds` 的顺序构建；没有当前闯关时仍使用 `TestBattleConfigAsset.deck`（教学/直接打开场景可用）。
 - 若当前构筑包含没有 `ActionDefinition` 的牌，构建引擎会抛出含行动 ID 的错误并记录在 `[TestBattle] Cannot build engine` 日志中；这些牌需要卡牌/战斗机制会话补齐战斗定义，或在流程层暂时排除。
 
@@ -155,7 +155,7 @@ Runtime Battle
 
 ## 6. 已知限制与待确认
 
-- **运行时目录已覆盖全部 29 张牌**：`com.unfreeze.eternity.cards` v0.4.0 的 29 张展示元数据与战斗定义可用；当前测试牌组仍只使用 01001/01002/01005/01009/01014/01015/01028 这 7 张。`卡牌库/test.db` 中 01008 的旧诱饵半径与 01025 的 `area_center` 残留仍待数据同步；`modify_cost` scope 与时尺无硬上限仍待核心同步。
+- **运行时目录已覆盖全部 56 张牌**：`com.unfreeze.eternity.cards` v0.5.0 的 56 张展示元数据与战斗定义可用；当前测试牌组仍只使用 01001/01002/01005/01009/01014/01015/01028 这 7 张。`卡牌库/test.db` 中 01008 的旧诱饵半径与 01025 的 `area_center` 残留仍待数据同步；`modify_cost` scope 与时尺无硬上限仍待核心同步。
 - **当前闯关牌组接入**：`TestBattleRuntime` 已可在 `RunSession.Current` 存在时使用 `RunDeck` 建抽牌堆；UI 生命周期占位 `LifecycleRunState` 仍需按流程会话交接文档切到 `RunSession`，否则正常界面流程不会创建当前闯关，运行时会回退到配置牌组。
 - **敌人阵容与出生点是本会话的默认选择**：当前启用蚀时巡卫 + 截岁弩手，位于 cell 175／153；主创未指定 test 关卡编队。其余 3 个 EnemyAI 测试敌人只保留了 prefab 映射，没有出现在本场。
 - **敌人预制体映射按测试内容顺序占位**，尚未得到主创确认。

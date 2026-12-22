@@ -45,7 +45,7 @@ CREATE TABLE IF NOT EXISTS actions (
     rarity          TEXT NOT NULL DEFAULT 'common',
     source_line     INTEGER NULL,
     category        TEXT NOT NULL
-                    CHECK (category IN ('attack', 'insight', 'equipment')),
+                    CHECK (category IN ('attack', 'insight', 'equipment', 'status', 'quest', 'story', 'special', 'assist')),
     category_source TEXT NOT NULL
                     CHECK (category_source IN ('card_text', 'rule', 'inferred', 'pending')),
     cost_kind       TEXT NOT NULL

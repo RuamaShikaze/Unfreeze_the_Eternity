@@ -26,6 +26,11 @@ LABELS = {
     "attack": "攻击",
     "insight": "灵光",
     "equipment": "武备",
+    "status": "状态",
+    "quest": "任务",
+    "story": "剧情",
+    "special": "特殊",
+    "assist": "协助者",
     "self": "自身",
     "single_enemy": "单体敌方",
     "cell": "指定格",
@@ -201,6 +206,8 @@ def main():
     lines.append("数据库：`卡牌库/test.db`　结构：`卡牌库/schema.sql`　字段与修改指南：`卡牌库/README.md`")
     lines.append("")
     lines.append("> 标记说明：〔规则〕=来自AI交流区规则/实现口径；〔推补〕=本会话按理解补齐；〔待补〕=尚未确定，见 open_items。")
+    lines.append("> 2026-12-21 晚更新：主创已确认 01008 诱饵半径 2、01010 按 DB 的移动→伤害→移动与 DB 射程、01013 结算后返还/目标绑定/重复施加只累加持续时间、01019 射程=烧掉手牌数 X、01025 角色中心且抽牌堆为空时才能打出。本文件中的〔推补〕/待补状态是导入时记录，最新以卡牌库 README 和 AI交流区交接为准。")
+    lines.append("> 2026-12-22 更新：行动类型枚举扩展为 `attack/insight/equipment/status/quest/story/special/assist`；后五类当前仅分类标签，机制待定。")
     lines.append("")
     lines.append("## 1. 导入结果速览")
     lines.append("")
@@ -215,7 +222,21 @@ def main():
     open_count = conn.execute("SELECT COUNT(*) FROM open_items WHERE status='open'").fetchone()[0]
     lines.append(f"- 已导入行动 **{action_count}** 张、有序效果 **{effect_count}** 条、逆构变体 1 条、状态 3 条、关键词 13 条、全局常量 5 条、机制说明 7 条。")
     lines.append(f"- 校核状态：完整 **{status_counts.get('complete', 0)}**、含推补 **{status_counts.get('inferred', 0)}**、有待补 **{status_counts.get('pending', 0)}**。")
-    lines.append(f"- 分类：攻击 {category_counts.get('attack', 0)}、灵光 {category_counts.get('insight', 0)}、武备 {category_counts.get('equipment', 0)}。")
+    category_order = (
+        ("attack", "攻击"),
+        ("insight", "灵光"),
+        ("equipment", "武备"),
+        ("status", "状态"),
+        ("quest", "任务"),
+        ("story", "剧情"),
+        ("special", "特殊"),
+        ("assist", "协助者"),
+    )
+    lines.append(
+        "- 分类：" + "、".join(
+            f"{label} {category_counts.get(code, 0)}" for code, label in category_order
+        ) + "。"
+    )
     lines.append("- 稀有度：" + " / ".join(
         f"{k} {rarity_counts.get(k, 0)}" for k in ("common", "uncommon", "rare", "epic", "legendary")))
     high_priority_count = conn.execute(
@@ -241,7 +262,7 @@ def main():
     fields = [
         ("action_id", "5 位数字文本 ID：前 2 位角色/牌库号 + 后 3 位牌序号（ActionDefinition.Id）"),
         ("name_zh", "中文名（ActionDefinition.Name）"),
-        ("category", "攻击/灵光/武备（ActionDefinition.Category）"),
+        ("category", "攻击/灵光/武备/状态/任务/剧情/特殊/协助者（ActionDefinition.Category；后五类当前仅分类标签，机制待定）"),
         ("cost_kind", "fixed 固定 / x（ActionDefinition.CostKind）"),
         ("base_cost", "固定费用；X 费为 NULL（ActionDefinition.BaseCost）"),
         ("target_mode", "self 自身 / single_enemy 单体敌方 / cell 指定格（ActionDefinition.TargetMode）"),

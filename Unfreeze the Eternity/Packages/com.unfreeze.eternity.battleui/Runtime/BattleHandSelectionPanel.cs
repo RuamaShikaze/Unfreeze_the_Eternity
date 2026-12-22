@@ -547,7 +547,7 @@ namespace Unfreeze.Eternity.BattleUI
                 "Description",
                 background.transform,
                 description,
-                12,
+                15,
                 new Color(0.85f, 0.9f, 0.94f, 1f),
                 TextAnchor.UpperLeft,
                 false);
@@ -557,8 +557,8 @@ namespace Unfreeze.Eternity.BattleUI
             descriptionRect.offsetMin = new Vector2(10f, 42f);
             descriptionRect.offsetMax = new Vector2(-10f, -94f);
             descriptionText.resizeTextForBestFit = true;
-            descriptionText.resizeTextMinSize = 8;
-            descriptionText.resizeTextMaxSize = 12;
+            descriptionText.resizeTextMinSize = 10;
+            descriptionText.resizeTextMaxSize = 15;
             descriptionText.verticalOverflow = VerticalWrapMode.Truncate;
 
             Text target = UiFactory.CreateText(

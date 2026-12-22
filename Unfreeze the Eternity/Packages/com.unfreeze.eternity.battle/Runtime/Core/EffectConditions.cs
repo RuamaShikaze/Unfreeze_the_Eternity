@@ -100,6 +100,31 @@ namespace Unfreeze.Eternity.Battle
         }
     }
 
+    internal sealed class TargetSurvivedAndIntentIsAttackCondition : IEffectCondition
+    {
+        public string Id
+        {
+            get { return "target_survived_and_intent_is_attack"; }
+        }
+
+        public bool IsMet(EffectContext context)
+        {
+            return context != null &&
+                   context.TargetSurvivedThisAttack &&
+                   EnemyIntentQueries.HasAttackStep(context.TargetUnit);
+        }
+
+        public bool IsMet(BattleTriggerContext context)
+        {
+            return false;
+        }
+
+        public override string ToString()
+        {
+            return Id;
+        }
+    }
+
     public static class EffectConditions
     {
         public static IEffectCondition TargetHasStatus(string statusId)
@@ -112,5 +137,8 @@ namespace Unfreeze.Eternity.Battle
 
         public static IEffectCondition TargetSurvivedThisAttack { get; } =
             new TargetSurvivedThisAttackCondition();
+
+        public static IEffectCondition TargetSurvivedAndIntentIsAttack { get; } =
+            new TargetSurvivedAndIntentIsAttackCondition();
     }
 }

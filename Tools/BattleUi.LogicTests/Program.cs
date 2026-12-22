@@ -110,6 +110,12 @@ internal static class Program
             "card reference: counter-mark primitive has a readable summary");
         Check(CardInfoFormatter.TargetModeLabel(ActionCatalog.GetInfo("01001")).Contains("单体敌方"),
             "card reference: catalog target label describes the target mode");
+        Check(CardInfoFormatter.CategoryLabel(ActionCategory.Status) == "状态"
+                && CardInfoFormatter.CategoryLabel(ActionCategory.Quest) == "任务"
+                && CardInfoFormatter.CategoryLabel(ActionCategory.Story) == "剧情"
+                && CardInfoFormatter.CategoryLabel(ActionCategory.Special) == "特殊"
+                && CardInfoFormatter.CategoryLabel(ActionCategory.Assist) == "协助者",
+            "card category labels: new classification labels");
     }
 
     private static void TestHandSelectionSpec()
@@ -177,6 +183,17 @@ internal static class Program
         Check(manualMarkSpec != null && manualMarkSpec.UsesMarkCounter &&
               manualMarkSpec.MinimumCount == 0 && manualMarkSpec.MaximumCount == 1,
             "hand selection: a manual mark card still exposes optional one-card selection");
+
+        HandSelectionSpec discardSpec = HandSelectionSpec.Analyze(ActionCatalog.GetDefinition("01037"));
+        Check(discardSpec != null && discardSpec.UsesDiscardSelected &&
+              discardSpec.MinimumCount == 2 && discardSpec.MaximumCount == 2 &&
+              discardSpec.DescribePurpose() == "选择要丢弃的手牌",
+            "hand selection: 转心架势 exposes a strict two-card discard selection");
+        HandSelectionSpec deferredSpec = HandSelectionSpec.ForDeferredDiscard(2);
+        Check(deferredSpec != null && deferredSpec.IsDeferredDiscard &&
+              deferredSpec.UsesDiscardSelected &&
+              deferredSpec.MinimumCount == 2 && deferredSpec.MaximumCount == 2,
+            "hand selection: deferred discard exposes its own selection contract");
     }
 
     private static void TestCounterMoveHint()

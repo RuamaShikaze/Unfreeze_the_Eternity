@@ -122,7 +122,7 @@ DeckConsoleResult result = DeckConsole.Execute(RunSession.Current, "add 01002 2"
 | `reset` | 恢复初始牌组 |
 | `help` | 显示帮助 |
 
-中文命令别名：添加／删除／设置／查看／清空／重置／帮助。牌可以写 5 位 ID（如 `01002`；少于 5 位数字会自动补零），也可以写中文牌名。当前 29 张都有战斗定义；若以后出现仅目录牌，添加会成功但会在消息中警告，因为下一场战斗构建会失败。控制台是纯逻辑层；界面、F9 热键与日志显示由 `battleui` 提供。
+中文命令别名：添加／删除／设置／查看／清空／重置／帮助。牌可以写 5 位 ID（如 `01002`；少于 5 位数字会自动补零），也可以写中文牌名。当前 56 张都有战斗定义；若以后出现仅目录牌，添加会成功但会在消息中警告，因为下一场战斗构建会失败。控制台是纯逻辑层；界面、F9 热键与日志显示由 `battleui` 提供。
 
 ## 3. 当前规则（2026-12-21）
 
@@ -139,9 +139,9 @@ DeckConsoleResult result = DeckConsole.Execute(RunSession.Current, "add 01002 2"
 - 基础条件：`ActionCatalog` 中 `LibraryScope == "exclusive"` 且 `OwnerHero == LibraryOwnerHeroId`。
 - 默认显式排除：`01001`（打击）、`01009`（回避），由 `RunRewardSettings.ExcludedActionIds` 提供。
 - 默认开关（`RunRewardSettings.CreateDefault()`）：`RequireBattleReady = true`（只取有 `ActionDefinition` 的牌）、`ExcludeDerivedCards = true`（排除关键词含「派生牌」的牌）、`ExcludeInitialDeckCards = true`（排除本次闯关初始牌组中的牌）。
-- 当前 29 张全部为 `exclusive`／`01`，29 张均有战斗定义；初始牌组涉及 `01001/01002/01009/01014/01028`，派生牌为 `01005/01015`。按默认规则候选池为 22 张。
+- 当前 56 张全部为 `exclusive`／`01`，56 张均有战斗定义；初始牌组涉及 `01001/01002/01009/01014/01028`，派生牌为 `01005/01015/01031`。按默认规则候选池为 48 张。
 - 直接调用 `RewardGenerator.GetCandidates` / `GenerateOffer` 时，若开启初始牌组排除，必须把初始牌组 ID 列表作为参数传入，否则抛出 `InvalidOperationException`；`RunState.OpenStageClearReward()` 已自动传入。
-- 三个过滤开关可在构造 `RunRewardSettings` 时关闭（用于测试或后续规则调整）。当前 29 张均有战斗定义；以后若出现仅目录牌，控制台可手动添加并会收到警告。
+- 三个过滤开关可在构造 `RunRewardSettings` 时关闭（用于测试或后续规则调整）。当前 56 张均有战斗定义；以后若出现仅目录牌，控制台可手动添加并会收到警告。
 
 ### 3.3 稀有度与候选生成
 
@@ -178,7 +178,7 @@ UI 会话的 `asmdef` 需要增加 `Unfreeze.Eternity.Run` 引用。推荐接入
 
 ## 5. 暂定值、缺口与未决项
 
-1. **战斗定义覆盖**：奖励候选默认只包含 `ActionCatalog.IsSupported` 的牌；当前 29 张均已接入，候选池为 22 张。控制台仍对以后新增的仅目录牌给出警告；这类牌会让下一场战斗无法开始。
+1. **战斗定义覆盖**：奖励候选默认只包含 `ActionCatalog.IsSupported` 的牌；当前 56 张均已接入，候选池为 48 张。控制台仍对以后新增的仅目录牌给出警告；这类牌会让下一场战斗无法开始。
 2. **派生牌**：`01005` 见切、`01015` 居合默认按「派生牌」关键词排除，不再直接作为奖励；仍可通过控制台手动添加。
 3. **稀有度权重与进度门槛**：默认三档表和权重均为占位，待主创给出正式数值与“整体进程”定义；可通过自定义 `RewardRaritySchedule` 替换。
 4. **货币**：名称与每关数额未定，当前默认 10 仅为占位；`RunState.Currency` 仅本次闯关内使用，落盘由存档层负责。

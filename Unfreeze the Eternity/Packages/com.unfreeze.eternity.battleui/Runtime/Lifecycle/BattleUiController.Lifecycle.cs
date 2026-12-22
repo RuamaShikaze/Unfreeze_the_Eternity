@@ -39,13 +39,19 @@ namespace Unfreeze.Eternity.BattleUI
         {
             return (_pausePanel != null && _pausePanel.IsOpen) ||
                    (_deckPanel != null && _deckPanel.IsOpen) ||
-                   (_rewardPanel != null && _rewardPanel.IsOpen);
+                   (_rewardPanel != null && _rewardPanel.IsOpen) ||
+                   IsPileModalOpen();
         }
 
         private void HandleLifecycleModalInput()
         {
             if (!Input.GetKeyDown(KeyCode.Escape))
             {
+                return;
+            }
+            if (IsPileModalOpen())
+            {
+                ClosePileView();
                 return;
             }
             if (_deckPanel != null && _deckPanel.IsOpen)
@@ -151,6 +157,7 @@ namespace Unfreeze.Eternity.BattleUI
             {
                 _deckPanel.Hide();
             }
+            ClosePileView();
             LifecycleSceneNavigator.LoadLevelSelect();
         }
 
@@ -219,6 +226,10 @@ namespace Unfreeze.Eternity.BattleUI
             {
                 _deckPanel.Hide();
             }
+            if (_pilePanel != null)
+            {
+                _pilePanel.Hide();
+            }
 
             _pendingRewardOffer = run.PendingReward;
             _pendingRewardLevelIndex = LifecycleRunState.CurrentLevelIndex;
@@ -244,6 +255,10 @@ namespace Unfreeze.Eternity.BattleUI
             if (_handSelection != null)
             {
                 CancelHandSelection();
+            }
+            if (_pilePanel != null)
+            {
+                _pilePanel.Hide();
             }
             if (_resultShown)
             {

@@ -19,6 +19,10 @@ namespace Unfreeze.Eternity.BattleUI
 
         public bool UsesMarkCounter { get; private set; }
 
+        public bool UsesDiscardSelected { get; private set; }
+
+        public bool IsDeferredDiscard { get; private set; }
+
         public int MinimumCount { get; private set; }
 
         /// <summary>Maximum selected count, or -1 for unlimited.</summary>
@@ -48,10 +52,28 @@ namespace Unfreeze.Eternity.BattleUI
                     definition, EffectKind.ExhaustSelectedHandCards),
                 UsesMarkCounter = ActionEffectQueries.HasEffect(
                     definition, EffectKind.MarkCounter),
+                UsesDiscardSelected = ActionEffectQueries.HasEffect(
+                    definition, EffectKind.DiscardSelectedHandCards),
                 MinimumCount = requirement.HasSelection ? requirement.MinimumCount : 0,
                 MaximumCount = requirement.HasSelection ? requirement.MaximumCount : -1
             };
             return spec;
+        }
+
+        public static HandSelectionSpec ForDeferredDiscard(int count)
+        {
+            if (count <= 0)
+            {
+                throw new System.ArgumentOutOfRangeException(nameof(count), count, "count must be positive.");
+            }
+            return new HandSelectionSpec
+            {
+                HasSelection = true,
+                IsDeferredDiscard = true,
+                UsesDiscardSelected = true,
+                MinimumCount = count,
+                MaximumCount = count
+            };
         }
 
         /// <summary>Short purpose text for the selector subtitle.</summary>
@@ -64,6 +86,10 @@ namespace Unfreeze.Eternity.BattleUI
             if (UsesExhaustSelected)
             {
                 return "选择要消耗的手牌";
+            }
+            if (UsesDiscardSelected || IsDeferredDiscard)
+            {
+                return "选择要丢弃的手牌";
             }
             if (UsesMarkCounter)
             {

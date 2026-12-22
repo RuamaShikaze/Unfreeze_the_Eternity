@@ -1,0 +1,2224 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b49746f904dccf04c99132e81041cfa0, type: 3}
+  m_Name: Arena_TwinCore
+  m_EditorClassIdentifier: 
+  document:
+    formatVersion: 1
+    map:
+      id: arena_twin_core
+      displayName: "\u53CC\u82AF\u88C2\u8C37"
+      version: 1
+      metadata: []
+      cells:
+      - id: 1
+        plane: 0
+        q: -8
+        r: 0
+        properties: []
+      - id: 2
+        plane: 0
+        q: -8
+        r: 1
+        properties: []
+      - id: 3
+        plane: 0
+        q: -8
+        r: 2
+        properties: []
+      - id: 4
+        plane: 0
+        q: -8
+        r: 3
+        properties: []
+      - id: 5
+        plane: 0
+        q: -8
+        r: 4
+        properties: []
+      - id: 6
+        plane: 0
+        q: -8
+        r: 5
+        properties: []
+      - id: 7
+        plane: 0
+        q: -8
+        r: 6
+        properties: []
+      - id: 8
+        plane: 0
+        q: -8
+        r: 7
+        properties: []
+      - id: 9
+        plane: 0
+        q: -8
+        r: 8
+        properties: []
+      - id: 10
+        plane: 0
+        q: -7
+        r: -1
+        properties: []
+      - id: 11
+        plane: 0
+        q: -7
+        r: 0
+        properties: []
+      - id: 12
+        plane: 0
+        q: -7
+        r: 1
+        properties: []
+      - id: 13
+        plane: 0
+        q: -7
+        r: 2
+        properties: []
+      - id: 14
+        plane: 0
+        q: -7
+        r: 3
+        properties: []
+      - id: 15
+        plane: 0
+        q: -7
+        r: 4
+        properties: []
+      - id: 16
+        plane: 0
+        q: -7
+        r: 5
+        properties: []
+      - id: 17
+        plane: 0
+        q: -7
+        r: 6
+        properties: []
+      - id: 18
+        plane: 0
+        q: -7
+        r: 7
+        properties: []
+      - id: 19
+        plane: 0
+        q: -7
+        r: 8
+        properties: []
+      - id: 20
+        plane: 0
+        q: -6
+        r: -2
+        properties: []
+      - id: 21
+        plane: 0
+        q: -6
+        r: -1
+        properties: []
+      - id: 22
+        plane: 0
+        q: -6
+        r: 0
+        properties: []
+      - id: 23
+        plane: 0
+        q: -6
+        r: 1
+        properties: []
+      - id: 24
+        plane: 0
+        q: -6
+        r: 2
+        properties: []
+      - id: 25
+        plane: 0
+        q: -6
+        r: 3
+        properties: []
+      - id: 26
+        plane: 0
+        q: -6
+        r: 4
+        properties: []
+      - id: 27
+        plane: 0
+        q: -6
+        r: 5
+        properties: []
+      - id: 28
+        plane: 0
+        q: -6
+        r: 6
+        properties: []
+      - id: 29
+        plane: 0
+        q: -6
+        r: 7
+        properties: []
+      - id: 30
+        plane: 0
+        q: -6
+        r: 8
+        properties: []
+      - id: 31
+        plane: 0
+        q: -5
+        r: -3
+        properties: []
+      - id: 32
+        plane: 0
+        q: -5
+        r: -2
+        properties: []
+      - id: 33
+        plane: 0
+        q: -5
+        r: -1
+        properties: []
+      - id: 34
+        plane: 0
+        q: -5
+        r: 0
+        properties: []
+      - id: 35
+        plane: 0
+        q: -5
+        r: 1
+        properties: []
+      - id: 36
+        plane: 0
+        q: -5
+        r: 2
+        properties: []
+      - id: 37
+        plane: 0
+        q: -5
+        r: 3
+        properties: []
+      - id: 38
+        plane: 0
+        q: -5
+        r: 4
+        properties: []
+      - id: 39
+        plane: 0
+        q: -5
+        r: 5
+        properties: []
+      - id: 40
+        plane: 0
+        q: -5
+        r: 6
+        properties: []
+      - id: 41
+        plane: 0
+        q: -5
+        r: 7
+        properties: []
+      - id: 42
+        plane: 0
+        q: -5
+        r: 8
+        properties: []
+      - id: 43
+        plane: 0
+        q: -4
+        r: -4
+        properties: []
+      - id: 44
+        plane: 0
+        q: -4
+        r: -3
+        properties: []
+      - id: 45
+        plane: 0
+        q: -4
+        r: -2
+        properties: []
+      - id: 46
+        plane: 0
+        q: -4
+        r: -1
+        properties: []
+      - id: 47
+        plane: 0
+        q: -4
+        r: 0
+        properties: []
+      - id: 48
+        plane: 0
+        q: -4
+        r: 1
+        properties: []
+      - id: 49
+        plane: 0
+        q: -4
+        r: 2
+        properties: []
+      - id: 50
+        plane: 0
+        q: -4
+        r: 3
+        properties: []
+      - id: 51
+        plane: 0
+        q: -4
+        r: 4
+        properties: []
+      - id: 52
+        plane: 0
+        q: -4
+        r: 5
+        properties: []
+      - id: 53
+        plane: 0
+        q: -4
+        r: 6
+        properties: []
+      - id: 54
+        plane: 0
+        q: -4
+        r: 7
+        properties: []
+      - id: 55
+        plane: 0
+        q: -4
+        r: 8
+        properties: []
+      - id: 56
+        plane: 0
+        q: -3
+        r: -5
+        properties: []
+      - id: 57
+        plane: 0
+        q: -3
+        r: -4
+        properties: []
+      - id: 58
+        plane: 0
+        q: -3
+        r: -3
+        properties: []
+      - id: 59
+        plane: 0
+        q: -3
+        r: -2
+        properties: []
+      - id: 60
+        plane: 0
+        q: -3
+        r: -1
+        properties: []
+      - id: 61
+        plane: 0
+        q: -3
+        r: 0
+        properties: []
+      - id: 62
+        plane: 0
+        q: -3
+        r: 1
+        properties: []
+      - id: 63
+        plane: 0
+        q: -3
+        r: 2
+        properties: []
+      - id: 64
+        plane: 0
+        q: -3
+        r: 3
+        properties: []
+      - id: 65
+        plane: 0
+        q: -3
+        r: 4
+        properties: []
+      - id: 66
+        plane: 0
+        q: -3
+        r: 5
+        properties: []
+      - id: 67
+        plane: 0
+        q: -3
+        r: 6
+        properties: []
+      - id: 68
+        plane: 0
+        q: -3
+        r: 7
+        properties: []
+      - id: 69
+        plane: 0
+        q: -3
+        r: 8
+        properties: []
+      - id: 70
+        plane: 0
+        q: -2
+        r: -6
+        properties: []
+      - id: 71
+        plane: 0
+        q: -2
+        r: -5
+        properties: []
+      - id: 72
+        plane: 0
+        q: -2
+        r: -4
+        properties: []
+      - id: 73
+        plane: 0
+        q: -2
+        r: -3
+        properties: []
+      - id: 74
+        plane: 0
+        q: -2
+        r: -2
+        properties: []
+      - id: 75
+        plane: 0
+        q: -2
+        r: -1
+        properties: []
+      - id: 76
+        plane: 0
+        q: -2
+        r: 0
+        properties: []
+      - id: 77
+        plane: 0
+        q: -2
+        r: 1
+        properties: []
+      - id: 78
+        plane: 0
+        q: -2
+        r: 2
+        properties: []
+      - id: 79
+        plane: 0
+        q: -2
+        r: 3
+        properties: []
+      - id: 80
+        plane: 0
+        q: -2
+        r: 4
+        properties: []
+      - id: 81
+        plane: 0
+        q: -2
+        r: 5
+        properties: []
+      - id: 82
+        plane: 0
+        q: -2
+        r: 6
+        properties: []
+      - id: 83
+        plane: 0
+        q: -2
+        r: 7
+        properties: []
+      - id: 84
+        plane: 0
+        q: -2
+        r: 8
+        properties: []
+      - id: 85
+        plane: 0
+        q: -1
+        r: -7
+        properties: []
+      - id: 86
+        plane: 0
+        q: -1
+        r: -6
+        properties: []
+      - id: 87
+        plane: 0
+        q: -1
+        r: -5
+        properties: []
+      - id: 88
+        plane: 0
+        q: -1
+        r: -4
+        properties: []
+      - id: 89
+        plane: 0
+        q: -1
+        r: -3
+        properties: []
+      - id: 90
+        plane: 0
+        q: -1
+        r: -2
+        properties: []
+      - id: 91
+        plane: 0
+        q: -1
+        r: -1
+        properties: []
+      - id: 92
+        plane: 0
+        q: -1
+        r: 0
+        properties: []
+      - id: 93
+        plane: 0
+        q: -1
+        r: 1
+        properties: []
+      - id: 94
+        plane: 0
+        q: -1
+        r: 2
+        properties: []
+      - id: 95
+        plane: 0
+        q: -1
+        r: 3
+        properties: []
+      - id: 96
+        plane: 0
+        q: -1
+        r: 4
+        properties: []
+      - id: 97
+        plane: 0
+        q: -1
+        r: 5
+        properties: []
+      - id: 98
+        plane: 0
+        q: -1
+        r: 6
+        properties: []
+      - id: 99
+        plane: 0
+        q: -1
+        r: 7
+        properties: []
+      - id: 100
+        plane: 0
+        q: -1
+        r: 8
+        properties: []
+      - id: 101
+        plane: 0
+        q: 0
+        r: -8
+        properties: []
+      - id: 102
+        plane: 0
+        q: 0
+        r: -7
+        properties: []
+      - id: 103
+        plane: 0
+        q: 0
+        r: -6
+        properties: []
+      - id: 104
+        plane: 0
+        q: 0
+        r: -5
+        properties: []
+      - id: 105
+        plane: 0
+        q: 0
+        r: -4
+        properties: []
+      - id: 106
+        plane: 0
+        q: 0
+        r: -3
+        properties: []
+      - id: 107
+        plane: 0
+        q: 0
+        r: -2
+        properties: []
+      - id: 108
+        plane: 0
+        q: 0
+        r: -1
+        properties: []
+      - id: 109
+        plane: 0
+        q: 0
+        r: 0
+        properties: []
+      - id: 110
+        plane: 0
+        q: 0
+        r: 1
+        properties: []
+      - id: 111
+        plane: 0
+        q: 0
+        r: 2
+        properties: []
+      - id: 112
+        plane: 0
+        q: 0
+        r: 3
+        properties: []
+      - id: 113
+        plane: 0
+        q: 0
+        r: 4
+        properties: []
+      - id: 114
+        plane: 0
+        q: 0
+        r: 5
+        properties: []
+      - id: 115
+        plane: 0
+        q: 0
+        r: 6
+        properties: []
+      - id: 116
+        plane: 0
+        q: 0
+        r: 7
+        properties: []
+      - id: 117
+        plane: 0
+        q: 0
+        r: 8
+        properties: []
+      - id: 118
+        plane: 0
+        q: 1
+        r: -8
+        properties: []
+      - id: 119
+        plane: 0
+        q: 1
+        r: -7
+        properties: []
+      - id: 120
+        plane: 0
+        q: 1
+        r: -6
+        properties: []
+      - id: 121
+        plane: 0
+        q: 1
+        r: -5
+        properties: []
+      - id: 122
+        plane: 0
+        q: 1
+        r: -4
+        properties: []
+      - id: 123
+        plane: 0
+        q: 1
+        r: -3
+        properties: []
+      - id: 124
+        plane: 0
+        q: 1
+        r: -2
+        properties: []
+      - id: 125
+        plane: 0
+        q: 1
+        r: -1
+        properties: []
+      - id: 126
+        plane: 0
+        q: 1
+        r: 0
+        properties: []
+      - id: 127
+        plane: 0
+        q: 1
+        r: 1
+        properties: []
+      - id: 128
+        plane: 0
+        q: 1
+        r: 2
+        properties: []
+      - id: 129
+        plane: 0
+        q: 1
+        r: 3
+        properties: []
+      - id: 130
+        plane: 0
+        q: 1
+        r: 4
+        properties: []
+      - id: 131
+        plane: 0
+        q: 1
+        r: 5
+        properties: []
+      - id: 132
+        plane: 0
+        q: 1
+        r: 6
+        properties: []
+      - id: 133
+        plane: 0
+        q: 1
+        r: 7
+        properties: []
+      - id: 134
+        plane: 0
+        q: 2
+        r: -8
+        properties: []
+      - id: 135
+        plane: 0
+        q: 2
+        r: -7
+        properties: []
+      - id: 136
+        plane: 0
+        q: 2
+        r: -6
+        properties: []
+      - id: 137
+        plane: 0
+        q: 2
+        r: -5
+        properties: []
+      - id: 138
+        plane: 0
+        q: 2
+        r: -4
+        properties: []
+      - id: 139
+        plane: 0
+        q: 2
+        r: -3
+        properties: []
+      - id: 140
+        plane: 0
+        q: 2
+        r: -2
+        properties: []
+      - id: 141
+        plane: 0
+        q: 2
+        r: -1
+        properties: []
+      - id: 142
+        plane: 0
+        q: 2
+        r: 0
+        properties: []
+      - id: 143
+        plane: 0
+        q: 2
+        r: 1
+        properties: []
+      - id: 144
+        plane: 0
+        q: 2
+        r: 2
+        properties: []
+      - id: 145
+        plane: 0
+        q: 2
+        r: 3
+        properties: []
+      - id: 146
+        plane: 0
+        q: 2
+        r: 4
+        properties: []
+      - id: 147
+        plane: 0
+        q: 2
+        r: 5
+        properties: []
+      - id: 148
+        plane: 0
+        q: 2
+        r: 6
+        properties: []
+      - id: 149
+        plane: 0
+        q: 3
+        r: -8
+        properties: []
+      - id: 150
+        plane: 0
+        q: 3
+        r: -7
+        properties: []
+      - id: 151
+        plane: 0
+        q: 3
+        r: -6
+        properties: []
+      - id: 152
+        plane: 0
+        q: 3
+        r: -5
+        properties: []
+      - id: 153
+        plane: 0
+        q: 3
+        r: -4
+        properties: []
+      - id: 154
+        plane: 0
+        q: 3
+        r: -3
+        properties: []
+      - id: 155
+        plane: 0
+        q: 3
+        r: -2
+        properties: []
+      - id: 156
+        plane: 0
+        q: 3
+        r: -1
+        properties: []
+      - id: 157
+        plane: 0
+        q: 3
+        r: 0
+        properties: []
+      - id: 158
+        plane: 0
+        q: 3
+        r: 1
+        properties: []
+      - id: 159
+        plane: 0
+        q: 3
+        r: 2
+        properties: []
+      - id: 160
+        plane: 0
+        q: 3
+        r: 3
+        properties: []
+      - id: 161
+        plane: 0
+        q: 3
+        r: 4
+        properties: []
+      - id: 162
+        plane: 0
+        q: 3
+        r: 5
+        properties: []
+      - id: 163
+        plane: 0
+        q: 4
+        r: -8
+        properties: []
+      - id: 164
+        plane: 0
+        q: 4
+        r: -7
+        properties: []
+      - id: 165
+        plane: 0
+        q: 4
+        r: -6
+        properties: []
+      - id: 166
+        plane: 0
+        q: 4
+        r: -5
+        properties: []
+      - id: 167
+        plane: 0
+        q: 4
+        r: -4
+        properties: []
+      - id: 168
+        plane: 0
+        q: 4
+        r: -3
+        properties: []
+      - id: 169
+        plane: 0
+        q: 4
+        r: -2
+        properties: []
+      - id: 170
+        plane: 0
+        q: 4
+        r: -1
+        properties: []
+      - id: 171
+        plane: 0
+        q: 4
+        r: 0
+        properties: []
+      - id: 172
+        plane: 0
+        q: 4
+        r: 1
+        properties: []
+      - id: 173
+        plane: 0
+        q: 4
+        r: 2
+        properties: []
+      - id: 174
+        plane: 0
+        q: 4
+        r: 3
+        properties: []
+      - id: 175
+        plane: 0
+        q: 4
+        r: 4
+        properties: []
+      - id: 176
+        plane: 0
+        q: 5
+        r: -8
+        properties: []
+      - id: 177
+        plane: 0
+        q: 5
+        r: -7
+        properties: []
+      - id: 178
+        plane: 0
+        q: 5
+        r: -6
+        properties: []
+      - id: 179
+        plane: 0
+        q: 5
+        r: -5
+        properties: []
+      - id: 180
+        plane: 0
+        q: 5
+        r: -4
+        properties: []
+      - id: 181
+        plane: 0
+        q: 5
+        r: -3
+        properties: []
+      - id: 182
+        plane: 0
+        q: 5
+        r: -2
+        properties: []
+      - id: 183
+        plane: 0
+        q: 5
+        r: -1
+        properties: []
+      - id: 184
+        plane: 0
+        q: 5
+        r: 0
+        properties: []
+      - id: 185
+        plane: 0
+        q: 5
+        r: 1
+        properties: []
+      - id: 186
+        plane: 0
+        q: 5
+        r: 2
+        properties: []
+      - id: 187
+        plane: 0
+        q: 5
+        r: 3
+        properties: []
+      - id: 188
+        plane: 0
+        q: 6
+        r: -8
+        properties: []
+      - id: 189
+        plane: 0
+        q: 6
+        r: -7
+        properties: []
+      - id: 190
+        plane: 0
+        q: 6
+        r: -6
+        properties: []
+      - id: 191
+        plane: 0
+        q: 6
+        r: -5
+        properties: []
+      - id: 192
+        plane: 0
+        q: 6
+        r: -4
+        properties: []
+      - id: 193
+        plane: 0
+        q: 6
+        r: -3
+        properties: []
+      - id: 194
+        plane: 0
+        q: 6
+        r: -2
+        properties: []
+      - id: 195
+        plane: 0
+        q: 6
+        r: -1
+        properties: []
+      - id: 196
+        plane: 0
+        q: 6
+        r: 0
+        properties: []
+      - id: 197
+        plane: 0
+        q: 6
+        r: 1
+        properties: []
+      - id: 198
+        plane: 0
+        q: 6
+        r: 2
+        properties: []
+      - id: 199
+        plane: 0
+        q: 7
+        r: -8
+        properties: []
+      - id: 200
+        plane: 0
+        q: 7
+        r: -7
+        properties: []
+      - id: 201
+        plane: 0
+        q: 7
+        r: -6
+        properties: []
+      - id: 202
+        plane: 0
+        q: 7
+        r: -5
+        properties: []
+      - id: 203
+        plane: 0
+        q: 7
+        r: -4
+        properties: []
+      - id: 204
+        plane: 0
+        q: 7
+        r: -3
+        properties: []
+      - id: 205
+        plane: 0
+        q: 7
+        r: -2
+        properties: []
+      - id: 206
+        plane: 0
+        q: 7
+        r: -1
+        properties: []
+      - id: 207
+        plane: 0
+        q: 7
+        r: 0
+        properties: []
+      - id: 208
+        plane: 0
+        q: 7
+        r: 1
+        properties: []
+      - id: 209
+        plane: 0
+        q: 7
+        r: 2
+        properties: []
+      - id: 210
+        plane: 0
+        q: 8
+        r: -8
+        properties: []
+      - id: 211
+        plane: 0
+        q: 8
+        r: -7
+        properties: []
+      - id: 212
+        plane: 0
+        q: 8
+        r: -6
+        properties: []
+      - id: 213
+        plane: 0
+        q: 8
+        r: -5
+        properties: []
+      - id: 214
+        plane: 0
+        q: 8
+        r: -4
+        properties: []
+      - id: 215
+        plane: 0
+        q: 8
+        r: -3
+        properties: []
+      - id: 216
+        plane: 0
+        q: 8
+        r: -2
+        properties: []
+      - id: 217
+        plane: 0
+        q: 8
+        r: -1
+        properties: []
+      - id: 218
+        plane: 0
+        q: 8
+        r: 0
+        properties: []
+      - id: 219
+        plane: 0
+        q: 8
+        r: 2
+        properties: []
+      - id: 220
+        plane: 0
+        q: 9
+        r: 0
+        properties: []
+      - id: 221
+        plane: 0
+        q: 9
+        r: 2
+        properties: []
+      - id: 222
+        plane: 0
+        q: 10
+        r: 0
+        properties: []
+      - id: 223
+        plane: 0
+        q: 10
+        r: 2
+        properties: []
+      - id: 224
+        plane: 0
+        q: 11
+        r: 0
+        properties: []
+      - id: 225
+        plane: 0
+        q: 11
+        r: 1
+        properties: []
+      - id: 226
+        plane: 0
+        q: 11
+        r: 2
+        properties: []
+      - id: 227
+        plane: 0
+        q: 11
+        r: 3
+        properties: []
+      - id: 228
+        plane: 0
+        q: 11
+        r: 4
+        properties: []
+      - id: 229
+        plane: 0
+        q: 11
+        r: 5
+        properties: []
+      - id: 230
+        plane: 0
+        q: 11
+        r: 6
+        properties: []
+      - id: 231
+        plane: 0
+        q: 11
+        r: 7
+        properties: []
+      - id: 232
+        plane: 0
+        q: 11
+        r: 8
+        properties: []
+      - id: 233
+        plane: 0
+        q: 12
+        r: -1
+        properties: []
+      - id: 234
+        plane: 0
+        q: 12
+        r: 0
+        properties: []
+      - id: 235
+        plane: 0
+        q: 12
+        r: 1
+        properties: []
+      - id: 236
+        plane: 0
+        q: 12
+        r: 2
+        properties: []
+      - id: 237
+        plane: 0
+        q: 12
+        r: 3
+        properties: []
+      - id: 238
+        plane: 0
+        q: 12
+        r: 4
+        properties: []
+      - id: 239
+        plane: 0
+        q: 12
+        r: 5
+        properties: []
+      - id: 240
+        plane: 0
+        q: 12
+        r: 6
+        properties: []
+      - id: 241
+        plane: 0
+        q: 12
+        r: 7
+        properties: []
+      - id: 242
+        plane: 0
+        q: 12
+        r: 8
+        properties: []
+      - id: 243
+        plane: 0
+        q: 13
+        r: -2
+        properties: []
+      - id: 244
+        plane: 0
+        q: 13
+        r: -1
+        properties: []
+      - id: 245
+        plane: 0
+        q: 13
+        r: 0
+        properties: []
+      - id: 246
+        plane: 0
+        q: 13
+        r: 1
+        properties: []
+      - id: 247
+        plane: 0
+        q: 13
+        r: 2
+        properties: []
+      - id: 248
+        plane: 0
+        q: 13
+        r: 3
+        properties: []
+      - id: 249
+        plane: 0
+        q: 13
+        r: 4
+        properties: []
+      - id: 250
+        plane: 0
+        q: 13
+        r: 5
+        properties: []
+      - id: 251
+        plane: 0
+        q: 13
+        r: 6
+        properties: []
+      - id: 252
+        plane: 0
+        q: 13
+        r: 7
+        properties: []
+      - id: 253
+        plane: 0
+        q: 13
+        r: 8
+        properties: []
+      - id: 254
+        plane: 0
+        q: 14
+        r: -3
+        properties: []
+      - id: 255
+        plane: 0
+        q: 14
+        r: -2
+        properties: []
+      - id: 256
+        plane: 0
+        q: 14
+        r: -1
+        properties: []
+      - id: 257
+        plane: 0
+        q: 14
+        r: 0
+        properties: []
+      - id: 258
+        plane: 0
+        q: 14
+        r: 1
+        properties: []
+      - id: 259
+        plane: 0
+        q: 14
+        r: 2
+        properties: []
+      - id: 260
+        plane: 0
+        q: 14
+        r: 3
+        properties: []
+      - id: 261
+        plane: 0
+        q: 14
+        r: 4
+        properties: []
+      - id: 262
+        plane: 0
+        q: 14
+        r: 5
+        properties: []
+      - id: 263
+        plane: 0
+        q: 14
+        r: 6
+        properties: []
+      - id: 264
+        plane: 0
+        q: 14
+        r: 7
+        properties: []
+      - id: 265
+        plane: 0
+        q: 14
+        r: 8
+        properties: []
+      - id: 266
+        plane: 0
+        q: 15
+        r: -4
+        properties: []
+      - id: 267
+        plane: 0
+        q: 15
+        r: -3
+        properties: []
+      - id: 268
+        plane: 0
+        q: 15
+        r: -2
+        properties: []
+      - id: 269
+        plane: 0
+        q: 15
+        r: -1
+        properties: []
+      - id: 270
+        plane: 0
+        q: 15
+        r: 0
+        properties: []
+      - id: 271
+        plane: 0
+        q: 15
+        r: 1
+        properties: []
+      - id: 272
+        plane: 0
+        q: 15
+        r: 2
+        properties: []
+      - id: 273
+        plane: 0
+        q: 15
+        r: 3
+        properties: []
+      - id: 274
+        plane: 0
+        q: 15
+        r: 4
+        properties: []
+      - id: 275
+        plane: 0
+        q: 15
+        r: 5
+        properties: []
+      - id: 276
+        plane: 0
+        q: 15
+        r: 6
+        properties: []
+      - id: 277
+        plane: 0
+        q: 15
+        r: 7
+        properties: []
+      - id: 278
+        plane: 0
+        q: 15
+        r: 8
+        properties: []
+      - id: 279
+        plane: 0
+        q: 16
+        r: -5
+        properties: []
+      - id: 280
+        plane: 0
+        q: 16
+        r: -4
+        properties: []
+      - id: 281
+        plane: 0
+        q: 16
+        r: -3
+        properties: []
+      - id: 282
+        plane: 0
+        q: 16
+        r: -2
+        properties: []
+      - id: 283
+        plane: 0
+        q: 16
+        r: -1
+        properties: []
+      - id: 284
+        plane: 0
+        q: 16
+        r: 0
+        properties: []
+      - id: 285
+        plane: 0
+        q: 16
+        r: 1
+        properties: []
+      - id: 286
+        plane: 0
+        q: 16
+        r: 2
+        properties: []
+      - id: 287
+        plane: 0
+        q: 16
+        r: 3
+        properties: []
+      - id: 288
+        plane: 0
+        q: 16
+        r: 4
+        properties: []
+      - id: 289
+        plane: 0
+        q: 16
+        r: 5
+        properties: []
+      - id: 290
+        plane: 0
+        q: 16
+        r: 6
+        properties: []
+      - id: 291
+        plane: 0
+        q: 16
+        r: 7
+        properties: []
+      - id: 292
+        plane: 0
+        q: 16
+        r: 8
+        properties: []
+      - id: 293
+        plane: 0
+        q: 17
+        r: -6
+        properties: []
+      - id: 294
+        plane: 0
+        q: 17
+        r: -5
+        properties: []
+      - id: 295
+        plane: 0
+        q: 17
+        r: -4
+        properties: []
+      - id: 296
+        plane: 0
+        q: 17
+        r: -3
+        properties: []
+      - id: 297
+        plane: 0
+        q: 17
+        r: -2
+        properties: []
+      - id: 298
+        plane: 0
+        q: 17
+        r: -1
+        properties: []
+      - id: 299
+        plane: 0
+        q: 17
+        r: 0
+        properties: []
+      - id: 300
+        plane: 0
+        q: 17
+        r: 1
+        properties: []
+      - id: 301
+        plane: 0
+        q: 17
+        r: 2
+        properties: []
+      - id: 302
+        plane: 0
+        q: 17
+        r: 3
+        properties: []
+      - id: 303
+        plane: 0
+        q: 17
+        r: 4
+        properties: []
+      - id: 304
+        plane: 0
+        q: 17
+        r: 5
+        properties: []
+      - id: 305
+        plane: 0
+        q: 17
+        r: 6
+        properties: []
+      - id: 306
+        plane: 0
+        q: 17
+        r: 7
+        properties: []
+      - id: 307
+        plane: 0
+        q: 17
+        r: 8
+        properties: []
+      - id: 308
+        plane: 0
+        q: 18
+        r: -7
+        properties: []
+      - id: 309
+        plane: 0
+        q: 18
+        r: -6
+        properties: []
+      - id: 310
+        plane: 0
+        q: 18
+        r: -5
+        properties: []
+      - id: 311
+        plane: 0
+        q: 18
+        r: -4
+        properties: []
+      - id: 312
+        plane: 0
+        q: 18
+        r: -3
+        properties: []
+      - id: 313
+        plane: 0
+        q: 18
+        r: -2
+        properties: []
+      - id: 314
+        plane: 0
+        q: 18
+        r: -1
+        properties: []
+      - id: 315
+        plane: 0
+        q: 18
+        r: 0
+        properties: []
+      - id: 316
+        plane: 0
+        q: 18
+        r: 1
+        properties: []
+      - id: 317
+        plane: 0
+        q: 18
+        r: 2
+        properties: []
+      - id: 318
+        plane: 0
+        q: 18
+        r: 3
+        properties: []
+      - id: 319
+        plane: 0
+        q: 18
+        r: 4
+        properties: []
+      - id: 320
+        plane: 0
+        q: 18
+        r: 5
+        properties: []
+      - id: 321
+        plane: 0
+        q: 18
+        r: 6
+        properties: []
+      - id: 322
+        plane: 0
+        q: 18
+        r: 7
+        properties: []
+      - id: 323
+        plane: 0
+        q: 18
+        r: 8
+        properties: []
+      - id: 324
+        plane: 0
+        q: 19
+        r: -8
+        properties: []
+      - id: 325
+        plane: 0
+        q: 19
+        r: -7
+        properties: []
+      - id: 326
+        plane: 0
+        q: 19
+        r: -6
+        properties: []
+      - id: 327
+        plane: 0
+        q: 19
+        r: -5
+        properties: []
+      - id: 328
+        plane: 0
+        q: 19
+        r: -4
+        properties: []
+      - id: 329
+        plane: 0
+        q: 19
+        r: -3
+        properties: []
+      - id: 330
+        plane: 0
+        q: 19
+        r: -2
+        properties: []
+      - id: 331
+        plane: 0
+        q: 19
+        r: -1
+        properties: []
+      - id: 332
+        plane: 0
+        q: 19
+        r: 0
+        properties: []
+      - id: 333
+        plane: 0
+        q: 19
+        r: 1
+        properties: []
+      - id: 334
+        plane: 0
+        q: 19
+        r: 2
+        properties: []
+      - id: 335
+        plane: 0
+        q: 19
+        r: 3
+        properties: []
+      - id: 336
+        plane: 0
+        q: 19
+        r: 4
+        properties: []
+      - id: 337
+        plane: 0
+        q: 19
+        r: 5
+        properties: []
+      - id: 338
+        plane: 0
+        q: 19
+        r: 6
+        properties: []
+      - id: 339
+        plane: 0
+        q: 19
+        r: 7
+        properties: []
+      - id: 340
+        plane: 0
+        q: 19
+        r: 8
+        properties: []
+      - id: 341
+        plane: 0
+        q: 20
+        r: -8
+        properties: []
+      - id: 342
+        plane: 0
+        q: 20
+        r: -7
+        properties: []
+      - id: 343
+        plane: 0
+        q: 20
+        r: -6
+        properties: []
+      - id: 344
+        plane: 0
+        q: 20
+        r: -5
+        properties: []
+      - id: 345
+        plane: 0
+        q: 20
+        r: -4
+        properties: []
+      - id: 346
+        plane: 0
+        q: 20
+        r: -3
+        properties: []
+      - id: 347
+        plane: 0
+        q: 20
+        r: -2
+        properties: []
+      - id: 348
+        plane: 0
+        q: 20
+        r: -1
+        properties: []
+      - id: 349
+        plane: 0
+        q: 20
+        r: 0
+        properties: []
+      - id: 350
+        plane: 0
+        q: 20
+        r: 1
+        properties: []
+      - id: 351
+        plane: 0
+        q: 20
+        r: 2
+        properties: []
+      - id: 352
+        plane: 0
+        q: 20
+        r: 3
+        properties: []
+      - id: 353
+        plane: 0
+        q: 20
+        r: 4
+        properties: []
+      - id: 354
+        plane: 0
+        q: 20
+        r: 5
+        properties: []
+      - id: 355
+        plane: 0
+        q: 20
+        r: 6
+        properties: []
+      - id: 356
+        plane: 0
+        q: 20
+        r: 7
+        properties: []
+      - id: 357
+        plane: 0
+        q: 21
+        r: -8
+        properties: []
+      - id: 358
+        plane: 0
+        q: 21
+        r: -7
+        properties: []
+      - id: 359
+        plane: 0
+        q: 21
+        r: -6
+        properties: []
+      - id: 360
+        plane: 0
+        q: 21
+        r: -5
+        properties: []
+      - id: 361
+        plane: 0
+        q: 21
+        r: -4
+        properties: []
+      - id: 362
+        plane: 0
+        q: 21
+        r: -3
+        properties: []
+      - id: 363
+        plane: 0
+        q: 21
+        r: -2
+        properties: []
+      - id: 364
+        plane: 0
+        q: 21
+        r: -1
+        properties: []
+      - id: 365
+        plane: 0
+        q: 21
+        r: 0
+        properties: []
+      - id: 366
+        plane: 0
+        q: 21
+        r: 1
+        properties: []
+      - id: 367
+        plane: 0
+        q: 21
+        r: 2
+        properties: []
+      - id: 368
+        plane: 0
+        q: 21
+        r: 3
+        properties: []
+      - id: 369
+        plane: 0
+        q: 21
+        r: 4
+        properties: []
+      - id: 370
+        plane: 0
+        q: 21
+        r: 5
+        properties: []
+      - id: 371
+        plane: 0
+        q: 21
+        r: 6
+        properties: []
+      - id: 372
+        plane: 0
+        q: 22
+        r: -8
+        properties: []
+      - id: 373
+        plane: 0
+        q: 22
+        r: -7
+        properties: []
+      - id: 374
+        plane: 0
+        q: 22
+        r: -6
+        properties: []
+      - id: 375
+        plane: 0
+        q: 22
+        r: -5
+        properties: []
+      - id: 376
+        plane: 0
+        q: 22
+        r: -4
+        properties: []
+      - id: 377
+        plane: 0
+        q: 22
+        r: -3
+        properties: []
+      - id: 378
+        plane: 0
+        q: 22
+        r: -2
+        properties: []
+      - id: 379
+        plane: 0
+        q: 22
+        r: -1
+        properties: []
+      - id: 380
+        plane: 0
+        q: 22
+        r: 0
+        properties: []
+      - id: 381
+        plane: 0
+        q: 22
+        r: 1
+        properties: []
+      - id: 382
+        plane: 0
+        q: 22
+        r: 2
+        properties: []
+      - id: 383
+        plane: 0
+        q: 22
+        r: 3
+        properties: []
+      - id: 384
+        plane: 0
+        q: 22
+        r: 4
+        properties: []
+      - id: 385
+        plane: 0
+        q: 22
+        r: 5
+        properties: []
+      - id: 386
+        plane: 0
+        q: 23
+        r: -8
+        properties: []
+      - id: 387
+        plane: 0
+        q: 23
+        r: -7
+        properties: []
+      - id: 388
+        plane: 0
+        q: 23
+        r: -6
+        properties: []
+      - id: 389
+        plane: 0
+        q: 23
+        r: -5
+        properties: []
+      - id: 390
+        plane: 0
+        q: 23
+        r: -4
+        properties: []
+      - id: 391
+        plane: 0
+        q: 23
+        r: -3
+        properties: []
+      - id: 392
+        plane: 0
+        q: 23
+        r: -2
+        properties: []
+      - id: 393
+        plane: 0
+        q: 23
+        r: -1
+        properties: []
+      - id: 394
+        plane: 0
+        q: 23
+        r: 0
+        properties: []
+      - id: 395
+        plane: 0
+        q: 23
+        r: 1
+        properties: []
+      - id: 396
+        plane: 0
+        q: 23
+        r: 2
+        properties: []
+      - id: 397
+        plane: 0
+        q: 23
+        r: 3
+        properties: []
+      - id: 398
+        plane: 0
+        q: 23
+        r: 4
+        properties: []
+      - id: 399
+        plane: 0
+        q: 24
+        r: -8
+        properties: []
+      - id: 400
+        plane: 0
+        q: 24
+        r: -7
+        properties: []
+      - id: 401
+        plane: 0
+        q: 24
+        r: -6
+        properties: []
+      - id: 402
+        plane: 0
+        q: 24
+        r: -5
+        properties: []
+      - id: 403
+        plane: 0
+        q: 24
+        r: -4
+        properties: []
+      - id: 404
+        plane: 0
+        q: 24
+        r: -3
+        properties: []
+      - id: 405
+        plane: 0
+        q: 24
+        r: -2
+        properties: []
+      - id: 406
+        plane: 0
+        q: 24
+        r: -1
+        properties: []
+      - id: 407
+        plane: 0
+        q: 24
+        r: 0
+        properties: []
+      - id: 408
+        plane: 0
+        q: 24
+        r: 1
+        properties: []
+      - id: 409
+        plane: 0
+        q: 24
+        r: 2
+        properties: []
+      - id: 410
+        plane: 0
+        q: 24
+        r: 3
+        properties: []
+      - id: 411
+        plane: 0
+        q: 25
+        r: -8
+        properties: []
+      - id: 412
+        plane: 0
+        q: 25
+        r: -7
+        properties: []
+      - id: 413
+        plane: 0
+        q: 25
+        r: -6
+        properties: []
+      - id: 414
+        plane: 0
+        q: 25
+        r: -5
+        properties: []
+      - id: 415
+        plane: 0
+        q: 25
+        r: -4
+        properties: []
+      - id: 416
+        plane: 0
+        q: 25
+        r: -3
+        properties: []
+      - id: 417
+        plane: 0
+        q: 25
+        r: -2
+        properties: []
+      - id: 418
+        plane: 0
+        q: 25
+        r: -1
+        properties: []
+      - id: 419
+        plane: 0
+        q: 25
+        r: 0
+        properties: []
+      - id: 420
+        plane: 0
+        q: 25
+        r: 1
+        properties: []
+      - id: 421
+        plane: 0
+        q: 25
+        r: 2
+        properties: []
+      - id: 422
+        plane: 0
+        q: 26
+        r: -8
+        properties: []
+      - id: 423
+        plane: 0
+        q: 26
+        r: -7
+        properties: []
+      - id: 424
+        plane: 0
+        q: 26
+        r: -6
+        properties: []
+      - id: 425
+        plane: 0
+        q: 26
+        r: -5
+        properties: []
+      - id: 426
+        plane: 0
+        q: 26
+        r: -4
+        properties: []
+      - id: 427
+        plane: 0
+        q: 26
+        r: -3
+        properties: []
+      - id: 428
+        plane: 0
+        q: 26
+        r: -2
+        properties: []
+      - id: 429
+        plane: 0
+        q: 26
+        r: -1
+        properties: []
+      - id: 430
+        plane: 0
+        q: 26
+        r: 0
+        properties: []
+      - id: 431
+        plane: 0
+        q: 26
+        r: 1
+        properties: []
+      - id: 432
+        plane: 0
+        q: 27
+        r: -8
+        properties: []
+      - id: 433
+        plane: 0
+        q: 27
+        r: -7
+        properties: []
+      - id: 434
+        plane: 0
+        q: 27
+        r: -6
+        properties: []
+      - id: 435
+        plane: 0
+        q: 27
+        r: -5
+        properties: []
+      - id: 436
+        plane: 0
+        q: 27
+        r: -4
+        properties: []
+      - id: 437
+        plane: 0
+        q: 27
+        r: -3
+        properties: []
+      - id: 438
+        plane: 0
+        q: 27
+        r: -2
+        properties: []
+      - id: 439
+        plane: 0
+        q: 27
+        r: -1
+        properties: []
+      - id: 440
+        plane: 0
+        q: 27
+        r: 0
+        properties: []
+      links: []
+      slots: []

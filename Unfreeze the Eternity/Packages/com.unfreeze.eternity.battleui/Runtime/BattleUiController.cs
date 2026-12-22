@@ -21,7 +21,7 @@ namespace Unfreeze.Eternity.BattleUI
     /// </summary>
     public sealed partial class BattleUiController : MonoBehaviour
     {
-        private const float HandCardHeight = 224f;
+        private const float HandCardHeight = 246f;
         private const float HandAreaWidth = 1400f;
 
         private enum DragMode
@@ -124,6 +124,7 @@ namespace Unfreeze.Eternity.BattleUI
             _camera = Camera.main;
             SetupOverlay();
             SetupHud();
+            SetupPileUi();
             SetupLifecyclePanels();
             SetupHandSelectionUi();
             EnsureLifecycleRun();
@@ -430,13 +431,18 @@ namespace Unfreeze.Eternity.BattleUI
                 _hud.SetHero("—", 0, 0, "尚无主角单位");
             }
             _hud.SetPiles(
-                "抽 " + _engine.Cards.DrawPile.Count +
-                " · 弃 " + _engine.Cards.DiscardPile.Count +
-                " · 消 " + _engine.Cards.ExhaustPile.Count);
+                _engine.Cards.DrawPile.Count,
+                _engine.Cards.DiscardPile.Count,
+                _engine.Cards.ExhaustPile.Count);
             _hud.SetEndTurnInteractable(_engine.Phase == BattlePhase.PlayerTurn && !_engine.IsBattleEnded);
 
             RefreshWorldState();
             RebuildHand();
+
+            if (_engine.HasPendingDiscard && _handSelection == null)
+            {
+                TryOpenPendingDiscardSelection();
+            }
 
             if (_engine.IsBattleEnded)
             {
@@ -570,7 +576,7 @@ namespace Unfreeze.Eternity.BattleUI
                 return;
             }
             float spacing = count > 7 ? 6f : 10f;
-            float width = Mathf.Min(176f, (HandAreaWidth - spacing * (count - 1)) / count);
+            float width = Mathf.Min(196f, (HandAreaWidth - spacing * (count - 1)) / count);
             width = Mathf.Max(84f, width);
             float total = width * count + spacing * (count - 1);
             float x = -total * 0.5f + width * 0.5f;
@@ -819,9 +825,10 @@ namespace Unfreeze.Eternity.BattleUI
             return cells;
         }
 
-        private static int TotalMoveSteps(ActionDefinition definition)
+        private int TotalMoveSteps(ActionDefinition definition)
         {
-            return ActionEffectQueries.TotalMoveSteps(definition);
+            int steps = ActionEffectQueries.TotalMoveSteps(definition);
+            return _engine != null ? _engine.GetMovementStepLimit(steps) : steps;
         }
 
         internal void UpdateCardDrag(CardView view, PointerEventData eventData)

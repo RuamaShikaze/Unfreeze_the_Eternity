@@ -35,6 +35,15 @@ namespace Unfreeze.Eternity.Battle
 
         public bool DrawBlockedThisTurn { get; internal set; }
 
+        /// <summary>Number of cards discarded from hand during this turn.</summary>
+        public int CardsDiscardedThisTurn { get; internal set; }
+
+        /// <summary>Set by 无想: movement limits of cards played this turn are doubled.</summary>
+        public bool DoubleMovementLimit { get; internal set; }
+
+        /// <summary>Set by 超限回响: the next Insight card this turn resolves one extra time.</summary>
+        public bool NextInsightDoubleArmed { get; internal set; }
+
         public IReadOnlyList<CostModifier> CostModifiers
         {
             get { return _costModifiers; }
@@ -54,12 +63,17 @@ namespace Unfreeze.Eternity.Battle
         {
             CardsPlayedThisTurn = 0;
             DrawBlockedThisTurn = false;
+            CardsDiscardedThisTurn = 0;
+            DoubleMovementLimit = false;
+            NextInsightDoubleArmed = false;
             _costModifiers.Clear();
         }
 
         internal void EndPlayerTurn()
         {
             DrawBlockedThisTurn = false;
+            DoubleMovementLimit = false;
+            NextInsightDoubleArmed = false;
             _costModifiers.Clear();
         }
     }

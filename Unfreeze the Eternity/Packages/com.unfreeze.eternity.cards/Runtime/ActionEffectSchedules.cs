@@ -209,6 +209,10 @@ namespace Unfreeze.Eternity.Cards
             {
                 return EffectConditions.TargetSurvivedThisAttack;
             }
+            if (condition == "target_survived_and_intent_is_attack")
+            {
+                return EffectConditions.TargetSurvivedAndIntentIsAttack;
+            }
             const string statusPrefix = "target_has_status:";
             if (condition.StartsWith(statusPrefix, StringComparison.Ordinal))
             {

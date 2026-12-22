@@ -5,6 +5,7 @@ Unity Editor 小插件：打开 [卡牌库 test.db](../../../卡牌库/test.db)�
 > 注意：本插件只写 SQLite。游戏运行时不直接读取 SQLite；修改后如何进入游戏见 2.6。
 
 - 包版本：0.2.0
+- 分类字段下拉：读取 `lookup_values` 的 `action_category` 域，当前含 attack / insight / equipment / status / quest / story / special / assist。
 - 目标：Unity 2022.3，Editor 专用（Windows x64）
 - 依赖：无（随包附带 SQLite 3.53.1 的 x64 原生库 `Editor/Plugins/x86_64/sqlite3.dll`）
 - 入口：`Tools > Unfreeze the Eternity > Card Database`
@@ -75,8 +76,8 @@ JSON 文本字段（`*_json`）用多行文本框显示，保存时作为普通�
 本插件修改的是 `卡牌库/test.db`；Unity 运行时使用的是 `com.unfreeze.eternity.cards` 里的生成元数据和手写 `ActionDefinition`，不是 SQLite。
 
 - **展示/元数据修改**（名称、稀有度、描述、费用、目标模式、射程等）：改完 DB 后运行 [generate_runtime_catalog.py](../../../卡牌库/tools/generate_runtime_catalog.py)，等待 Unity 重新编译，然后退出并重新进入 PlayMode。当前生成物在 [GeneratedCardMetadata.g.cs](../com.unfreeze.eternity.cards/Runtime/Content/GeneratedCardMetadata.g.cs)。
-- **战斗效果修改**（`action_effects`）：当前全部 29 张牌的 `ActionDefinition` 是 [ActionCatalog.cs](../com.unfreeze.eternity.cards/Runtime/ActionCatalog.cs) 里手写的组合。`timing`/`trigger_event`/`condition`/`duration`/`repeat` 会由 [generate_runtime_catalog.py](../../../卡牌库/tools/generate_runtime_catalog.py) 生成到 `EffectSchedules`；改这些字段后需重新运行生成器并等 Unity 重编译。效果类型、数值和其他参数组合仍只改 SQLite 不会自动改变战斗行为，需要同步修改 `ActionCatalog.cs`。
-- **当前没有仅目录行动**：29 张牌都有 `ActionDefinition`；以后新增的行动若要进入战斗，仍需在 `ActionCatalog.cs` 增加组合。
+- **战斗效果修改**（`action_effects`）：当前全部 56 张牌的 `ActionDefinition` 是 [ActionCatalog.cs](../com.unfreeze.eternity.cards/Runtime/ActionCatalog.cs) 与 [ActionCatalog.NewCards.cs](../com.unfreeze.eternity.cards/Runtime/ActionCatalog.NewCards.cs) 里手写的组合。`timing`/`trigger_event`/`condition`/`duration`/`repeat` 会由 [generate_runtime_catalog.py](../../../卡牌库/tools/generate_runtime_catalog.py) 生成到 `EffectSchedules`；改这些字段后需重新运行生成器并等 Unity 重编译。效果类型、数值和其他参数组合仍只改 SQLite 不会自动改变战斗行为，需要同步修改 `ActionCatalog.cs`。
+- **当前没有仅目录行动**：56 张牌都有 `ActionDefinition`；以后新增的行动若要进入战斗，仍需在 `ActionCatalog.cs` / `ActionCatalog.NewCards.cs` 增加组合。
 - 当前 `test.db` 是牌效果的权威源；[build_test_db.py](../../../卡牌库/tools/build_test_db.py) 的内嵌源数据已落后，不要直接 `--force` 重建覆盖它。
 
 ## 3. 代码 API

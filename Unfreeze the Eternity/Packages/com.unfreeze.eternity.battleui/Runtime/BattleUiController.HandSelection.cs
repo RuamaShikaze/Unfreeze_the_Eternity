@@ -16,6 +16,7 @@ namespace Unfreeze.Eternity.BattleUI
             public ActionPlayRequest TargetRequest;
             public bool TargetAlreadyChosen;
             public bool WaitingForTarget;
+            public bool PendingDiscard;
         }
 
         private BattleHandSelectionPanel _handSelectionPanel;
@@ -238,6 +239,49 @@ namespace Unfreeze.Eternity.BattleUI
             _handSelectionPanel.ShowSelector(data, OnHandSelectionConfirmed, CancelHandSelection);
         }
 
+        private bool TryOpenPendingDiscardSelection()
+        {
+            if (_engine == null || _handSelectionPanel == null ||
+                !_engine.HasPendingDiscard || _handSelection != null)
+            {
+                return false;
+            }
+            int count = _engine.PendingDiscardCount;
+            var candidates = new List<ActionInstance>();
+            IReadOnlyList<ActionInstance> hand = _engine.Cards.Hand;
+            for (int i = 0; i < hand.Count; i++)
+            {
+                if (hand[i] != null && hand[i].Definition != null)
+                {
+                    candidates.Add(hand[i]);
+                }
+            }
+            if (candidates.Count < count)
+            {
+                return false;
+            }
+            HandSelectionSpec spec = HandSelectionSpec.ForDeferredDiscard(count);
+            ActionInstance source = _engine.PendingDiscardSource;
+            var context = new HandSelectionContext
+            {
+                Card = source,
+                Spec = spec,
+                Candidates = candidates,
+                PendingDiscard = true,
+                TargetAlreadyChosen = false,
+                WaitingForTarget = false
+            };
+            var data = new HandSelectionViewData
+            {
+                SourceCard = source,
+                Spec = spec,
+                Candidates = candidates,
+                ConfirmLabel = "确认丢弃"
+            };
+            OpenSelectionPanel(context, data);
+            return true;
+        }
+
         private IReadOnlyList<int> GetPendingTargetSelectionIds(ActionInstance card)
         {
             if (_handSelection != null &&
@@ -292,6 +336,23 @@ namespace Unfreeze.Eternity.BattleUI
             if (!ValidateHandSelection(context, selectedIds))
             {
                 _hud.ShowToast("选牌结果已失效，请重新选择。");
+                return;
+            }
+
+            if (context.PendingDiscard)
+            {
+                try
+                {
+                    _engine.ResolvePendingDiscard(selectedIds);
+                }
+                catch (BattleRuleException exception)
+                {
+                    _hud.ShowToast("无法丢弃：" + exception.Message, 3f);
+                    return;
+                }
+                _handSelection = null;
+                _handSelectionPanel.Hide();
+                _dirty = true;
                 return;
             }
 

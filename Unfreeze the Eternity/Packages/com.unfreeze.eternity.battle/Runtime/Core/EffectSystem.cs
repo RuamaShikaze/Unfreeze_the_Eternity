@@ -48,6 +48,7 @@ namespace Unfreeze.Eternity.Battle
             Action = action ?? throw new ArgumentNullException(nameof(action));
             Request = request ?? new ActionPlayRequest();
             Actor = actor;
+            ActorOriginCellId = actor != null ? actor.CellId : 0;
             TargetUnit = targetUnit;
             CenterCellId = centerCellId;
             X = xValue;
@@ -67,6 +68,9 @@ namespace Unfreeze.Eternity.Battle
         public ActionPlayRequest Request { get; }
 
         public BattleUnit Actor { get; }
+
+        /// <summary>Cell occupied by the actor when this resolution started.</summary>
+        public int ActorOriginCellId { get; }
 
         /// <summary>Single enemy target, or null for Self / Cell targeting.</summary>
         public BattleUnit TargetUnit { get; }
@@ -491,7 +495,13 @@ namespace Unfreeze.Eternity.Battle
             }
             MovementTraits traits = context.Definition.MovementTraits | ExtraTraits;
             int consumed;
-            context.Engine.MoveUnitAlongPath(context.Actor, path, context.MovePathCursor, MaxSteps, traits, out consumed);
+            context.Engine.MoveUnitAlongPath(
+                context.Actor,
+                path,
+                context.MovePathCursor,
+                context.Engine.GetMovementStepLimit(MaxSteps),
+                traits,
+                out consumed);
             context.MovePathCursor += consumed;
         }
     }

@@ -2,6 +2,11 @@ using System;
 
 namespace Unfreeze.Eternity.Battle
 {
+    public static class BattleTags
+    {
+        public const string CounterPrepared = "counter_prepared";
+    }
+
     /// <summary>Faction that owns a battle unit.</summary>
     public enum Team
     {
@@ -51,11 +56,18 @@ namespace Unfreeze.Eternity.Battle
         Other = 2
     }
 
+    // Status/Quest/Story/Special/Assist are reserved classification labels;
+    // they currently have no dedicated battle mechanics.
     public enum ActionCategory
     {
         Attack = 0,
         Insight = 1,
-        Equipment = 2
+        Equipment = 2,
+        Status = 3,
+        Quest = 4,
+        Story = 5,
+        Special = 6,
+        Assist = 7
     }
 
     public enum TargetMode

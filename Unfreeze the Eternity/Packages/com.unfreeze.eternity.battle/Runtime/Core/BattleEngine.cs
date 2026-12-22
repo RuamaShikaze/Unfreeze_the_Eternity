@@ -30,6 +30,8 @@ namespace Unfreeze.Eternity.Battle
         private BattlePhase _phase = BattlePhase.NotStarted;
         private BattleOutcome _outcome = BattleOutcome.None;
         private bool _started;
+        private int _pendingDiscardCount;
+        private ActionInstance _pendingDiscardSource;
 
         public BattleEngine(HexMap map, BattleRules rules = null, IRandomSource random = null)
         {
@@ -98,6 +100,45 @@ namespace Unfreeze.Eternity.Battle
         public IEnemyIntentPlanner IntentPlanner { get; private set; }
 
         public IActionDefinitionResolver ActionDefinitionResolver { get; private set; }
+
+        /// <summary>Passive from 二天一流: player damage also deals equal damage of the other type.</summary>
+        public bool MirrorDamageActive { get; internal set; }
+
+        /// <summary>Passive from 月影架势: 居合 splashes around its target.</summary>
+        public bool IaiSplashActive { get; internal set; }
+
+        /// <summary>Radius of the 月影架势 splash around the primary 居合 target.</summary>
+        public int IaiSplashRadius { get; internal set; } = 2;
+
+        /// <summary>Passive from 飞燕: 居合 relocates the player behind its target.</summary>
+        public bool IaiBehindTargetActive { get; internal set; }
+
+        /// <summary>Passive from 鹫尾: additive bonus damage for 居合.</summary>
+        public int IaiDamageBonus { get; internal set; }
+
+        /// <summary>Passive from 月读: damage during a 逆构 counter resolution is doubled.</summary>
+        public bool CounterDamageDoubleActive { get; internal set; }
+
+        /// <summary>Passive from 读切架势: every successful 逆构 counter generates one 居合.</summary>
+        public bool GainIaiOnCounterActive { get; internal set; }
+
+        public bool HasPendingDiscard
+        {
+            get { return _pendingDiscardCount > 0; }
+        }
+
+        public int PendingDiscardCount
+        {
+            get { return _pendingDiscardCount; }
+        }
+
+        public ActionInstance PendingDiscardSource
+        {
+            get { return _pendingDiscardSource; }
+        }
+
+        /// <summary>True while ActionResolver is resolving a counter-prepared action.</summary>
+        public bool ResolvingPreparedAction { get; internal set; }
 
         internal IReadOnlyList<IActionPlayHandler> PlayHandlers
         {
@@ -313,6 +354,10 @@ namespace Unfreeze.Eternity.Battle
             {
                 throw new BattleRuleException("The battle has not started.");
             }
+            if (HasPendingDiscard)
+            {
+                throw new BattleRuleException("Resolve the pending discard selection before ending the turn.");
+            }
             _turnScheduler.EndPlayerTurn();
         }
 
@@ -330,6 +375,99 @@ namespace Unfreeze.Eternity.Battle
             _phase = BattlePhase.Ended;
             _outcome = outcome;
             Events.Record(BattleEventType.BattleEnded, reason ?? ("Battle ended: " + outcome), value: (int)outcome);
+        }
+
+        /// <summary>
+        /// Marks a deferred "discard one selected hand card" obligation. The obligation is
+        /// resolved through <see cref="ResolvePendingDiscard"/> after the current action or
+        /// turn-start trigger returns.
+        /// </summary>
+        internal void RequestPendingDiscard(int count, ActionInstance source)
+        {
+            if (count <= 0 || IsBattleEnded)
+            {
+                return;
+            }
+            int available = Cards.Hand.Count - (source != null && source.Zone == CardZone.Hand ? 1 : 0);
+            if (available <= 0)
+            {
+                return;
+            }
+            if (count > available)
+            {
+                count = available;
+            }
+            _pendingDiscardCount += count;
+            _pendingDiscardSource = source ?? _pendingDiscardSource;
+            Events.Record(BattleEventType.ModuleEvent,
+                "Deferred discard awaits player selection (" + _pendingDiscardCount + " card(s))",
+                cardInstanceId: source != null ? source.InstanceId : 0,
+                tag: "discard.pending");
+        }
+
+        /// <summary>
+        /// Resolves the mandatory deferred discard prompt. The IDs must refer to distinct cards
+        /// currently in hand and match the pending count.
+        /// </summary>
+        public void ResolvePendingDiscard(IReadOnlyList<int> cardIds)
+        {
+            if (_pendingDiscardCount <= 0)
+            {
+                throw new BattleRuleException("No deferred discard is pending.");
+            }
+            if (cardIds == null || cardIds.Count != _pendingDiscardCount)
+            {
+                throw new BattleRuleException(
+                    "Deferred discard requires exactly " + _pendingDiscardCount + " hand card(s).");
+            }
+            var seen = new HashSet<int>();
+            var targets = new List<ActionInstance>(cardIds.Count);
+            for (int i = 0; i < cardIds.Count; i++)
+            {
+                int instanceId = cardIds[i];
+                if (!seen.Add(instanceId))
+                {
+                    throw new BattleRuleException("Deferred discard selected the same card twice.");
+                }
+                ActionInstance card;
+                if (!Cards.TryGetCard(instanceId, out card) || card == null ||
+                    card.Zone != CardZone.Hand)
+                {
+                    throw new BattleRuleException(
+                        "Card instance #" + instanceId + " is not in hand.");
+                }
+                targets.Add(card);
+            }
+            _pendingDiscardCount = 0;
+            _pendingDiscardSource = null;
+            for (int i = 0; i < targets.Count; i++)
+            {
+                Cards.Discard(targets[i]);
+            }
+        }
+
+        public int GetMovementStepLimit(int baseSteps)
+        {
+            if (baseSteps <= 0)
+            {
+                return 0;
+            }
+            return TurnState.DoubleMovementLimit
+                ? baseSteps * 2
+                : baseSteps;
+        }
+
+        /// <summary>
+        /// Resolves effects of a card that was just discarded from hand and has a
+        /// "被丢弃视为打出" marker.
+        /// </summary>
+        internal void ResolveDiscardedCard(ActionInstance card)
+        {
+            if (card == null || IsBattleEnded)
+            {
+                return;
+            }
+            _actionResolver.ResolveDiscardedCard(card);
         }
 
         /// <summary>
@@ -540,6 +678,22 @@ namespace Unfreeze.Eternity.Battle
             }
 
             double baseCost = card.InstanceCostOverride ?? definition.BaseCost;
+            IReadOnlyList<EffectUse> effects = definition.Effects;
+            for (int i = 0; i < effects.Count; i++)
+            {
+                ICostRuleEffect rule = effects[i].Definition as ICostRuleEffect;
+                if (rule == null)
+                {
+                    continue;
+                }
+                if (rule.ForcesZeroCost(this, card, effects[i].Parameters))
+                {
+                    paidCost = 0;
+                    xValue = 0;
+                    return;
+                }
+                baseCost = rule.AdjustBaseCost(this, card, effects[i].Parameters, baseCost);
+            }
             double modified = baseCost * (100.0 + percent) / 100.0 + flat;
             paidCost = FloorCost(modified);
             xValue = 0;

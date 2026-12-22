@@ -9,11 +9,11 @@ namespace Unfreeze.Eternity.Cards
 {
     /// <summary>
     /// Runtime action directory.
-    /// All 29 cards in 卡牌库/test.db v0.2 are exposed as metadata through <see cref="All"/>.
+    /// All 56 cards in 卡牌库/test.db v0.2 are exposed as metadata through <see cref="All"/>.
     /// Battle-ready <see cref="ActionDefinition"/> objects are exposed for the actions in
     /// <see cref="SupportedIds"/>.
     /// </summary>
-    public static class ActionCatalog
+    public static partial class ActionCatalog
     {
         public static IReadOnlyList<RuntimeActionInfo> All { get; private set; }
 
@@ -119,6 +119,7 @@ namespace Unfreeze.Eternity.Cards
             var effectDefinitions = new List<IEffectDefinition>();
             effectDefinitions.AddRange(BasicEffects.All);
             effectDefinitions.AddRange(CounterEffects.All);
+            effectDefinitions.AddRange(AdvancedEffects.All);
             EffectRegistry registry = new EffectRegistry(effectDefinitions);
             EffectRegistry = registry;
 
@@ -420,17 +421,18 @@ namespace Unfreeze.Eternity.Cards
                 { "01028", kanpaku },
                 { "01029", mikazuki },
             };
+            AddNewCardDefinitions(definitions, registry, infos);
             foreach (KeyValuePair<string, ActionDefinition> entry in definitions)
             {
-                IReadOnlyList<EffectUse> effects = entry.Value.Effects;
-                for (int i = 0; i < effects.Count; i++)
+                IReadOnlyList<string> generatedIds =
+                    ActionEffectQueries.GetGeneratedActionIds(entry.Value);
+                for (int i = 0; i < generatedIds.Count; i++)
                 {
-                    GenerateCardsParameters generated = effects[i].Parameters as GenerateCardsParameters;
-                    if (generated != null && !definitions.ContainsKey(generated.GeneratedActionId))
+                    if (!definitions.ContainsKey(generatedIds[i]))
                     {
                         throw new InvalidOperationException(
                             "Action '" + entry.Key + "' generates unknown action id '" +
-                            generated.GeneratedActionId + "'.");
+                            generatedIds[i] + "'.");
                     }
                 }
             }
@@ -556,6 +558,18 @@ namespace Unfreeze.Eternity.Cards
                 "disk r6 attack",
                 "半径6六边形范围",
                 6,
+                RegionObstacleFilter.AttackRange);
+            AddDiskAreaTemplate(
+                templates,
+                "disk_r3_attack",
+                "半径3六边形范围（攻击遮挡）",
+                3,
+                RegionObstacleFilter.AttackRange);
+            AddDiskAreaTemplate(
+                templates,
+                "disk_r5_attack",
+                "半径5六边形范围（攻击遮挡）",
+                5,
                 RegionObstacleFilter.AttackRange);
             return templates;
         }

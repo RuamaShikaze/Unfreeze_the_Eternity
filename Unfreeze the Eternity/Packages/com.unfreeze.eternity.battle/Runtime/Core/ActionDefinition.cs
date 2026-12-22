@@ -155,6 +155,12 @@ namespace Unfreeze.Eternity.Battle
         /// </summary>
         public int? InstanceCostOverride { get; private set; }
 
+        /// <summary>
+        /// Cell captured by a delayed card such as 燕返·二段. The card keeps this battle-local
+        /// memory instead of changing its shared definition.
+        /// </summary>
+        public int? RecordedCellId { get; set; }
+
         public void SetInstanceCost(int cost)
         {
             if (cost < 0)

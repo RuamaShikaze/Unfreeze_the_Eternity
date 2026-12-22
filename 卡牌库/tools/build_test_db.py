@@ -961,6 +961,11 @@ LOOKUPS = [
     ("action_category", "attack", "攻击", "一般直接造成伤害的行动"),
     ("action_category", "insight", "灵光", "一般是不直接造成伤害的行动"),
     ("action_category", "equipment", "武备", "附着在角色身上、持续一般为本场战斗；不进入弃牌堆或消耗堆；战斗结束后回到构筑/牌组"),
+    ("action_category", "status", "状态", "持续效果、标记、被动状态类行动；具体机制待定"),
+    ("action_category", "quest", "任务", "任务、目标、进度类行动；具体机制待定"),
+    ("action_category", "story", "剧情", "剧情事件与分支类行动；具体机制待定"),
+    ("action_category", "special", "特殊", "不归入其他七类的特殊规则行动；具体机制待定"),
+    ("action_category", "assist", "协助者", "协助者类行动；具体机制待定"),
     ("target_mode", "self", "自身", "以施动者自身/所在格为中心，或只进行手牌选择"),
     ("target_mode", "single_enemy", "单体敌方", "选择一个敌方单位为目标"),
     ("target_mode", "cell", "指定格", "选择一个可战斗地格为效果中心/落点"),
@@ -1339,7 +1344,7 @@ def build(output: pathlib.Path, force: bool):
         report_lines.append(f"  {k}: {status_counts.get(k, 0)}")
     report_lines.append("")
     report_lines.append("== actions.category ==")
-    for k in ("attack", "insight", "equipment"):
+    for k in ("attack", "insight", "equipment", "status", "quest", "story", "special", "assist"):
         report_lines.append(f"  {k}: {category_counts.get(k, 0)}")
     report_lines.append("")
     report_lines.append("== pending 行动 ==")

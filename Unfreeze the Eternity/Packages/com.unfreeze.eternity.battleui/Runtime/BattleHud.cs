@@ -31,8 +31,8 @@ namespace Unfreeze.Eternity.BattleUI
         private RectTransform _heroHpFill;
         private Text _heroHpText;
         private Text _heroBodyText;
-        private Text _pileText;
-        private Text _pileTextBottom;
+        private readonly List<Text> _pileLabelsTop = new List<Text>();
+        private readonly List<Text> _pileLabelsBottom = new List<Text>();
         private Text _logText;
         private GameObject _logPanel;
         private Text _logButtonText;
@@ -124,16 +124,24 @@ namespace Unfreeze.Eternity.BattleUI
             hint.rectTransform.offsetMin = new Vector2(260f, -36f);
             hint.rectTransform.offsetMax = new Vector2(-260f, -8f);
 
-            _pileTextBottom = UiFactory.CreateText(
-                "PilesBottom",
-                bar.transform,
-                "抽牌 0\n弃牌 0\n消耗 0",
-                15,
-                UiPalette.Text,
-                TextAnchor.MiddleLeft,
-                false);
-            UiFactory.BottomLeft(_pileTextBottom.rectTransform, 22f, 32f, 210f, 94f);
-            _pileTextBottom.lineSpacing = 1.15f;
+            CardZone[] bottomZones = { CardZone.Draw, CardZone.Discard, CardZone.Exhaust };
+            for (int i = 0; i < bottomZones.Length; i++)
+            {
+                Button pile = CreatePileButton(
+                    "PileBottom_" + bottomZones[i],
+                    bar.transform,
+                    bottomZones[i],
+                    14,
+                    TextAnchor.MiddleLeft,
+                    false);
+                UiFactory.BottomLeft(
+                    (RectTransform)pile.transform,
+                    22f,
+                    32f + (2 - i) * 30f,
+                    210f,
+                    26f);
+                _pileLabelsBottom.Add(pile.GetComponentInChildren<Text>());
+            }
 
             EndTurnButton = UiFactory.CreateButton(
                 "EndTurn",
@@ -150,7 +158,7 @@ namespace Unfreeze.Eternity.BattleUI
             HandRoot.anchorMin = new Vector2(0.5f, 0f);
             HandRoot.anchorMax = new Vector2(0.5f, 0f);
             HandRoot.pivot = new Vector2(0.5f, 0f);
-            HandRoot.anchoredPosition = new Vector2(0f, 18f);
+            HandRoot.anchoredPosition = new Vector2(0f, 12f);
             HandRoot.sizeDelta = new Vector2(1400f, 246f);
         }
 
@@ -266,15 +274,24 @@ namespace Unfreeze.Eternity.BattleUI
             Image panel = UiFactory.CreatePanel("TopRightPanel", transform, UiPalette.Panel, true);
             UiFactory.TopRight(panel.rectTransform, 180f, 20f, 388f, 72f);
 
-            _pileText = UiFactory.CreateText(
-                "PilesTop",
-                panel.transform,
-                string.Empty,
-                15,
-                UiPalette.Text,
-                TextAnchor.MiddleLeft,
-                false);
-            UiFactory.TopLeft(_pileText.rectTransform, 14f, 12f, 190f, 48f);
+            CardZone[] topZones = { CardZone.Draw, CardZone.Discard, CardZone.Exhaust };
+            for (int i = 0; i < topZones.Length; i++)
+            {
+                Button pile = CreatePileButton(
+                    "PileTop_" + topZones[i],
+                    panel.transform,
+                    topZones[i],
+                    12,
+                    TextAnchor.MiddleCenter,
+                    true);
+                UiFactory.TopLeft(
+                    (RectTransform)pile.transform,
+                    14f + i * 60f,
+                    18f,
+                    56f,
+                    36f);
+                _pileLabelsTop.Add(pile.GetComponentInChildren<Text>());
+            }
 
             SpeedButton = UiFactory.CreateButton(
                 "Speed",
@@ -581,15 +598,81 @@ namespace Unfreeze.Eternity.BattleUI
             }
         }
 
-        internal void SetPiles(string text)
+        internal void SetPiles(int drawCount, int discardCount, int exhaustCount)
         {
-            if (_pileText != null)
+            SetPileLabels(_pileLabelsTop, drawCount, discardCount, exhaustCount, true);
+            SetPileLabels(_pileLabelsBottom, drawCount, discardCount, exhaustCount, false);
+        }
+
+        private static void SetPileLabels(
+            List<Text> labels,
+            int drawCount,
+            int discardCount,
+            int exhaustCount,
+            bool compact)
+        {
+            if (labels == null || labels.Count < 3)
             {
-                _pileText.text = text;
+                return;
             }
-            if (_pileTextBottom != null)
+            labels[0].text = PileName(CardZone.Draw, compact) + " " + drawCount;
+            labels[1].text = PileName(CardZone.Discard, compact) + " " + discardCount;
+            labels[2].text = PileName(CardZone.Exhaust, compact) + " " + exhaustCount;
+        }
+
+        private Button CreatePileButton(
+            string name,
+            Transform parent,
+            CardZone zone,
+            int fontSize,
+            TextAnchor alignment,
+            bool compact)
+        {
+            Button button = UiFactory.CreateButton(
+                name,
+                parent,
+                PileName(zone, compact) + " 0",
+                new Color(0.12f, 0.18f, 0.24f, 1f),
+                UiPalette.Text);
+            Text label = button.GetComponentInChildren<Text>();
+            label.fontSize = fontSize;
+            label.alignment = alignment;
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = Mathf.Max(8, fontSize - 3);
+            label.resizeTextMaxSize = fontSize;
+            if (alignment == TextAnchor.MiddleLeft)
             {
-                _pileTextBottom.text = text;
+                UiFactory.FullStretch(label.rectTransform, 12f, 2f, 6f, 2f);
+            }
+            else
+            {
+                UiFactory.FullStretch(label.rectTransform, 2f, 2f, 2f, 2f);
+            }
+            CardZone capturedZone = zone;
+            button.onClick.AddListener(delegate { OpenPile(capturedZone); });
+            return button;
+        }
+
+        private void OpenPile(CardZone zone)
+        {
+            if (_owner != null)
+            {
+                _owner.OpenPileView(zone);
+            }
+        }
+
+        private static string PileName(CardZone zone, bool compact)
+        {
+            switch (zone)
+            {
+                case CardZone.Draw:
+                    return compact ? "抽牌" : "抽牌堆";
+                case CardZone.Discard:
+                    return compact ? "弃牌" : "弃牌堆";
+                case CardZone.Exhaust:
+                    return compact ? "消耗" : "消耗牌堆";
+                default:
+                    return "牌堆";
             }
         }
 
@@ -756,7 +839,7 @@ namespace Unfreeze.Eternity.BattleUI
                 "Description",
                 background.transform,
                 CardInfoFormatter.Description(definition),
-                9,
+                12,
                 new Color(0.85f, 0.9f, 0.94f, 1f),
                 TextAnchor.UpperLeft,
                 false);
@@ -766,8 +849,8 @@ namespace Unfreeze.Eternity.BattleUI
             descriptionRect.offsetMin = new Vector2(8f, 32f);
             descriptionRect.offsetMax = new Vector2(-8f, -42f);
             descriptionText.resizeTextForBestFit = true;
-            descriptionText.resizeTextMinSize = 6;
-            descriptionText.resizeTextMaxSize = 9;
+            descriptionText.resizeTextMinSize = 8;
+            descriptionText.resizeTextMaxSize = 12;
             descriptionText.lineSpacing = 1.0f;
             descriptionText.verticalOverflow = VerticalWrapMode.Truncate;
 

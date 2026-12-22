@@ -221,14 +221,20 @@ namespace Unfreeze.Eternity.Battle
                     continue;
                 }
                 if (trigger.TargetUnit != null &&
-                    (context.TargetUnit == null ||
-                     context.TargetUnit.Id != trigger.TargetUnit.Id))
+                    context.TargetUnit != null &&
+                    context.TargetUnit.Id != trigger.TargetUnit.Id)
                 {
                     continue;
+                }
+                BattleUnit previousTarget = context.TargetUnit;
+                if (trigger.TargetUnit != null && context.TargetUnit == null)
+                {
+                    context.TargetUnit = trigger.TargetUnit;
                 }
                 context.Owner = trigger.Owner;
                 context.SourceAction = trigger.SourceAction;
                 trigger.Callback(context);
+                context.TargetUnit = previousTarget;
             }
         }
     }

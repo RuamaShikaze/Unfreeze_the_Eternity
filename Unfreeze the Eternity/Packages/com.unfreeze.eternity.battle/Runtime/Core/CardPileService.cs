@@ -234,10 +234,36 @@ namespace Unfreeze.Eternity.Battle
             {
                 throw new ArgumentNullException(nameof(card));
             }
+            bool discardedFromHand = card.Zone == CardZone.Hand;
             RemoveFromAllPiles(card);
             _discardPile.Add(card);
             card.Zone = CardZone.Discard;
+            if (discardedFromHand)
+            {
+                _engine.TurnState.CardsDiscardedThisTurn++;
+            }
             _engine.Events.Record(BattleEventType.CardDiscarded, card.Definition.Name + " discarded", cardInstanceId: card.InstanceId);
+            if (discardedFromHand && HasPlayWhenDiscardedRule(card.Definition))
+            {
+                _engine.ResolveDiscardedCard(card);
+            }
+        }
+
+        private static bool HasPlayWhenDiscardedRule(ActionDefinition definition)
+        {
+            if (definition == null)
+            {
+                return false;
+            }
+            IReadOnlyList<EffectUse> effects = definition.Effects;
+            for (int i = 0; i < effects.Count; i++)
+            {
+                if (effects[i].Definition is IPlayWhenDiscardedEffect)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         public void Exhaust(ActionInstance card)

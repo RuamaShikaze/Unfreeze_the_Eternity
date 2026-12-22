@@ -206,14 +206,23 @@ namespace Unfreeze.Eternity.Battle
             }
             VisitAll(definition.Effects, delegate(EffectUse effect)
             {
-                if (effect.Kind != EffectKind.GenerateCards)
+                if (effect.Kind == EffectKind.GenerateCards)
                 {
+                    GenerateCardsParameters parameters = effect.Parameters as GenerateCardsParameters;
+                    if (parameters != null && !ids.Contains(parameters.GeneratedActionId))
+                    {
+                        ids.Add(parameters.GeneratedActionId);
+                    }
                     return;
                 }
-                GenerateCardsParameters parameters = effect.Parameters as GenerateCardsParameters;
-                if (parameters != null && !ids.Contains(parameters.GeneratedActionId))
+                if (effect.Kind == EffectKind.ScheduleSecondaryCard)
                 {
-                    ids.Add(parameters.GeneratedActionId);
+                    ScheduleSecondaryCardParameters parameters =
+                        effect.Parameters as ScheduleSecondaryCardParameters;
+                    if (parameters != null && !ids.Contains(parameters.GeneratedActionId))
+                    {
+                        ids.Add(parameters.GeneratedActionId);
+                    }
                 }
             });
             return ids.AsReadOnly();

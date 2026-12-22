@@ -1,12 +1,12 @@
 # 卡牌库（行动数据库）v0.2
 
-本目录是《Unfreeze the Eternity》行动（卡牌）的结构化测试库，依据 AI交流区 2026-12-18 最新规则口径、战斗包 `ActionDefinition` 字段与根目录 `卡牌与效果.txt` 构建。
+本目录是《Unfreeze the Eternity》行动（卡牌）的结构化测试库，依据 AI交流区 2026-12-18 最新规则口径、战斗包 `ActionDefinition` 字段、第一批旧卡表 `01_卡牌与效果(1).txt` 与第二批 `01_卡牌与效果(2).txt` 构建。
 
 ## 0. 文件与结果
 
 | 文件 | 用途 |
 |---|---|
-| `test.db` | **SQLite 测试库**，已导入 29 张行动、45 条有序效果、1 条逆构变体、3 个状态、13 个关键词、5 个全局常量、7 条机制说明、13 条待补事项 |
+| `test.db` | **SQLite 测试库**，已导入 56 张行动、89 条有序效果、1 条逆构变体、3 个状态、13 个关键词、5 个全局常量、7 条机制说明、5 个区域模板、20 条待补事项 |
 | `schema.sql` | 表结构（可执行创建空库；含视图、索引） |
 | `卡牌导入总结.md` | 逐卡摘要、推补/待补说明、open_items 全表 |
 | `tools/build_test_db.py` | **历史重建脚本**：内嵌源数据已落后于当前 `test.db`，不要对当前库直接使用 `--force`（**会覆盖手工修改**） |
@@ -15,11 +15,11 @@
 | `tools/generate_runtime_catalog.py` | 从 `test.db` 生成运行时目录的 C# 展示元数据（全部行动）与效果调度声明（timing/trigger/condition/duration/repeat） |
 | `backups/test_v0.1_20261218.db` | 本次 ID/字段升级前的旧库备份（ID 仍是文本 slug） |
 | Unity 编辑器插件 | [com.unfreeze.eternity.carddb/README.md](<../Unfreeze the Eternity/Packages/com.unfreeze.eternity.carddb/README.md>)：在 Unity 内按表、按字段增删改查 `test.db` |
-| 运行时行动目录 | [com.unfreeze.eternity.cards/README.md](<../Unfreeze the Eternity/Packages/com.unfreeze.eternity.cards/README.md>)：运行时展示元数据；29 张已有战斗 `ActionDefinition` |
+| 运行时行动目录 | [com.unfreeze.eternity.cards/README.md](<../Unfreeze the Eternity/Packages/com.unfreeze.eternity.cards/README.md>)：运行时展示元数据；56 张已有战斗 `ActionDefinition` |
 
-当前导入状态：完整 17 张；含推补 6 张；有待补 6 张（01008、01011、01018、01019、01021、01022）。分类为攻击 12、灵光 14、武备 3。
+当前导入状态：完整 17 张；含推补 26 张；有待补 13 张（原 6 张：01008、01011、01018、01019、01021、01022；第二批 7 张：01033、01034、01044、01045、01049、01051、01054）。当前行动分类为攻击 21、灵光 25、武备 10；类型枚举新增状态/任务/剧情/特殊/协助者（当前各 0 张，仅分类标签，机制待定）。第二批 01030–01056 已入库并接入运行时。
 
-**卡牌 ID 规则（v0.2）**：5 位数字文本，格式为 `CCNNN`：`CC` 是 2 位角色/牌库号，`NNN` 是 3 位牌序号。当前 29 张全部按 **01 号角色/牌库** 编号为 `01001`–`01029`（按原卡表顺序）。为了保留前导 0，`action_id` 使用 TEXT 而不是 INTEGER；数据库 `CHECK` 约束要求恰好 5 位数字。`library_scope`/`owner_hero` 也暂填为 `exclusive`/`01`，需确认。
+**卡牌 ID 规则（v0.2）**：5 位数字文本，格式为 `CCNNN`：`CC` 是 2 位角色/牌库号，`NNN` 是 3 位牌序号。当前 56 张全部按 **01 号角色/牌库** 编号为 `01001`–`01056`（前 29 张按原卡表顺序，后 27 张按 `01_卡牌与效果(2).txt` 顺序）。为了保留前导 0，`action_id` 使用 TEXT 而不是 INTEGER；数据库 `CHECK` 约束要求恰好 5 位数字。`library_scope`/`owner_hero` 也暂填为 `exclusive`/`01`，需确认。
 
 > 数据库是 SQLite，直接用 DB Browser for SQLite、SQLite CLI、Python 等都能打开和修改。库内所有中文内容均为 UTF-8。若你更希望换成别的库（如 MySQL/SQL Server）或导出成 Excel，请告诉我，结构可以直接导出/迁移。
 
@@ -75,8 +75,8 @@ for row in con.execute(
 ### 1.2 运行时行动目录（战斗/UI）
 
 - [com.unfreeze.eternity.cards](<../Unfreeze the Eternity/Packages/com.unfreeze.eternity.cards/README.md>) 从本库生成 C# 元数据，玩家运行时不需要携带 SQLite。
-- 全部 29 张都有展示元数据（中英文名、稀有度、费用、目标模式、射程、描述、关键词、所属库/主角）。
-- 当前全部 29 张均有战斗 `ActionDefinition`：`01001`–`01029`，均由共享效果基元 + 参数组合；没有 metadata-only 行动。
+- 全部 56 张都有展示元数据（中英文名、稀有度、费用、目标模式、射程、描述、关键词、所属库/主角）。
+- 当前全部 56 张均有战斗 `ActionDefinition`：`01001`–`01056`，均由共享效果基元 + 参数组合；没有 metadata-only 行动。
 - 效果基元落地交接（2026-12-20）：[战斗机制会话：效果基元化落地交接](../AI交流区/战斗机制会话_给卡牌与UI会话_效果基元化落地交接_20261220.md)。
 - 修改本库的名称/稀有度/描述后运行 `python 卡牌库/tools/generate_runtime_catalog.py` 重新生成；`--check` 可检查是否过期。战斗效果（`action_effects`）需同步修改 `com.unfreeze.eternity.cards/Runtime/ActionCatalog.cs`。
 - UI 会话提出的 C2 每牌操作序列尚未加入该目录。
@@ -91,7 +91,7 @@ for row in con.execute(
 | `name_zh` | TEXT UNIQUE | 是 | 中文名；对应 `Name` |
 | `name_en` | TEXT UNIQUE | 是 | 英文名（本库扩展；当前为暂译） |
 | `rarity` | TEXT | 是 | 稀有度代码（本库扩展；暂定档位 `common/uncommon/rare/epic/legendary`，中文标签见 `lookup_values`） |
-| `category` | TEXT | 是 | `attack` 攻击 / `insight` 灵光 / `equipment` 武备；对应 `Category` |
+| `category` | TEXT | 是 | `attack` 攻击 / `insight` 灵光 / `equipment` 武备 / `status` 状态 / `quest` 任务 / `story` 剧情 / `special` 特殊 / `assist` 协助者；对应 `Category`。后五类当前仅分类标签，机制待定 |
 | `cost_kind` | TEXT | 是 | `fixed` 固定费用 / `x` X费；对应 `CostKind` |
 | `base_cost` | REAL NULL | 固定时必填 | 固定费用；X 费必须为 NULL；对应 `BaseCost` |
 | `target_mode` | TEXT | 是 | `self` 自身 / `single_enemy` 单体敌方 / `cell` 指定格；对应 `TargetMode`。只选手牌的行动（如见切）也记为 `self`，实际手牌通过 `ActionPlayRequest.SelectedCardIds` 选择 |
@@ -128,7 +128,7 @@ for row in con.execute(
 | 字段 | 说明 |
 |---|---|
 | `description` | 规范化卡面描述 |
-| `source_line` / `source_text` | 在 `卡牌与效果.txt` 中的行号与原文，便于追溯 |
+| `source_line` / `source_text` | 在 `01_卡牌与效果(1).txt`（前 29 张）或 `01_卡牌与效果(2).txt`（后 27 张）中的行号与原文，便于追溯 |
 | `category_source` / `target_mode_source` / `range_source` / `area_source` | 各字段来源：`card_text` 卡面 / `rule` 规则 / `inferred` 推补 / `pending` 待补 |
 | `play_restriction` / `play_restriction_source` | 打出限制与来源；如虚无刀界 `draw_pile_empty` |
 | `review_status` / `review_note` / `notes` | 校核状态（complete/inferred/pending）、自动推补摘要、人工假设说明 |
@@ -166,14 +166,14 @@ SELECT domain, code, label_zh FROM lookup_values ORDER BY domain, code;
 
 数据来源优先级：主创最新答复 > `AI交流区/主控_决策记录.md` > `00_项目基本设定总览_v0.2.md` > 战斗会话规则口径 > 旧稿。本库采用 2026-12-18 最新版，并处理了以下冲突：
 
-- `卡牌与效果.txt` 里「初始拥有两次准备上限」已作废；准备区按容量+队列管理，**初始容量 1**。三日月按最新口径解释为**准备区容量 +1**。
+- 第一批卡表中「初始拥有两次准备上限」已作废；准备区按容量+队列管理，**初始容量 1**。三日月按最新口径解释为**准备区容量 +1**。
 - 见切原文未标 `[消耗]`；按最新口径 **补为消耗**（`actions.exhaust=1`），且见切本身带「消耗」。
 - **X 费受费用修正影响**；X 是修正前的变量，效果使用该 X 值。时尺为 50、镰鼬 -20% 时，实付 50、效果 X=62.5。费用置零 → 实付 0、X=0。结算后的费用变化不追溯本次 X。
 - **数值取整总则**：全程浮点，只在最终落地向下取整；中间量（X、系数、溢出等）不取整，不同独立结算项分别取整。例：裁风 X=62.5 → x/4=15.625 → 15。
 - 费用修正全部计算完成后向下取整，下限 0；不再先取整再加固定值。
 - 时尺不设硬上限；武备战斗结束后回到构筑/牌组。
 - 行动范围默认遮挡：攻击/伤害、灵光、移动类默认 `AttackRange`；传送、增益类默认 `None`；这是新建模板时的默认，不追溯覆盖已有模板的显式设置，且需要按模板用途分类确定（不能只靠地图 `RegionKind`）。
-- 战斗包 v0.2.0 已落地效果基元层，但战斗规则仍按旧默认（X 不受修正、时尺上限占位 999、中间取整、武备战终待定等），这些属于战斗会话待同步项，不影响本库数据已按最新口径记录。
+- 战斗包 v0.3.0 已落地效果基元层及第二批机制，但战斗规则仍按旧默认（X 不受修正、时尺上限占位 999、中间取整、武备战终待定等），这些属于战斗会话待同步项，不影响本库数据已按最新口径记录。
 - **v0.2 卡牌字段变更**（主创 2026-12-18 要求）：卡牌 ID 改为 5 位数字 `CCNNN`（当前全部按 01 号角色/牌库分配）；`name` 拆为 `name_zh`（中文名）和 `name_en`（英文名）；新增 `rarity` 稀有度字段。英文名和稀有度暂按理解补齐，需校对。
 
 ## 5. 如何修改（你来做修改）
@@ -289,7 +289,7 @@ VALUES ('effect_type', 'my_effect', '自定义效果', '说明');
 
 ## 6. 与战斗包对接时的实现缺口（给战斗/实现会话）
 
-本库数据已尽量按 `ActionDefinition` 对齐。`effect_type` → 战斗效果基元 ID 的固定映射见卡牌包 `Runtime/ActionEffectTypeMap.cs`；test.db v0.2 的 21 种类型现在都已有实现基元。下列效果/字段仍需要战斗机制或内容层继续接线，不是数据问题：
+本库数据已尽量按 `ActionDefinition` 对齐。`effect_type` → 战斗效果基元 ID 的固定映射见卡牌包 `Runtime/ActionEffectTypeMap.cs`；test.db v0.2 的 42 种类型现在都已有实现基元。下列效果/字段仍需要战斗机制或内容层继续接线，不是数据问题：
 
 - `play_restriction` 已有战斗包字段/检查（`ActionDefinition.PlayRestriction` / `BattleEngine.GetPlayRestrictionFailure`）；主创已确认 01025 使用“抽牌堆为空”，卡牌会话把数据写入定义即可。范围中心按主创确认使用角色中心，effect 级 `area_center=target_cell` 残留应忽略/修正。
 - `move_with_damage`、`summon.unit`、kill/no-kill 分支等已有接口；01019 的动态射程/落点校验已由战斗包支持，01008 嘲讽半径 provider 已在 BattleFlow 接入；01008 应使用 `new SummonUnitParameters(new Decoy())`；01019 的 UI 多选流程仍待 UI 会话。
@@ -303,7 +303,8 @@ VALUES ('effect_type', 'my_effect', '自定义效果', '说明');
 
 ## 7. 来源
 
-- [卡牌与效果.txt](<../卡牌与效果.txt>)
+- [第一批卡牌文本](<../01_卡牌与效果(1).txt>)
+- [第二批卡牌文本](<../01_卡牌与效果(2).txt>)
 - [主控_决策记录.md](../AI交流区/主控_决策记录.md)（2026-12-18 最新版）
 - [卡牌会话：行动字段与test库交付 v0.2](../AI交流区/卡牌会话_行动字段与test库交付_v0.2_20261218.md)
 - [卡牌会话：运行时行动目录 v0.1](../AI交流区/卡牌会话_运行时行动目录_v0.1_20261218.md)
@@ -319,4 +320,4 @@ VALUES ('effect_type', 'my_effect', '自定义效果', '说明');
 
 ## 8. 校验
 
-`python 卡牌库/tools/validate_test_db.py` 当前结果：错误 0、警告 0；`integrity_check=ok`、`foreign_key_check=ok`。行数：actions 29、action_effects 45、action_keywords 32、keywords 13、area_templates 1、status_definitions 3、action_variants 1、battle_constants 5、mechanics 7、open_items 13、lookup_values 104。校核状态：完整 0、含推补 27、有待补 2。
+`python 卡牌库/tools/validate_test_db.py` 当前结果：错误 0、警告 0；`integrity_check=ok`、`foreign_key_check=ok`。行数：actions 56、action_effects 89、action_keywords 64、keywords 13、area_templates 5、status_definitions 3、action_variants 1、battle_constants 5、mechanics 7、open_items 20、lookup_values 130。校核状态：完整 17、含推补 26、有待补 13。

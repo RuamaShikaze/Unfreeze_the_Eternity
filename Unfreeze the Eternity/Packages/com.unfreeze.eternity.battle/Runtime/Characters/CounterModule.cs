@@ -23,7 +23,7 @@ namespace Unfreeze.Eternity.Battle.Characters
     /// </summary>
     public sealed class CounterModule : IActionPlayHandler, IDamageInterceptionModule, IRoundEndListener
     {
-        public const string CounterTag = "counter_prepared";
+        public const string CounterTag = BattleTags.CounterPrepared;
 
         private readonly BattleEngine _engine;
         private readonly List<ActionInstance> _prepared = new List<ActionInstance>();
@@ -168,6 +168,19 @@ namespace Unfreeze.Eternity.Battle.Characters
                 targetUnitId: segment.Source != null ? segment.Source.Id : 0,
                 tag: "counter.triggered");
             _engine.ResolvePreparedAction(card, new EffectTriggerInfo(segment.Source, segment), playRequest);
+            if (_engine.GainIaiOnCounterActive && !_engine.IsBattleEnded)
+            {
+                ActionDefinition iai = _engine.ResolveActionDefinition("01015");
+                if (iai != null)
+                {
+                    ActionInstance generated = _engine.Cards.CreateCard(iai);
+                    _engine.Cards.PlaceCard(generated, CardZone.Hand, true);
+                    _engine.Events.Record(BattleEventType.ModuleEvent,
+                        "Counter success generated one 居合",
+                        cardInstanceId: generated.InstanceId,
+                        tag: "counter.gain_iai");
+                }
+            }
             return true;
         }
 

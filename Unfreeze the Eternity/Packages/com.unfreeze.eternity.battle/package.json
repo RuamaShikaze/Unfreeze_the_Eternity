@@ -1,6 +1,6 @@
 {
   "name": "com.unfreeze.eternity.battle",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "displayName": "Unfreeze the Eternity - Battle Core",
   "description": "Pure C# combat rules, timing, damage, deck and counter modules for Unfreeze the Eternity.",
   "unity": "2022.3",

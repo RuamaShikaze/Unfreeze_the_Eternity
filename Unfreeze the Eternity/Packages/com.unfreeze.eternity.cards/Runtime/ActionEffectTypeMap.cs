@@ -35,7 +35,28 @@ namespace Unfreeze.Eternity.Cards
                 { "move_with_damage", EffectIds.MoveWithDamage },
                 { "refund_time_ruler", EffectIds.RefundTimeRuler },
                 { "set_instance_cost", EffectIds.SetInstanceCost },
-                { "summon_unit", EffectIds.SummonUnit }
+                { "summon_unit", EffectIds.SummonUnit },
+                { "discard_selected_hand_cards", EffectIds.DiscardSelectedHandCards },
+                { "discard_deferred_hand_card", EffectIds.DiscardDeferredHandCard },
+                { "move_away_from_target", EffectIds.MoveAwayFromTarget },
+                { "schedule_secondary_card", EffectIds.ScheduleSecondaryCard },
+                { "teleport_recorded", EffectIds.TeleportRecorded },
+                { "mirror_damage_type", EffectIds.MirrorDamageType },
+                { "interrupt_move_intent", EffectIds.InterruptMoveIntent },
+                { "modify_iai_splash", EffectIds.ModifyIaiSplash },
+                { "modify_iai_behind", EffectIds.ModifyIaiBehind },
+                { "modify_iai_damage", EffectIds.ModifyIaiDamage },
+                { "double_counter_damage", EffectIds.DoubleCounterDamage },
+                { "gain_iai_on_counter", EffectIds.GainIaiOnCounter },
+                { "arm_next_insight_double", EffectIds.ArmNextInsightDouble },
+                { "play_exhausted_iai", EffectIds.PlayExhaustedIai },
+                { "double_movement_limit", EffectIds.DoubleMovementLimit },
+                { "play_when_discarded", EffectIds.PlayWhenDiscarded },
+                { "cost_zero_when_counter_marked", EffectIds.CostZeroWhenCounterMarked },
+                { "cost_reduction_per_discard", EffectIds.CostReductionPerDiscard },
+                { "damage_per_insight_in_hand", EffectIds.DamagePerInsightInHand },
+                { "damage_area_shield_break_repeat", EffectIds.DamageAreaShieldBreakRepeat },
+                { "sector_damage", EffectIds.SectorDamage }
             });
 
         public static IReadOnlyDictionary<string, string> All

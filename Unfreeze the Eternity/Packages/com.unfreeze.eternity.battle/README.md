@@ -1,11 +1,13 @@
 # Unfreeze the Eternity — 战斗核心包
 
 包名：`com.unfreeze.eternity.battle`  
-版本：`0.2.0`  
+版本：`0.3.0`  
 目标：Unity 2022.3，核心逻辑为纯 C#，不依赖 `UnityEngine`。  
 规则口径：[战斗会话规则口径确认 v0.1](../../../AI交流区/战斗会话_规则口径确认_v0.1_20261218.md)（主创答复与实现默认口径都记录在那里）。
 
 本包是战斗**逻辑**，不含具体卡牌效果设计、敌人 AI、界面与表现。卡牌设计/内容会话负责每张 `ActionDefinition` 的类别、费用、射程、范围模板与效果基元引用/参数组合；敌人 AI/内容会话负责意图规划；UI 会话负责输入与展示。
+
+行动分类枚举 `ActionCategory` 现包含 Attack / Insight / Equipment / Status / Quest / Story / Special / Assist；后五类当前仅为分类标签，尚未定义专属战斗机制。
 
 ## 1. 程序集与目录
 
@@ -174,7 +176,7 @@ engine.Damage.Deal(new DamageSegment
 | `counter.mark` | `MarkCounterParameters` | 选择/自动选择一张合法手牌标记为逆构准备牌（排除自身与已标记牌） |
 | `counter.increase_capacity` | `CounterCapacityParameters` | 本场战斗内提高逆构准备区容量 |
 
-21 种 `effect_type` 现在都有对应基元。当前 29 张已接入牌使用 `damage.single`、`damage.area`、`move.path`、`move.with_damage`、`generate.cards`、`counter.mark` 等能力；新增只使用现有能力的牌时不需要新增 C# 效果类。
+42 种 `effect_type` 现在都有对应基元。当前 56 张已接入牌使用 `damage.single`、`damage.area`、`move.path`、`move.with_damage`、`generate.cards`、`counter.mark`，以及第二批的弃牌选择、费用规则、居合/逆构架势、意图打断、额外打出与延迟派生等共享基元（`AdvancedEffects`）；新增只使用现有能力的牌时不需要新增 C# 效果类。
 
 ### 扩展基元行为说明
 

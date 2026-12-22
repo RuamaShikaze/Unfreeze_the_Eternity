@@ -66,12 +66,20 @@ namespace Unfreeze.Eternity.Battle
 
     public sealed class DamageAreaParameters : EffectParameters
     {
-        public DamageAreaParameters(int amount, DamageType type, Team? targetTeam = Team.Enemy)
-            : this(ValueExpression.Constant(amount), type, targetTeam)
+        public DamageAreaParameters(
+            int amount,
+            DamageType type,
+            Team? targetTeam = Team.Enemy,
+            bool centerOnActor = false)
+            : this(ValueExpression.Constant(amount), type, targetTeam, centerOnActor)
         {
         }
 
-        public DamageAreaParameters(ValueExpression amount, DamageType type, Team? targetTeam = Team.Enemy)
+        public DamageAreaParameters(
+            ValueExpression amount,
+            DamageType type,
+            Team? targetTeam = Team.Enemy,
+            bool centerOnActor = false)
         {
             EffectValueRules.RequireNonNegativeConstant(amount, nameof(amount));
             if (!Enum.IsDefined(typeof(DamageType), type))
@@ -85,6 +93,7 @@ namespace Unfreeze.Eternity.Battle
             Amount = amount;
             Type = type;
             TargetTeam = targetTeam;
+            CenterOnActor = centerOnActor;
         }
 
         public ValueExpression Amount { get; }
@@ -92,6 +101,9 @@ namespace Unfreeze.Eternity.Battle
         public DamageType Type { get; }
 
         public Team? TargetTeam { get; }
+
+        /// <summary>Center the area on the actor's current cell after movement/teleport effects.</summary>
+        public bool CenterOnActor { get; }
     }
 
     public sealed class DrawCardsParameters : EffectParameters
@@ -324,6 +336,10 @@ namespace Unfreeze.Eternity.Battle
                 return;
             }
             int amount = parameters.Amount.EvaluateInt(context);
+            if (context.Definition.Id == "01015" && context.Engine.IaiDamageBonus != 0)
+            {
+                amount += context.Engine.IaiDamageBonus;
+            }
             if (amount <= 0)
             {
                 return;
@@ -364,8 +380,11 @@ namespace Unfreeze.Eternity.Battle
             {
                 return;
             }
+            int centerCellId = parameters.CenterOnActor && context.Actor != null
+                ? context.Actor.CellId
+                : context.CenterCellId;
             IReadOnlyList<RegionPlacement> placements =
-                context.GetAreaCells(context.CenterCellId, null);
+                context.GetAreaCells(centerCellId, null);
             var hit = new HashSet<int>();
             for (int i = 0; i < placements.Count; i++)
             {
@@ -561,7 +580,7 @@ namespace Unfreeze.Eternity.Battle
                 context.Actor,
                 path,
                 context.MovePathCursor,
-                parameters.MaxSteps,
+                context.Engine.GetMovementStepLimit(parameters.MaxSteps),
                 traits,
                 out consumed);
             context.MovePathCursor += consumed;

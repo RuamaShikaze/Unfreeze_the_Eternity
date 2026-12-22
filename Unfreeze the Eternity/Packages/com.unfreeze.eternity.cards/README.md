@@ -4,8 +4,9 @@
 
 ## 当前交付
 
-- **展示目录**：`ActionCatalog.All` / `TryGetInfo` / `GetInfo` 暴露全部 29 张牌（中英文名、稀有度、费用、目标、射程、范围模板、消耗、描述、关键词、所属库/主角）。
-- **战斗定义**：`ActionCatalog.SupportedDefinitions` / `GetDefinition` / `CreateSupportedDefinitionMap()` 暴露全部 29 个已接入战斗包的 `ActionDefinition`（共享基元引用 + 本牌参数）：
+- **展示目录**：`ActionCatalog.All` / `TryGetInfo` / `GetInfo` 暴露全部 56 张牌（中英文名、稀有度、费用、目标、射程、范围模板、消耗、描述、关键词、所属库/主角）。
+- **分类枚举**：`ActionCategory` 支持攻击/灵光/武备/状态/任务/剧情/特殊/协助者八类；当前 56 张仍只使用前三类，后五类为预留分类标签，尚无对应战斗机制。
+- **战斗定义**：`ActionCatalog.SupportedDefinitions` / `GetDefinition` / `CreateSupportedDefinitionMap()` 暴露全部 56 个已接入战斗包的 `ActionDefinition`（共享基元引用 + 本牌参数）：
 
 | ID | 中文名 | 行为 |
 |---|---|---|
@@ -39,7 +40,7 @@
 | 01028 | 看破 | 30 费，自身，生成 2 张 01005 见切 |
 | 01029 | 三日月 | 20 费，自身，装备；本场战斗准备区容量 +1 |
 
-全部 29 张目前都有战斗用 `ActionDefinition`；数据校核状态和 `open_items` 仍以数据库为准。`01008` 的半径 2 与 `01025` 的角色中心按主创确认口径接入运行时，数据库中的对应参数同步状态以 `卡牌库/test.db` 为准。
+全部 56 张目前都有战斗用 `ActionDefinition`；第二批 01030–01056 的 27 张已全部接入，逐卡行为见 [卡牌库导入总结](../../../卡牌库/卡牌导入总结.md) 与 `Runtime/ActionCatalog.NewCards.cs`。数据校核状态和 `open_items` 仍以数据库为准。`01008` 的半径 2 与 `01025` 的角色中心按主创确认口径接入运行时，数据库中的对应参数同步状态以 `卡牌库/test.db` 为准。
 
 ## 使用
 
@@ -68,18 +69,18 @@ string description = info.Description;
 bool playable = ActionCatalog.IsSupported(info.Id);
 ```
 
-生成牌仍共享同一份定义：`ActionCatalog.GetDefinition("01014")` 生成的 01015、`ActionCatalog.GetDefinition("01028")` 生成的 01005，都引用目录里同一个 `ActionDefinition` 实例。效果基元也是共享单例；29 张牌中的伤害、移动、生成牌、逆构标记、触发、条件分支和重复等分别引用战斗包/角色包中的同一个基元定义，不同数值只体现在每张牌的参数对象里。
+生成牌仍共享同一份定义：`ActionCatalog.GetDefinition("01014")` 生成的 01015、`ActionCatalog.GetDefinition("01028")` 生成的 01005，都引用目录里同一个 `ActionDefinition` 实例。效果基元也是共享单例；56 张牌中的伤害、移动、生成牌、逆构标记、触发、条件分支、弃牌选择与重复等分别引用战斗包/角色包中的同一个基元定义，不同数值只体现在每张牌的参数对象里。
 
 ## 效果基元与生成牌解析
 
-- `ActionCatalog.EffectRegistry`：通用基元（`BasicEffects`）与逆构基元（`CounterEffects`）的 ID 注册表；按 ID 取定义失败会抛 `KeyNotFoundException`。
-- `ActionEffectSchedules`：把数据库生成的 `GeneratedCardMetadata.EffectSchedules` 转成战斗包的 `EffectMetadata` / 条件 / 重复次数表达式。当前 `01013`、`01016`、`01018`、`01024`、`01027` 的 timing、触发事件、条件、持续时间和 repeat 字段由生成数据驱动；效果类型与数值参数仍在 `ActionCatalog.cs`。
-- 29 张牌的拼接写法见 `Runtime/ActionCatalog.cs`：`AddEffect(registry, ActionEffectTypeMap.GetEffectId(effect_type), 参数)`；触发/条件/重复使用 `EffectMetadata` 与 `sequence.effect` / `conditional.effect` / `repeat.effect`，不再使用每牌一个的 `DelegateInstruction` 或 `*Instruction`。
+- `ActionCatalog.EffectRegistry`：通用基元（`BasicEffects`）、逆构基元（`CounterEffects`）与第二批共享基元（`AdvancedEffects`）的 ID 注册表；按 ID 取定义失败会抛 `KeyNotFoundException`。
+- `ActionEffectSchedules`：把数据库生成的 `GeneratedCardMetadata.EffectSchedules` 转成战斗包的 `EffectMetadata` / 条件 / 重复次数表达式。当前 `01013`、`01016`、`01018`、`01024`、`01027`，以及第二批的 `01039`、`01045`、`01053` 等行的 timing、触发事件、条件、持续时间和 repeat 字段由生成数据驱动；效果类型与数值参数仍在 `ActionCatalog.cs` / `ActionCatalog.NewCards.cs`。
+- 56 张牌的拼接写法见 `Runtime/ActionCatalog.cs`（前 29 张）与 `Runtime/ActionCatalog.NewCards.cs`（01030–01056）：`AddEffect(registry, ActionEffectTypeMap.GetEffectId(effect_type), 参数)`；触发/条件/重复使用 `EffectMetadata` 与 `sequence.effect` / `conditional.effect` / `repeat.effect`，不再使用每牌一个的 `DelegateInstruction` 或 `*Instruction`。
 - `ActionCatalogDefinitionResolver.Instance`：把 `ActionCatalog.TryGetDefinition` 暴露给战斗包的 `IActionDefinitionResolver`。战斗引擎若要执行 `generate.cards`，必须在战斗开始前（场景/工厂组装阶段）调用 `engine.SetActionDefinitionResolver(...)`；`TestBattleEngineFactory` 已接入。
 - UI 通过 `EffectKind`、参数对象和 `ActionEffectQueries` 读取信息，不再模式匹配具体 instruction 类型。
-- `ActionEffectTypeMap` 是固定的数据库 `effect_type` → 战斗效果基元 ID 映射；`ActionEffectTypeMap.All` 可供后续生成器/校验工具读取，未知 `effect_type` 会显式抛异常。test.db v0.2 的 21 种类型现已全部对应到已实现基元。
+- `ActionEffectTypeMap` 是固定的数据库 `effect_type` → 战斗效果基元 ID 映射；`ActionEffectTypeMap.All` 可供后续生成器/校验工具读取，未知 `effect_type` 会显式抛异常。test.db v0.2 的 42 种类型现已全部对应到已实现基元。
 
-### 固定映射（test.db v0.2 的 21 种 effect_type）
+### 固定映射（test.db v0.2 的 42 种 effect_type）
 
 | `effect_type` | 基元 ID | 当前状态 |
 |---|---|---|
@@ -104,6 +105,27 @@ bool playable = ActionCatalog.IsSupported(info.Id);
 | `refund_time_ruler` | `time.refund` | 已实现 |
 | `set_instance_cost` | `cost.set_instance` | 已实现 |
 | `summon_unit` | `summon.unit` | 已实现 |
+| `discard_selected_hand_cards` | `discard.selected_hand` | 已实现 |
+| `discard_deferred_hand_card` | `discard.deferred` | 已实现 |
+| `move_away_from_target` | `move.away_from_target` | 已实现 |
+| `schedule_secondary_card` | `schedule.secondary_card` | 已实现 |
+| `teleport_recorded` | `teleport.recorded` | 已实现 |
+| `mirror_damage_type` | `damage.mirror_type` | 已实现 |
+| `interrupt_move_intent` | `intent.interrupt_move` | 已实现 |
+| `modify_iai_splash` | `iai.splash` | 已实现 |
+| `modify_iai_behind` | `iai.behind` | 已实现 |
+| `modify_iai_damage` | `iai.damage_bonus` | 已实现 |
+| `double_counter_damage` | `counter.damage_double` | 已实现 |
+| `gain_iai_on_counter` | `counter.gain_iai` | 已实现 |
+| `arm_next_insight_double` | `insight.double_next` | 已实现 |
+| `play_exhausted_iai` | `exhaust.play_iai` | 已实现 |
+| `double_movement_limit` | `movement.double_limit` | 已实现 |
+| `play_when_discarded` | `discard.play_when_discarded` | 已实现 |
+| `cost_zero_when_counter_marked` | `cost.zero_when_counter_marked` | 已实现 |
+| `cost_reduction_per_discard` | `cost.reduction_per_discard` | 已实现 |
+| `damage_per_insight_in_hand` | `damage.per_insight_in_hand` | 已实现 |
+| `damage_area_shield_break_repeat` | `damage.area_shield_break_repeat` | 已实现 |
+| `sector_damage` | `damage.sector` | 已实现 |
 
 映射关系固定；后续生成器必须使用上表，不能按卡牌另造基元 ID。
 
@@ -118,11 +140,11 @@ python 卡牌库/tools/generate_runtime_catalog.py
 python 卡牌库/tools/generate_runtime_catalog.py --check
 ```
 
-输出：`Runtime/Content/GeneratedCardMetadata.g.cs`，类 `GeneratedCardMetadata`（生成 29 个 `RuntimeActionInfo` 与 45 条 `RuntimeActionEffectSchedule`）。生成器已读取 `action_effects` 的 `timing`、`trigger_event`、`condition`、`duration_kind`、`duration_rounds`、`repeat`、`repeat_count_formula` 与 `each_repeat_is_segment`，`ActionEffectSchedules` 会使用这些数据构造触发元数据、条件与 repeat 次数。战斗用 `ActionDefinition` 的 29 个效果类型/数值/参数组合仍在 `Runtime/ActionCatalog.cs` 中手写；修改这些内容时仍需同步该文件。当前范围模板几何（`disk_r1_attack`、`disk_r2 attack`、`disk r6 attack`）也在 `ActionCatalog.cs` 中镜像，修改 `area_templates` 后需同步。
+输出：`Runtime/Content/GeneratedCardMetadata.g.cs`，类 `GeneratedCardMetadata`（生成 56 个 `RuntimeActionInfo` 与 89 条 `RuntimeActionEffectSchedule`）。生成器已读取 `action_effects` 的 `timing`、`trigger_event`、`condition`、`duration_kind`、`duration_rounds`、`repeat`、`repeat_count_formula` 与 `each_repeat_is_segment`，`ActionEffectSchedules` 会使用这些数据构造触发元数据、条件与 repeat 次数。战斗用 `ActionDefinition` 的 56 张牌效果类型/数值/参数组合在 `Runtime/ActionCatalog.cs` 与 `Runtime/ActionCatalog.NewCards.cs` 中手写；修改这些内容时仍需同步该文件。当前范围模板几何（`disk_r1_attack`、`disk_r2 attack`、`disk r6 attack`、`disk_r3_attack`、`disk_r5_attack`）也在 `ActionCatalog.cs` 中镜像，修改 `area_templates` 后需同步。
 
 ## 当前剩余事项
 
-- 全部 29 张牌的战斗 `ActionDefinition` 已接入；主创确认的 01010 移动→伤害→移动、01019 射程=烧掉手牌数 X、01008 诱饵使用 `Decoy`（1 HP、半径 2）、01025 角色中心且抽牌堆为空时可打出，均已接入。引擎已提供 X 费/费用修正、动态射程、打出限制、落点前置校验、`Decoy` 召唤模板、统一选牌需求查询和 `TauntStatusRangeProvider`。
+- 全部 56 张牌的战斗 `ActionDefinition` 已接入；第二批包含延迟派生牌、意图打断、弃牌选择、居合/逆构架势、额外灵光打出、消耗堆居合等机制；主创确认的 01010 移动→伤害→移动、01019 射程=烧掉手牌数 X、01008 诱饵使用 `Decoy`（1 HP、半径 2）、01025 角色中心且抽牌堆为空时可打出，均已接入。引擎已提供 X 费/费用修正、动态射程、打出限制、落点前置校验、`Decoy` 召唤模板、统一选牌需求查询和 `TauntStatusRangeProvider`。
 - `卡牌库/test.db` 中 `01008` 的 `taunt_radius=1`、`taunt` 状态规则半径 1，以及 `01025` effect 级 `area_center=target_cell` 仍是旧数据；运行时已按主创确认口径处理，数据库同步待完成。
 - 01013 的 `CardTargeted` 已按主创确认实现：条件在选目标时判定，返还延迟到目标牌结算后；触发绑定目标，重复施加只累加状态/触发的持续轮数，不新增实例或叠加层数。01018/01024 暂按“装备后持续到战斗结束”接入；战斗包已支持牌离开 `Attached` 时移除其来源触发器（`TriggerRegistry.RemoveBySource`），用于后续卸下/破坏附件清理。
 - UI 会话提出的 C2 每牌有序操作序列（`select_hand_cards` / `move_path` 等输入步骤）尚未建模；当前目录提供基础字段与 `Description`。
@@ -134,4 +156,4 @@ python 卡牌库/tools/generate_runtime_catalog.py --check
 dotnet run --project Tools/CardCatalog.Tests/CardCatalog.Tests.csproj -c Release
 ```
 
-20 项通过：全量元数据、目录查找、可用性、29 个战斗定义的结构、21 种 effect_type 固定映射与全部实现校验、基元共享单例、非法 ID/参数早失败、生成牌按 ID 解析与前置失败、打击/绝空/回避/生成牌/见切标记的实际战斗验证、新接入牌的区域/丢弃抽牌/消耗计数组合验证、`CardTargeted` 触发、击杀/未击杀分支、装备触发、按已打牌数重复、X 费/费用改写/诱饵/移动→伤害→移动/选牌传送/抽牌限制的实际战斗验证、见切自动选牌跳过已标记牌与标记基元参数。
+26 项通过：全量元数据、目录查找、可用性、56 个战斗定义的结构、42 种 effect_type 固定映射与全部实现校验、基元共享单例、非法 ID/参数早失败、生成牌按 ID 解析与前置失败、打击/绝空/回避/生成牌/见切标记的实际战斗验证、新接入牌的区域/丢弃抽牌/消耗计数组合验证、`CardTargeted` 触发、击杀/未击杀分支、装备触发、按已打牌数重复、X 费/费用改写/诱饵/移动→伤害→移动/选牌传送/抽牌限制的实际战斗验证、见切自动选牌跳过已标记牌与标记基元参数，以及第二批 27 张的弃牌/成本/延迟/架势/意图/区域/触发机制验证。
