@@ -44,7 +44,6 @@ D:\Unfreeze the Eternity\
 ├─ 卡牌库\                     行动 SQLite 测试库 v0.2（test.db、schema、tools、backups）
 ├─ 敌人库\                     敌人 SQLite 测试库 v0.4（test.db、schema、tools、regions_export）
 ├─ 美术资源\                   01 号主角立绘初稿
-├─ AI交流区\                   本地开发与协作记录（仅本地保留，不纳入仓库）
 ├─ 《Unfreeze the Eternity》...单页说明书（初版）.docx
 ├─ 01_卡牌与效果(1).txt
 ├─ 01_卡牌与效果(2).txt
